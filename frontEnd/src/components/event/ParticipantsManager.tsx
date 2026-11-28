@@ -125,8 +125,11 @@ interface Participant {
     email: string;
     /** Faux tant qu'un compte créé par import n'a pas choisi son mot de passe */
     email_verifie?: boolean;
-    /** Faux aussi : compte importé jamais activé, son e-mail (mal tapé) peut être corrigé */
+    /** Faux aussi : compte importé jamais activé */
     accepte_conditions?: boolean;
+    /** Invitation : compte créé par cet import, jamais ouvert, lié à ce seul événement (calculé au
+     *  serveur, qui ne donne pas le reste du compte d'une personne invitée) : e-mail corrigeable */
+    email_corrigeable?: boolean;
     bio?: string;
     photo_profil?: string;
     site_web?: string;
@@ -653,17 +656,19 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                         // Invitation pas encore confirmée : l'email (demande de confirmation) peut être renvoyé
                         // Trois cas : pas de mot de passe ; mot de passe choisi mais participation pas confirmée
                         // (le bouton renvoie alors la demande de confirmation) ; tout est fait (bouton grisé)
+                        // Invitation : le serveur ne dit pas si la personne a déjà un compte (vie privée) ; il
+                        // choisit lui-même le bon e-mail (mot de passe à choisir, ou confirmation)
+                        const enInvitation = participant.statut_participation === 'invitation';
                         // accepte_conditions faux : compte importé sans mot de passe, même si l'e-mail a été
                         // « vérifié » à la main par l'administration
                         const motDePasseChoisi = participant.User.email_verifie !== false && participant.User.accepte_conditions !== false;
-                        const aSonMotDePasse = motDePasseChoisi && participant.statut_participation !== 'invitation';
-                        const aConfirmer = motDePasseChoisi && participant.statut_participation === 'invitation';
+                        const aSonMotDePasse = !enInvitation && motDePasseChoisi;
                         return (
                           <div className="flex flex-wrap items-center gap-2 mt-1">
-                            {aSonMotDePasse
-                              ? <span className="text-xs text-muted-foreground">{t('pro.participants.invitation.dejaChoisi', 'Mot de passe déjà choisi')}</span>
-                              : aConfirmer
-                                ? <span className="text-xs text-amber-700">{t('pro.participants.invitation.aConfirmer', 'Mot de passe choisi, mais participation pas encore confirmée')}</span>
+                            {enInvitation
+                              ? <span className="text-xs text-amber-700">{t('pro.participants.invitation.enAttente', 'Invitation envoyée : en attente de sa réponse')}</span>
+                              : aSonMotDePasse
+                                ? <span className="text-xs text-muted-foreground">{t('pro.participants.invitation.dejaChoisi', 'Mot de passe déjà choisi')}</span>
                                 : <span className="text-xs text-amber-700">{t('pro.participants.invitation.nonActive', 'Compte pas encore activé : e-mail non confirmé')}</span>}
                             <Button
                               variant="outline" size="sm" className="h-7"
@@ -676,11 +681,11 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                                 : aSonMotDePasse
                                   ? <CheckCircle className="h-3 w-3 me-1" aria-hidden="true" />
                                   : <Mail className="h-3 w-3 me-1" aria-hidden="true" />}
-                              {aConfirmer
-                                ? t('pro.participants.invitation.rappelerConfirmation', 'Lui rappeler de confirmer')
+                              {enInvitation
+                                ? t('pro.participants.invitation.renvoyerInvitation', 'Lui renvoyer l’invitation')
                                 : t('pro.participants.invitation.renvoyer', 'Renvoyer l’email')}
                             </Button>
-                            {participant.User.accepte_conditions === false && (
+                            {(enInvitation ? participant.User.email_corrigeable === true : participant.User.accepte_conditions === false) && (
                               <Button
                                 variant="outline" size="sm" className="h-7"
                                 onClick={() => { setEmailACorriger({ id_user: participant.id_user, email: participant.User.email }); setNouvelEmail(participant.User.email); }}

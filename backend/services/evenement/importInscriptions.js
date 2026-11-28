@@ -30,13 +30,7 @@ const LIGNES_MAX = 500;
 const PLAFOND_INVITATIONS_JOUR = 1000;
 const STATUTS_SANS_IMPORT = ['brouillon', 'en_attente', 'annule', 'termine'];
 const INVITATION_HEURES = 8 * 24;
-
-/**
- * Compte créé par l'import que la personne n'a jamais pris en main : pas de mot de passe choisi
- * (les conditions s'acceptent avec lui) et aucune connexion. « E-mail vérifié » ne suffit pas à le
- * dire : l'administration peut le cocher à la main, sans que la personne ait de mot de passe.
- */
-const jamaisActive = (user) => !user.accepte_conditions && !user.derniere_connexion;
+const { jamaisActive, comptesCorrigeables } = require('./compteImporte');
 // Par clic : l'envoi se fait pendant la requête, qui doit répondre avant le délai de nginx (60 s)
 const RELANCE_MAX_PAR_ENVOI = 40;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -483,6 +477,11 @@ class ImportInscriptions {
     if (!jamaisActive(user)) {
       throw erreurHttp('Cette personne a déjà activé son compte : elle change son adresse elle-même, depuis son profil', 400);
     }
+    // Compte lié à un autre événement : pas à cet organisateur d'en changer l'adresse (il recevrait le
+    // lien et prendrait le compte, avec ses autres inscriptions)
+    if (!(await comptesCorrigeables(this.models, evenement.id_evenement, [user])).has(Number(user.id_user))) {
+      throw erreurHttp('L’adresse de cette personne ne peut pas être corrigée ici : écrivez à l’équipe Tala DZ', 403);
+    }
     const { email, valide } = lireEmail(brut);
     if (!valide) throw erreurHttp('Adresse e-mail invalide', 400);
     if (email === String(user.email || '').toLowerCase()) {
@@ -490,7 +489,8 @@ class ImportInscriptions {
     }
     const autre = await this.models.User.findOne({ where: { email } });
     if (autre) {
-      throw erreurHttp('Cette adresse a déjà un compte sur Tala DZ : la personne peut s\'inscrire elle-même avec ce compte', 409);
+      // Message neutre : il ne dit pas si l'adresse a un compte (comme l'aperçu de l'import)
+      throw erreurHttp('Cette adresse ne peut pas être utilisée : vérifiez-la, ou demandez à la personne de s’inscrire elle-même', 409);
     }
     const ancien = user.email;
     // Nouvelle adresse pas encore confirmée : elle le sera quand la personne choisira son mot de passe

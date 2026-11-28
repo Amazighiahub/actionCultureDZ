@@ -19,6 +19,7 @@ const { idsAdministrateurs, notifier } = require('../../utils/notifierModeration
 const { evenementPath } = require('../../utils/slug');
 const { PROFESSIONAL_TYPE_IDS } = require('../../constants/publicAttributes');
 const { memeUtilisateur } = require('../../utils/droits');
+const { comptesCorrigeables } = require('./compteImporte');
 
 /** Rôles possibles d'une organisation partenaire (la principale est choisie à part) */
 const ROLES_PARTENAIRES = ['co_organisateur', 'partenaire', 'sponsor', 'media_partner', 'soutien'];
@@ -638,7 +639,7 @@ class EvenementService extends BaseService {
    * contenait son classeur. Sinon, importer une adresse donnait le nom et la photo de son titulaire,
    * et révélait si elle avait un compte (audit V8, sécurité M1).
    */
-  _masquerInvitation(ligne) {
+  _masquerInvitation(ligne, corrigeables = new Set()) {
     if (ligne.statut_participation !== 'invitation') return ligne;
     const brut = ligne.get ? ligne.get({ plain: true }) : ligne;
     const email = brut.User?.email || '';
@@ -650,7 +651,10 @@ class EvenementService extends BaseService {
         nom: brut.reponses_inscription?._nom_import || email.split('@')[0],
         prenom: '',
         photo_url: null,
-        id_type_user: null
+        id_type_user: null,
+        // Compte créé par cet import et jamais ouvert : e-mail mal tapé corrigeable. Ne dit rien d'un
+        // compte qui existait avant (vrai seulement pour un compte jamais activé lié à ce seul événement)
+        email_corrigeable: corrigeables.has(Number(brut.User.id_user))
       }
     };
   }
@@ -865,7 +869,11 @@ class EvenementService extends BaseService {
   async getParticipants(evenementId, requesterId, isAdmin) {
     await this._assertEventOwnerOrAdmin(evenementId, requesterId, isAdmin);
     const lignes = await this.repository.getParticipants(evenementId);
-    return lignes.map(l => this._masquerInvitation(l));
+    const invites = lignes.filter(l => l.statut_participation === 'invitation').map(l => l.User).filter(Boolean);
+    const corrigeables = this.models?.EvenementUser && invites.length
+      ? await comptesCorrigeables(this.models, Number(evenementId), invites)
+      : new Set();
+    return lignes.map(l => this._masquerInvitation(l, corrigeables));
   }
 
   /** Choix de la question « Vous êtes » de l'événement (pour corriger le profil d'un participant) */

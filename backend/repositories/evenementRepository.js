@@ -591,8 +591,9 @@ class EvenementRepository extends BaseRepository {
         model: this.models.User,
         as: 'User',
         // email_verifie : faux tant qu'un compte créé par import n'a pas choisi son mot de passe ;
-        // accepte_conditions faux en plus : compte jamais activé, son e-mail peut être corrigé
-        attributes: ['id_user', 'nom', 'prenom', 'email', 'photo_url', 'id_type_user', 'email_verifie', 'accepte_conditions']
+        // accepte_conditions, derniere_connexion : compte importé jamais activé (e-mail corrigeable) ;
+        // pour une invitation, ils ne sortent pas du serveur (_masquerInvitation)
+        attributes: ['id_user', 'nom', 'prenom', 'email', 'photo_url', 'id_type_user', 'email_verifie', 'accepte_conditions', 'derniere_connexion']
       }],
       order: [['date_inscription', 'DESC']]
     });

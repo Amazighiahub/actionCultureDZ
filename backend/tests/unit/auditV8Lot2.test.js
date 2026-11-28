@@ -12,7 +12,7 @@ describe('_masquerInvitation', () => {
 
   test('invitation : seulement le nom du classeur et l’e-mail', () => {
     const r = s._masquerInvitation({ statut_participation: 'invitation', reponses_inscription: { _nom_import: 'Nom du classeur' }, User: utilisateur });
-    expect(r.User).toEqual({ id_user: 9, email: 'a@example.com', nom: 'Nom du classeur', prenom: '', photo_url: null, id_type_user: null });
+    expect(r.User).toEqual({ id_user: 9, email: 'a@example.com', nom: 'Nom du classeur', prenom: '', photo_url: null, id_type_user: null, email_corrigeable: false });
   });
 
   test('invitation sans nom dans le classeur : début de l’e-mail', () => {
@@ -98,5 +98,24 @@ describe('proposition d’article sur un article qui a changé', () => {
   test('ancienne proposition sans empreinte : pas de contrôle', async () => {
     const f = faire({ empreinte: undefined });
     await expect(f.appel()).resolves.toBeDefined();
+  });
+});
+
+describe('getParticipants : repère « e-mail corrigeable » sans dévoiler le compte', () => {
+  test('vrai seulement pour un compte importé jamais activé et lié à ce seul événement', async () => {
+    const s = Object.create(EvenementService.prototype);
+    s._assertEventOwnerOrAdmin = jest.fn();
+    const ligne = (id, User) => ({ statut_participation: 'invitation', reponses_inscription: { _nom_import: `Nom ${id}` }, User });
+    s.repository = { getParticipants: jest.fn(async () => [
+      ligne(1, { id_user: 1, email: 'a@example.com', accepte_conditions: false, derniere_connexion: null, email_verifie: true }),
+      ligne(2, { id_user: 2, email: 'b@example.com', accepte_conditions: false, derniere_connexion: null }),
+      ligne(3, { id_user: 3, email: 'c@example.com', accepte_conditions: true, derniere_connexion: new Date() })
+    ]) };
+    s.models = { EvenementUser: { findAll: jest.fn(async () => [{ id_user: 2 }]) } }; // n° 2 inscrit ailleurs
+    const r = await s.getParticipants(5, 7, false);
+    expect(r.map(l => l.User.email_corrigeable)).toEqual([true, false, false]);
+    // Rien d'autre du compte ne sort pour une invitation
+    expect(r[0].User).not.toHaveProperty('email_verifie');
+    expect(r[0].User).not.toHaveProperty('accepte_conditions');
   });
 });

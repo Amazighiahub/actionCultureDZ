@@ -4082,7 +4082,9 @@
         "inutile": "Cette personne a déjà choisi son mot de passe",
         "aConfirmer": "Mot de passe choisi, mais participation pas encore confirmée",
         "rappelerConfirmation": "Lui rappeler de confirmer",
-        "nonActive": "Compte pas encore activé : e-mail non confirmé"
+        "nonActive": "Compte pas encore activé : e-mail non confirmé",
+        "enAttente": "Invitation envoyée : en attente de sa réponse",
+        "renvoyerInvitation": "Lui renvoyer l’invitation"
       },
       "profil": {
         "label": "Profil :",

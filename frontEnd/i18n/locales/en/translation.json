@@ -4077,7 +4077,9 @@
         "inutile": "This person has already chosen their password",
         "aConfirmer": "Password chosen, but participation not yet confirmed",
         "rappelerConfirmation": "Remind to confirm",
-        "nonActive": "Account not activated yet: e-mail not confirmed"
+        "nonActive": "Account not activated yet: e-mail not confirmed",
+        "enAttente": "Invitation sent: waiting for their answer",
+        "renvoyerInvitation": "Resend the invitation"
       },
       "profil": {
         "label": "Profile:",

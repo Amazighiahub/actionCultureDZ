@@ -76,11 +76,14 @@ describe('relance des participants', () => {
 });
 
 describe('mention sous chaque participant', () => {
-  test('trois cas : pas de mot de passe, participation à confirmer, tout est fait (bouton grisé)', async () => {
-    afficher([participant(1, false, 'invitation'), participant(2, true, 'invitation'), participant(3, true)]);
-    expect(await screen.findByText('Compte pas encore activé : e-mail non confirmé')).toBeInTheDocument();
-    expect(screen.getByText('Mot de passe choisi, mais participation pas encore confirmée')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Lui rappeler de confirmer/ })).toBeEnabled();
+  test('trois cas : invitation en attente, compte pas activé, tout est fait (bouton grisé)', async () => {
+    // Invitation : le serveur n'envoie pas email_verifie (vie privée, _masquerInvitation)
+    const invite = participant(1, false, 'invitation');
+    invite.User = { id_user: 1, nom: 'Nom1', prenom: '', email: 'p1@example.com' } as unknown as typeof invite.User;
+    afficher([invite, participant(2, false), participant(3, true)]);
+    expect(await screen.findByText('Invitation envoyée : en attente de sa réponse')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Lui renvoyer l’invitation/ })).toBeEnabled();
+    expect(screen.getByText('Compte pas encore activé : e-mail non confirmé')).toBeInTheDocument();
     expect(screen.getByText('Mot de passe déjà choisi')).toBeInTheDocument();
     const grises = screen.getAllByRole('button', { name: /Renvoyer l’email/ }).filter((b) => (b as HTMLButtonElement).disabled);
     expect(grises).toHaveLength(1);
@@ -134,13 +137,13 @@ describe('refus du serveur (audit V11 FRM-18)', () => {
     mockPost.mockRejectedValue(Object.assign(new Error('Quota d’e-mails du jour atteint'), { status: 429, code: 'QUOTA' }));
     afficher([participant(1, false, 'invitation')]);
 
-    const bouton = await screen.findByRole('button', { name: /Renvoyer l’email/ });
+    const bouton = await screen.findByRole('button', { name: /Lui renvoyer l’invitation/ });
     await user.click(bouton);
 
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({
       description: 'Quota d’e-mails du jour atteint', variant: 'destructive',
     })));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Renvoyer l’email/ })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Lui renvoyer l’invitation/ })).toBeEnabled());
   });
 
   test('refus sans message lisible : texte par défaut', async () => {
@@ -148,7 +151,7 @@ describe('refus du serveur (audit V11 FRM-18)', () => {
     mockPost.mockRejectedValue(Object.assign(new Error('Request failed with status code 500'), { status: 500 }));
     afficher([participant(1, false, 'invitation')]);
 
-    await user.click(await screen.findByRole('button', { name: /Renvoyer l’email/ }));
+    await user.click(await screen.findByRole('button', { name: /Lui renvoyer l’invitation/ }));
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ description: 'Une erreur est survenue' })));
   });
 });
@@ -157,10 +160,13 @@ describe('e-mail mal tapé d’un participant importé', () => {
   test('bouton seulement pour un compte jamais activé ; la correction met à jour la liste', async () => {
     const user = userEvent.setup();
     const importe = participant(1, false, 'invitation');
-    importe.User = { ...importe.User, email: 'bahaa@gmial.com', accepte_conditions: false } as typeof importe.User;
+    // Forme réelle d'une invitation envoyée par le serveur : pas d'email_verifie ni d'accepte_conditions
+    importe.User = { id_user: 1, nom: 'bahaa', prenom: '', email: 'bahaa@gmial.com', email_corrigeable: true } as unknown as typeof importe.User;
+    const autreInvite = participant(3, false, 'invitation');
+    autreInvite.User = { id_user: 3, nom: 'Nom3', prenom: '', email: 'p3@example.com', email_corrigeable: false } as unknown as typeof autreInvite.User;
     const actif = participant(2, true);
     mockPut.mockResolvedValue({ success: true, data: { email: 'bahaa@gmail.com' } });
-    afficher([importe, actif]);
+    afficher([importe, autreInvite, actif]);
 
     const boutons = await screen.findAllByRole('button', { name: 'Corriger l’e-mail' });
     expect(boutons).toHaveLength(1);
@@ -176,8 +182,8 @@ describe('e-mail mal tapé d’un participant importé', () => {
   });
 });
 
-test('compte importé « vérifié » à la main, sans mot de passe : bouton de correction et bon e-mail proposé', async () => {
-  const p = participant(5, true, 'invitation');
+test('compte inscrit, jamais activé (vérifié à la main par l’administration) : correction proposée, renvoi possible', async () => {
+  const p = participant(5, true, 'inscrit');
   p.User = { ...p.User, accepte_conditions: false } as typeof p.User;
   afficher([p]);
   expect(await screen.findByRole('button', { name: 'Corriger l’e-mail' })).toBeInTheDocument();

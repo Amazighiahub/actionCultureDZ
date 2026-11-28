@@ -264,3 +264,30 @@ describe('Compte importé « vérifié » à la main par l’administration, san
     expect(mail.sendDemandeConfirmationInscription).not.toHaveBeenCalled();
   });
 });
+
+describe('E-mail corrigeable : jamais un compte lié à un autre événement (prise de compte)', () => {
+  const { comptesCorrigeables } = require('../../services/evenement/compteImporte');
+
+  it('compte jamais activé inscrit ailleurs : correction refusée (403), adresse inchangée', async () => {
+    const user = { id_user: 101, email: 'victime.fictive@exemple.dz', email_verifie: false, accepte_conditions: false, update: jest.fn() };
+    const m = modeles();
+    m.EvenementUser.findOne = jest.fn().mockResolvedValue({ id_user: 101 });
+    m.EvenementUser.findAll = jest.fn().mockResolvedValue([{ id_user: 101 }]); // inscrit à un autre événement
+    m.User.findByPk = jest.fn().mockResolvedValue(user);
+    m.EmailVerification.invalidateUserTokens = jest.fn();
+    await expect(new ImportInscriptions(m, { emailService: { sendInvitationInscription: jest.fn() } }).corrigerEmail(2, 101, 'organisateur.fictif@exemple.dz', ORGANISATEUR))
+      .rejects.toMatchObject({ statusCode: 403 });
+    expect(user.update).not.toHaveBeenCalled();
+  });
+
+  it('seuls les comptes jamais activés, liés à ce seul événement, sont corrigeables', async () => {
+    const models = { EvenementUser: { findAll: jest.fn().mockResolvedValue([{ id_user: 2 }]) } };
+    const set = await comptesCorrigeables(models, 9, [
+      { id_user: 1, accepte_conditions: false, derniere_connexion: null },
+      { id_user: 2, accepte_conditions: false, derniere_connexion: null }, // inscrit ailleurs
+      { id_user: 3, accepte_conditions: true },
+      { id_user: 4, accepte_conditions: false, derniere_connexion: new Date() }
+    ]);
+    expect([...set]).toEqual([1]);
+  });
+});
