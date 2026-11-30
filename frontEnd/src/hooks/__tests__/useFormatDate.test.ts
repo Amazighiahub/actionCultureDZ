@@ -11,7 +11,8 @@ vi.mock('react-i18next', () => ({
 
 const CHIFFRES_ARABES_INDIENS = /[٠-٩]/;
 // Midi local : même jour dans tous les fuseaux de test
-const D = new Date(2026, 10, 12, 14, 30);
+// Heure d'Alger écrite en entier : le test donne le même résultat sur toute machine (GitHub est en UTC)
+const D = new Date('2026-11-12T14:30:00+01:00');
 
 describe('localeDeLangue (table unique, audit V11 COD-7)', () => {
   it('langues du site → locale Intl', () => {
@@ -64,7 +65,7 @@ describe('useFormatDate', () => {
     const r = result.current.formatDateRange;
     expect(r(new Date(2026, 10, 12), new Date(2026, 10, 15), { dateStyle: 'long' })).toBe('12 - 15 novembre 2026');
     expect(r(new Date(2026, 10, 28), new Date(2026, 11, 2), { dateStyle: 'long' })).toBe('28 novembre 2026 - 2 décembre 2026');
-    expect(r(new Date(2026, 10, 12, 10), new Date(2026, 10, 12, 18), { dateStyle: 'long' })).toBe('12 novembre 2026 10:00 - 18:00');
+    expect(r(new Date('2026-11-12T10:00:00+01:00'), new Date('2026-11-12T18:00:00+01:00'), { dateStyle: 'long' })).toBe('12 novembre 2026 10:00 - 18:00');
     expect(r(new Date(2026, 10, 12), null, { dateStyle: 'long' })).toBe('12 novembre 2026');
   });
 
