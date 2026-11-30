@@ -188,7 +188,7 @@ const ProgramItem: React.FC<ProgramItemProps> = ({ program, isExpanded, onToggle
             {program.duree_estimee && (
               <span className="flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" />
-                {program.duree_estimee} min
+                {t('musique.minutes', '{{count}} min', { count: program.duree_estimee })}
               </span>
             )}
             
@@ -301,7 +301,7 @@ const ProgramItem: React.FC<ProgramItemProps> = ({ program, isExpanded, onToggle
                           {pi?.duree_intervention && (
                             <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
                               <Clock className="h-3 w-3" />
-                              {pi.duree_intervention} min
+                              {t('musique.minutes', '{{count}} min', { count: pi.duree_intervention })}
                             </p>
                           )}
                         </div>
@@ -418,7 +418,7 @@ const EventProgram: React.FC<EventProgramProps> = ({ programs, photos = [], onVo
     <div className="space-y-6">
       {hasMultipleDays ? (
         <Tabs defaultValue={days[0]} className="w-full">
-          <TabsList className="w-full justify-start overflow-x-auto">
+          <TabsList className="h-auto w-full justify-start overflow-x-auto" aria-label={t('programme.jours', 'Jours du programme')}>
             {days.map((day) => (
               <TabsTrigger key={day} value={day} className="min-w-fit">
                 {day}

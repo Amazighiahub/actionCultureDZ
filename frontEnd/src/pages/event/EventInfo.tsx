@@ -365,7 +365,7 @@ const EventInfo: React.FC<EventInfoProps> = ({ event }) => {
                   href={`tel:${event.contact_telephone}`}
                   className="text-primary hover:underline"
                 >
-                  {event.contact_telephone}
+                  <bdi dir="ltr">{event.contact_telephone}</bdi>
                 </a>
               </div>
             )}

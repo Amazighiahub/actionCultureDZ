@@ -941,7 +941,7 @@ const PatrimoineDetail = () => {
                                     <CardContent>
                                       <p className="text-sm text-muted-foreground mb-3">{getLocalizedText(parcours.description, lang) || t('common.noDescription', 'Aucune description')}</p>
                                       <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-                                        {parcours.duree_estimee && <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{parcours.duree_estimee} min</span>}
+                                        {parcours.duree_estimee && <span className="flex items-center gap-1"><Clock className="h-4 w-4" aria-hidden="true" />{t('musique.minutes', '{{count}} min', { count: parcours.duree_estimee })}</span>}
                                         {parcours.distance_km && <span className="flex items-center gap-1"><Route className="h-4 w-4" />{parcours.distance_km} km</span>}
                                         {parcours.theme && <Badge variant="outline">{parcours.theme}</Badge>}
                                       </div>
@@ -1191,11 +1191,22 @@ const PatrimoineDetail = () => {
         <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
           <DialogContent className="max-w-4xl p-0" aria-describedby={undefined}>
             <DialogTitle className="sr-only">{siteDisplayName}</DialogTitle>
-            <img
-              src={selectedImage}
-              alt={selectedImageAlt}
-              className="w-full h-auto rounded-lg"
-            />
+            {/* Vidéo de la galerie : lue dans un lecteur (avant : ouverte comme une image, cassée) */}
+            {selectedMediaIndex >= 0 && visuels[selectedMediaIndex].type === 'video' ? (
+              <video
+                src={selectedImage}
+                controls
+                autoPlay
+                className="w-full max-h-[80vh] rounded-lg bg-black"
+                aria-label={selectedImageAlt}
+              />
+            ) : (
+              <img
+                src={selectedImage}
+                alt={selectedImageAlt}
+                className="w-full h-auto rounded-lg"
+              />
+            )}
             {selectedMediaIndex >= 0 && mentionCredit(visuels[selectedMediaIndex], t) && (
               <p className="px-4 pb-3 text-xs text-muted-foreground" dir="auto">{mentionCredit(visuels[selectedMediaIndex], t)}</p>
             )}

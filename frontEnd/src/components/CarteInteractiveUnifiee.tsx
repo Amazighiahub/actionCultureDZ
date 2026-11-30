@@ -191,7 +191,7 @@ const CarteInteractiveUnifiee: React.FC<CarteInteractiveUnifieeProps> = ({
           category: 'evenement',
           position: [lat, lng],
           title: getLocalizedText(evt.nom_evenement || evt.titre, lang),
-          subtitle: evt.date_debut ? new Date(evt.date_debut).toLocaleDateString(getDateLocale(lang)) : '',
+          subtitle: evt.date_debut ? new Date(evt.date_debut).toLocaleDateString(getDateLocale(lang), { timeZone: 'Africa/Algiers' }) : '',
           description: getLocalizedText(evt.description, lang),
           badge: evt.statut,
           link: evenementPath(evt.id_evenement, evt.nom_evenement),
@@ -270,7 +270,7 @@ const CarteInteractiveUnifiee: React.FC<CarteInteractiveUnifieeProps> = ({
                 )}
                 {marker.extra && Object.entries(marker.extra).map(([key, val]) => (
                   <p key={key} className="text-xs text-gray-500">
-                    <strong>{LIBELLES_EXTRA[key] ? t(...LIBELLES_EXTRA[key]) : key} :</strong> {val}
+                    <strong>{LIBELLES_EXTRA[key] ? t(...LIBELLES_EXTRA[key]) : key} :</strong> <bdi dir={/tel/i.test(key) ? 'ltr' : 'auto'}>{val}</bdi>
                   </p>
                 ))}
                 {marker.tarif && (
@@ -282,7 +282,7 @@ const CarteInteractiveUnifiee: React.FC<CarteInteractiveUnifieeProps> = ({
                 {marker.link && (
                   <a
                     href={marker.link}
-                    className="text-xs text-blue-600 hover:underline mt-1 block"
+                    className="text-xs text-blue-600 hover:underline mt-1 inline-flex min-h-[40px] items-center py-2"
                   >
                     {t('common.viewDetails', 'Voir les détails')} <span aria-hidden="true">→</span>
                   </a>
@@ -404,7 +404,7 @@ const CarteInteractiveUnifiee: React.FC<CarteInteractiveUnifieeProps> = ({
                       {p.duree_estimee && (
                         <span className="flex items-center gap-0.5">
                           <Clock className="h-3 w-3" />
-                          {p.duree_estimee} min
+                          {t('musique.minutes', '{{count}} min', { count: p.duree_estimee })}
                         </span>
                       )}
                       {p.etapes && <span>{p.etapes.length} étapes</span>}

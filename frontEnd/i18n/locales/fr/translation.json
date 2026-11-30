@@ -3654,7 +3654,10 @@
     "nbPages_one": "{{count}} page",
     "nbPages_other": "{{count}} pages",
     "nbContributeurs_one": "{{count}} contributeur",
-    "nbContributeurs_other": "{{count}} contributeurs"
+    "nbContributeurs_other": "{{count}} contributeurs",
+    "numeroAbr": "n° {{n}}",
+    "pagesAbr": "p. {{n}}",
+    "volumeAbr": "Vol. {{n}}"
   },
   "event": {
     "accessibility": "Accessibilité",
@@ -5202,7 +5205,8 @@
     "photos": "Photos",
     "placesMax": "{{n}} places au plus",
     "sansTitre": "Activité",
-    "articlesActivite": "À lire sur cette activité"
+    "articlesActivite": "À lire sur cette activité",
+    "jours": "Jours du programme"
   },
   "emailChange": {
     "noTokenProvided": "Aucun jeton de confirmation fourni.",
@@ -6914,7 +6918,9 @@
     "contribuer": "Contribuer",
     "contribuerTexte": "Vous écrivez ou parlez tamazight ? Publiez vos textes en cochant le partage ouvert, ou enregistrez votre voix sur la page d’un lieu. Universités et associations : écrivez-nous pour devenir partenaires.",
     "voirSection": "Voir la section Tamazight",
-    "ecrire": "Nous écrire"
+    "ecrire": "Nous écrire",
+    "echec": "Les données n’ont pas pu être chargées.",
+    "vide": "Pas encore de données partagées : les premiers textes apparaîtront ici après leur relecture par l’équipe."
   },
   "vente": {
     "titre": "Vente",
@@ -6928,5 +6934,11 @@
     "retirerLien": "Retirer le lien {{n}}",
     "ajouterLien": "Ajouter un lien d’achat",
     "surSite": "Proposer aussi la commande sur Tala DZ (paiement direct à vous)"
+  },
+  "unites": {
+    "cm": "{{v}} cm",
+    "heures": "{{h}} h",
+    "heuresMinutes": "{{h}} h {{m}}",
+    "kg": "{{v}} kg"
   }
 }

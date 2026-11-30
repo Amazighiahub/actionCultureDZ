@@ -196,9 +196,9 @@ const VisitePlanner: React.FC<VisitePlannerProps> = ({
   const formatDuration = (minutes: number): string => {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
-    if (hours === 0) return `${mins} min`;
-    if (mins === 0) return `${hours}h`;
-    return `${hours}h${mins}`;
+    if (hours === 0) return t('musique.minutes', '{{count}} min', { count: mins });
+    if (mins === 0) return t('unites.heures', '{{h}} h', { h: hours });
+    return t('unites.heuresMinutes', '{{h}} h {{m}}', { h: hours, m: String(mins).padStart(2, '0') });
   };
 
   // Réinitialiser

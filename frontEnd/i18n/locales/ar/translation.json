@@ -3819,7 +3819,10 @@
     "nbContributeurs_two": "مساهمان",
     "nbContributeurs_few": "{{count}} مساهمين",
     "nbContributeurs_many": "{{count}} مساهمًا",
-    "nbContributeurs_other": "{{count}} مساهم"
+    "nbContributeurs_other": "{{count}} مساهم",
+    "numeroAbr": "رقم {{n}}",
+    "pagesAbr": "ص. {{n}}",
+    "volumeAbr": "مج. {{n}}"
   },
   "event": {
     "accessibility": "إمكانية الوصول",
@@ -5732,7 +5735,8 @@
     "photos": "الصور",
     "placesMax": "{{n}} مقعدًا على الأكثر",
     "sansTitre": "نشاط",
-    "articlesActivite": "للقراءة عن هذا النشاط"
+    "articlesActivite": "للقراءة عن هذا النشاط",
+    "jours": "أيام البرنامج"
   },
   "emailChange": {
     "noTokenProvided": "لم يتم تقديم رمز التأكيد.",
@@ -7192,7 +7196,9 @@
     "contribuer": "ساهم",
     "contribuerTexte": "تكتب أو تتحدث الأمازيغية؟ انشر نصوصك مع اختيار المشاركة المفتوحة، أو سجّل صوتك في صفحة مكان. الجامعات والجمعيات: راسلونا لتصبحوا شركاء.",
     "voirSection": "قسم الأمازيغية",
-    "ecrire": "راسلنا"
+    "ecrire": "راسلنا",
+    "echec": "تعذّر تحميل البيانات.",
+    "vide": "لا توجد بيانات مشتركة بعد: ستظهر النصوص الأولى هنا بعد مراجعتها من طرف الفريق."
   },
   "vente": {
     "titre": "البيع",
@@ -7206,5 +7212,11 @@
     "retirerLien": "حذف الرابط {{n}}",
     "ajouterLien": "إضافة رابط شراء",
     "surSite": "اقتراح الطلب على ثالا DZ أيضًا (الدفع مباشرة لكم)"
+  },
+  "unites": {
+    "cm": "{{v}} سم",
+    "heures": "{{h}} سا",
+    "heuresMinutes": "{{h}} سا {{m}} د",
+    "kg": "{{v}} كغ"
   }
 }

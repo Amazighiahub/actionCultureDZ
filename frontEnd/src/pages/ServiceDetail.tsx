@@ -238,7 +238,7 @@ const ServiceDetail: React.FC = () => {
               <h2 className="font-semibold text-lg">{t('servicesVisiteurs.contact', 'Contact')}</h2>
               {service.telephone && (
                 <a href={`tel:${service.telephone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-primary">
-                  <Phone className="h-4 w-4 text-primary" aria-hidden="true" />{service.telephone}
+                  <Phone className="h-4 w-4 text-primary" aria-hidden="true" /><bdi dir="ltr">{service.telephone}</bdi>
                 </a>
               )}
               {service.email && (

@@ -425,7 +425,7 @@ const ArtisanatDetail: React.FC = () => {
                     <div>
                       <p className="text-xs text-muted-foreground">{t('artisanat.dimensions', 'Dimensions')}</p>
                       {/* Unité du formulaire (cm) ajoutée quand la saisie n'en porte pas */}
-                      <p className="font-medium">{/[a-z]/i.test(artisanat.dimensions) ? artisanat.dimensions : `${artisanat.dimensions} cm`}</p>
+                      <p className="font-medium">{/[a-z]/i.test(artisanat.dimensions) ? artisanat.dimensions : t('unites.cm', '{{v}} cm', { v: artisanat.dimensions })}</p>
                     </div>
                   </div>
                 )}
@@ -435,7 +435,7 @@ const ArtisanatDetail: React.FC = () => {
                     <div>
                       <p className="text-xs text-muted-foreground">{t('artisanat.weight', 'Poids')}</p>
                       {/* Poids saisi en kg : « 3.500 » → « 3,5 kg » */}
-                      <p className="font-medium">{Number.isFinite(Number(artisanat.poids)) ? `${formatNumber(Number(artisanat.poids))} kg` : artisanat.poids}</p>
+                      <p className="font-medium">{Number.isFinite(Number(artisanat.poids)) ? t('unites.kg', '{{v}} kg', { v: formatNumber(Number(artisanat.poids)) }) : artisanat.poids}</p>
                     </div>
                   </div>
                 )}

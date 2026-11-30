@@ -370,7 +370,7 @@ const ViewProgrammePage: React.FC = () => {
                       {pi?.duree_intervention && (
                         <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                           <Clock className="h-3.5 w-3.5 flex-shrink-0" />
-                          <span>{pi.duree_intervention} min</span>
+                          <span>{t('musique.minutes', '{{count}} min', { count: pi.duree_intervention })}</span>
                         </div>
                       )}
                     </div>

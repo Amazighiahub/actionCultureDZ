@@ -222,7 +222,7 @@ const CarteExploration: React.FC<{ type?: string | null }> = ({ type = null }) =
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('patrimoine.carte.legende', 'Types de lieux')}>
         {typesPresents.map(([ty, n]) => (
           <button key={ty} type="button" onClick={() => basculerType(ty)} aria-pressed={!typesCaches.has(ty)}
-            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${typesCaches.has(ty) ? 'opacity-40 line-through' : ''}`}>
+            className={`flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 py-2 text-xs ${typesCaches.has(ty) ? 'opacity-40 line-through' : ''}`}>
             <span className="h-3 w-3 rounded-full" style={{ background: couleurType(ty) }} aria-hidden="true" />
             {nomType(ty)} <span className="text-muted-foreground">{n}</span>
           </button>
@@ -285,7 +285,7 @@ const CarteExploration: React.FC<{ type?: string | null }> = ({ type = null }) =
                   </Button>
                 </div>
               </div>
-              <button type="button" onClick={() => setChoisi(null)} className="self-start text-muted-foreground" aria-label={t('common.close', 'Fermer')}><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setChoisi(null)} className="self-start grid min-h-[40px] min-w-[40px] place-items-center text-muted-foreground" aria-label={t('common.close', 'Fermer')}><X className="h-4 w-4" aria-hidden="true" /></button>
             </div>
           )}
         </div>

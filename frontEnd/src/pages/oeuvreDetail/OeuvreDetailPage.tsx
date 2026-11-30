@@ -596,7 +596,7 @@ const OeuvreDetailPage: React.FC = () => {
                           <Weight className="h-5 w-5 text-muted-foreground mt-0.5" />
                           <div>
                             <p className="text-sm text-muted-foreground">{t('oeuvre.weight', 'Poids')}</p>
-                            <p className="font-medium">{artisanatData.poids} kg</p>
+                            <p className="font-medium">{t('unites.kg', '{{v}} kg', { v: artisanatData.poids })}</p>
                           </div>
                         </div>
                       )}

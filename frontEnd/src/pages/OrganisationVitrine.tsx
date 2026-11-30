@@ -187,13 +187,13 @@ const OrganisationVitrine: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3">
               <SocialLinks links={org.reseaux} website={org.site_web} ownerName={nom} />
               {org.email && (
-                <Button asChild variant="ghost" size="sm">
-                  <a href={`mailto:${org.email}`}><Mail className="h-4 w-4 me-2" aria-hidden="true" />{org.email}</a>
+                <Button asChild variant="ghost" size="sm" className="h-auto min-h-9 whitespace-normal">
+                  <a href={`mailto:${org.email}`}><Mail className="h-4 w-4 me-2 shrink-0" aria-hidden="true" /><bdi dir="ltr" className="break-all">{org.email}</bdi></a>
                 </Button>
               )}
               {org.telephone && (
                 <Button asChild variant="ghost" size="sm">
-                  <a href={`tel:${org.telephone.replace(/\s/g, '')}`}><Phone className="h-4 w-4 me-2" aria-hidden="true" />{org.telephone}</a>
+                  <a href={`tel:${org.telephone.replace(/\s/g, '')}`}><Phone className="h-4 w-4 me-2" aria-hidden="true" /><bdi dir="ltr">{org.telephone}</bdi></a>
                 </Button>
               )}
             </div>

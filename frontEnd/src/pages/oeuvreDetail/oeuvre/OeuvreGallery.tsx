@@ -137,12 +137,12 @@ const OeuvreGallery: React.FC<OeuvreGalleryProps> = ({ medias }) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">{titreMedia(media.titre) || t('gallery.mediaNumero', 'Média {{n}}', { n: index + 1 })}</p>
-                  {media.description && <p className="text-sm text-muted-foreground truncate">{media.description}</p>}
+                  {titreMedia(media.description) && <p className="text-sm text-muted-foreground truncate">{titreMedia(media.description)}</p>}
                 </div>
                 {/* Type traduit (avant : valeur brute « image », « video ») */}
                 <Badge variant="outline">
                   <Icon className="h-3 w-3 me-1" aria-hidden="true" />
-                  {t(`gallery.types.${media.type_media}`, { defaultValue: media.type_media })}
+                  {t(`media.types.${media.type_media}`, { defaultValue: media.type_media })}
                 </Badge>
               </div>
             );

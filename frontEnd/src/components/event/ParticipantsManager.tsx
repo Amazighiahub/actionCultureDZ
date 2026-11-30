@@ -968,8 +968,8 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                     {profilData.profil.telephone && (
                       <Button variant="ghost" size="sm" asChild>
                         <a href={`tel:${profilData.profil.telephone}`}>
-                          <Phone className="h-4 w-4 me-1" />
-                          {profilData.profil.telephone}
+                          <Phone className="h-4 w-4 me-1" aria-hidden="true" />
+                          <bdi dir="ltr">{profilData.profil.telephone}</bdi>
                         </a>
                       </Button>
                     )}

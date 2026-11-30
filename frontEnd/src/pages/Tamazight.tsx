@@ -43,6 +43,7 @@ const Tamazight: React.FC = () => {
   const [voix, setVoix] = useState<VoixTamazight[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(false);
+  const [essai, setEssai] = useState(0);
   const nomVariante = (v: Variante) => t(`tamazight.variantes.${v}`, LIBELLE_VARIANTE[v]);
   const texte = (v: unknown) => getLocalizedText(v as never, lang) || getLocalizedText(v as never, 'tz-ltn') || '';
 
@@ -54,7 +55,7 @@ const Tamazight: React.FC = () => {
       .catch(() => { if (actif) setErreur(true); })
       .finally(() => { if (actif) setChargement(false); });
     return () => { actif = false; };
-  }, [variante, type]);
+  }, [variante, type, essai]);
 
   useEffect(() => {
     httpClient.get<VoixTamazight[]>('/tamazight/voix').then((r) => { if (r.success && Array.isArray(r.data)) setVoix(r.data); }).catch(() => {});
@@ -101,7 +102,11 @@ const Tamazight: React.FC = () => {
 
         <ErrorBoundary>
           {chargement ? <LoadingSkeleton type="card" count={6} /> : erreur ? (
-            <Card className="p-8 text-center"><p role="alert" className="text-destructive">{t('common.loadError', 'Erreur de chargement')}</p></Card>
+            <Card className="space-y-3 p-8 text-center">
+              <p role="alert" className="text-destructive">{t('common.loadError', 'Erreur de chargement')}</p>
+              {/* Nouvel essai sans recharger la page (avant : aucun moyen de réessayer) */}
+              <Button variant="outline" onClick={() => setEssai((n) => n + 1)}>{t('common.retry', 'Réessayer')}</Button>
+            </Card>
           ) : oeuvres.length === 0 ? (
             <Card className="space-y-3 p-10 text-center">
               <BookOpen className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />

@@ -3649,7 +3649,10 @@
     "nbPages_one": "{{count}} page",
     "nbPages_other": "{{count}} pages",
     "nbContributeurs_one": "{{count}} contributor",
-    "nbContributeurs_other": "{{count}} contributors"
+    "nbContributeurs_other": "{{count}} contributors",
+    "numeroAbr": "no. {{n}}",
+    "pagesAbr": "pp. {{n}}",
+    "volumeAbr": "Vol. {{n}}"
   },
   "event": {
     "accessibility": "Accessibility",
@@ -5518,7 +5521,8 @@
     "photos": "Photos",
     "placesMax": "{{n}} places at most",
     "sansTitre": "Activity",
-    "articlesActivite": "Read about this activity"
+    "articlesActivite": "Read about this activity",
+    "jours": "Programme days"
   },
   "emailChange": {
     "noTokenProvided": "No confirmation token provided.",
@@ -6914,7 +6918,9 @@
     "contribuer": "Contribute",
     "contribuerTexte": "Do you write or speak Tamazight? Publish your texts with open sharing ticked, or record your voice on a place’s page. Universities and associations: write to us to become partners.",
     "voirSection": "See the Tamazight section",
-    "ecrire": "Write to us"
+    "ecrire": "Write to us",
+    "echec": "The data could not be loaded.",
+    "vide": "No shared data yet: the first texts will appear here after review by the team."
   },
   "vente": {
     "titre": "Sale",
@@ -6928,5 +6934,11 @@
     "retirerLien": "Remove link {{n}}",
     "ajouterLien": "Add a purchase link",
     "surSite": "Also offer ordering on Tala DZ (paid directly to you)"
+  },
+  "unites": {
+    "cm": "{{v}} cm",
+    "heures": "{{h}} h",
+    "heuresMinutes": "{{h}} h {{m}}",
+    "kg": "{{v}} kg"
   }
 }

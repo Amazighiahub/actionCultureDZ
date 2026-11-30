@@ -76,3 +76,12 @@ describe('useFormatDate', () => {
     expect(result.current.formatDate(D, { dateStyle: 'long' })).toContain('2026');
   });
 });
+
+describe('fuseau de l’Algérie (analyse V12, V22)', () => {
+  it('heures et jours affichés à l’heure d’Alger, quel que soit le fuseau de l’appareil', () => {
+    const { result } = renderHook(() => useFormatDate());
+    // 9 h UTC = 10 h à Alger ; 23 h 30 UTC le 29 = 0 h 30 le 30 à Alger
+    expect(result.current.formatTime('2026-10-29T09:00:00Z', { hour: '2-digit', minute: '2-digit' })).toMatch(/10[:.]00/);
+    expect(result.current.formatDate('2026-10-29T23:30:00Z', { day: 'numeric' })).toBe('30');
+  });
+});

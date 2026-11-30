@@ -50,17 +50,26 @@ function champsDuStyle(style: StyleDate, langue: string): Intl.DateTimeFormatOpt
 }
 
 /** Options Intl finales : raccourcis dateStyle / timeStyle / showTime convertis en champs */
-function optionsIntl(options: OptionsDate | undefined, langue: string): Intl.DateTimeFormatOptions | undefined {
-  if (!options) return undefined;
+/**
+ * Fuseau des dates et heures affichées : celui de l'Algérie, où ont lieu les événements. Sans lui, un
+ * visiteur au Canada voyait 4 h au lieu de 10 h, et parfois la veille (analyse V12, V22).
+ */
+export const FUSEAU_ALGERIE = 'Africa/Algiers';
+const avecFuseau = (o?: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions => ({ timeZone: FUSEAU_ALGERIE, ...(o || {}) });
+/** Jour (AAAA-MM-JJ) en Algérie, pour comparer deux dates */
+const jourAlger = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: FUSEAU_ALGERIE });
+
+function optionsIntl(options: OptionsDate | undefined, langue: string): Intl.DateTimeFormatOptions {
+  if (!options) return avecFuseau();
   const { dateStyle, timeStyle, showTime, relative: _relative, ...reste } = options;
-  if (!dateStyle && !timeStyle && !showTime) return reste;
+  if (!dateStyle && !timeStyle && !showTime) return avecFuseau(reste);
   // Avec l'heure, l'ancien hook gardait toujours la date moyenne (« 12 nov. 2026, 14:30 »)
   const avecHeure = Boolean(timeStyle || showTime);
-  return {
+  return avecFuseau({
     ...champsDuStyle(avecHeure ? 'medium' : (dateStyle ?? 'medium'), langue),
     ...(avecHeure ? { hour: '2-digit', minute: '2-digit' } : {}),
     ...reste,
-  };
+  });
 }
 
 /** Date valide ou null (absente, vide ou illisible) */
@@ -151,7 +160,7 @@ export function useFormatDate() {
       const d = versDate(date);
       if (!d) return date === null || date === undefined ? '' : String(date);
       try {
-        return d.toLocaleTimeString(locale, options);
+        return d.toLocaleTimeString(locale, avecFuseau(options));
       } catch {
         return String(date);
       }
@@ -164,7 +173,7 @@ export function useFormatDate() {
       const d = versDate(date);
       if (!d) return date === null || date === undefined ? '' : String(date);
       try {
-        return d.toLocaleString(locale, options);
+        return d.toLocaleString(locale, avecFuseau(options));
       } catch {
         return String(date);
       }
@@ -192,12 +201,13 @@ export function useFormatDate() {
       const style = { dateStyle: options?.dateStyle ?? 'medium' } as const;
       if (!d || !f) return formatDate(debut, style);
       try {
-        const heure = (x: Date) => x.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-        if (d.toDateString() === f.toDateString()) {
+        const heure = (x: Date) => x.toLocaleTimeString(locale, avecFuseau({ hour: '2-digit', minute: '2-digit' }));
+        // Même jour, même mois : comparés en Algérie (et non dans le fuseau du visiteur)
+        if (jourAlger(d) === jourAlger(f)) {
           return `${formatDate(d, style)} ${heure(d)} - ${heure(f)}`;
         }
-        if (d.getMonth() === f.getMonth() && d.getFullYear() === f.getFullYear()) {
-          return `${d.toLocaleDateString(locale, { day: 'numeric' })} - ${formatDate(f, style)}`;
+        if (jourAlger(d).slice(0, 7) === jourAlger(f).slice(0, 7)) {
+          return `${d.toLocaleDateString(locale, avecFuseau({ day: 'numeric' }))} - ${formatDate(f, style)}`;
         }
         return `${formatDate(d, style)} - ${formatDate(f, style)}`;
       } catch {

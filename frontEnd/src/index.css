@@ -989,6 +989,9 @@ input:-webkit-autofill:active {
 /* Leaflet */
 .leaflet-container { width: 100%; z-index: 1; }
 .leaflet-popup-content-wrapper { max-width: 300px; }
+/* Boutons de la carte assez grands pour le doigt (analyse V12, V9-V11) */
+.leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+.leaflet-popup-close-button { width: 40px !important; height: 40px !important; font-size: 22px !important; }
 
 /* ==========================================================================
    18. PRINT

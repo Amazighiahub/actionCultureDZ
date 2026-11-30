@@ -203,7 +203,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ medias, programs = [] }) =>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">
-                    {td(media.titre) || `${media.type_media} ${index + 1}`}
+                    {td(media.titre) || `${t(`media.types.${media.type_media}`, { defaultValue: media.type_media })} ${index + 1}`}
                   </p>
                   {td(media.description) && (
                     <p className="text-sm text-muted-foreground truncate">
@@ -212,8 +212,8 @@ const EventGallery: React.FC<EventGalleryProps> = ({ medias, programs = [] }) =>
                   )}
                 </div>
                 <Badge variant="outline">
-                  <Icon className="h-3 w-3 me-1" />
-                  {media.type_media}
+                  <Icon className="h-3 w-3 me-1" aria-hidden="true" />
+                  {t(`media.types.${media.type_media}`, { defaultValue: media.type_media })}
                 </Badge>
               </div>
             );

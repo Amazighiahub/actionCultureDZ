@@ -285,7 +285,7 @@ const OeuvreInfo: React.FC<OeuvreInfoProps> = ({ oeuvre, compact = false, descri
                       <div>
                         <p className="text-xs text-muted-foreground">{t('oeuvre.volume', 'Volume')}</p>
                         <p className="font-medium text-sm">
-                          Vol. {oeuvre.ArticleScientifique.volume}
+                          {t('oeuvre.volumeAbr', 'Vol. {{n}}', { n: oeuvre.ArticleScientifique.volume })}
                           {oeuvre.ArticleScientifique.numero && `, n° ${oeuvre.ArticleScientifique.numero}`}
                         </p>
                       </div>
@@ -298,7 +298,7 @@ const OeuvreInfo: React.FC<OeuvreInfoProps> = ({ oeuvre, compact = false, descri
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">{t('oeuvre.pages', 'Pages')}</p>
-                        <p className="font-medium text-sm">pp. {oeuvre.ArticleScientifique.pages}</p>
+                        <p className="font-medium text-sm">{t('oeuvre.pagesAbr', 'p. {{n}}', { n: oeuvre.ArticleScientifique.pages })}</p>
                       </div>
                     </div>
                   )}
@@ -441,7 +441,7 @@ const OeuvreInfo: React.FC<OeuvreInfoProps> = ({ oeuvre, compact = false, descri
                   {oeuvre.Film.duree_minutes && (
                     <div>
                       <p className="text-xs text-muted-foreground">{t('oeuvre.duration', 'Durée')}</p>
-                      <p className="font-medium text-sm">{oeuvre.Film.duree_minutes} min</p>
+                      <p className="font-medium text-sm">{t('musique.minutes', '{{count}} min', { count: oeuvre.Film.duree_minutes })}</p>
                     </div>
                   )}
                   {oeuvre.Film.realisateur && (

@@ -304,8 +304,8 @@ const ServicesProximite: React.FC<ServicesProximiteProps> = ({
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                       {service.telephone && (
                         <a href={`tel:${service.telephone}`} className="flex items-center gap-1 py-3 -my-3 hover:text-primary">
-                          <Phone className="h-3 w-3" />
-                          {service.telephone}
+                          <Phone className="h-3 w-3" aria-hidden="true" />
+                          <bdi dir="ltr">{service.telephone}</bdi>
                         </a>
                       )}
                       {service.email && (

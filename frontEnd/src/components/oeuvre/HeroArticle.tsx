@@ -155,13 +155,13 @@ const HeroArticle: React.FC<HeroArticleProps> = ({
             {articleSci?.volume && (
               <div className="flex items-center gap-1">
                 <Hash className="h-3.5 w-3.5" />
-                <span>Vol. {articleSci.volume}{articleSci.numero ? `, n° ${articleSci.numero}` : ''}</span>
+                <span>{t('oeuvre.volumeAbr', 'Vol. {{n}}', { n: articleSci.volume })}{articleSci.numero ? `, ${t('oeuvre.numeroAbr', 'n° {{n}}', { n: articleSci.numero })}` : ''}</span>
               </div>
             )}
             {articleSci?.pages && (
               <div className="flex items-center gap-1">
                 <FileText className="h-3.5 w-3.5" />
-                <span>pp. {articleSci.pages}</span>
+                <span>{t('oeuvre.pagesAbr', 'p. {{n}}', { n: articleSci.pages })}</span>
               </div>
             )}
             {articleSci?.doi && (

@@ -91,7 +91,7 @@ const HeroFilm: React.FC<HeroFilmProps> = ({
               badgeRecto={(oeuvre.Film?.duree_minutes ?? 0) > 0 && (
                 <Badge className="bg-purple-600 text-white border-0 shadow-lg">
                   <Clock className="h-3 w-3 me-1" />
-                  {oeuvre.Film?.duree_minutes} min
+                  {t('musique.minutes', '{{count}} min', { count: oeuvre.Film?.duree_minutes })}
                 </Badge>
               )}
               motifVerso={
@@ -121,7 +121,7 @@ const HeroFilm: React.FC<HeroFilmProps> = ({
                 ...(oeuvre.Film?.duree_minutes ? [{
                   cle: 'duree',
                   libelle: t('works.duration.label', 'Durée'),
-                  valeur: `${oeuvre.Film?.duree_minutes} min`,
+                  valeur: t('musique.minutes', '{{count}} min', { count: oeuvre.Film?.duree_minutes }),
                 }] : []),
               ]}
               textes={{
@@ -167,7 +167,7 @@ const HeroFilm: React.FC<HeroFilmProps> = ({
                 {(oeuvre.Film?.duree_minutes ?? 0) > 0 && (
                   <Badge variant="outline">
                     <Clock className="h-3 w-3 me-1" />
-                    {oeuvre.Film?.duree_minutes} min
+                    {t('musique.minutes', '{{count}} min', { count: oeuvre.Film?.duree_minutes })}
                   </Badge>
                 )}
                 {Number((oeuvre as any).note_moyenne) > 0 && (

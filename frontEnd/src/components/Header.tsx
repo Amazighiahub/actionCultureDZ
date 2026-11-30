@@ -287,7 +287,7 @@ const Header = () => {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full p-0"
+                      className="relative h-10 w-10 rounded-full p-0"
                       aria-label={t('header.userMenu.open', 'Menu de mon compte')}
                     >
                       <Avatar className="h-7 w-7 sm:h-8 sm:w-8">
@@ -436,7 +436,7 @@ const Header = () => {
                     asChild
                     variant="outline"
                     size="sm"
-                    className="hidden sm:inline-flex border-stone-300 dark:border-stone-600 hover:bg-stone-50 dark:hover:bg-stone-800 min-h-[36px]"
+                    className="hidden sm:inline-flex border-stone-300 dark:border-stone-600 hover:bg-stone-50 dark:hover:bg-stone-800 min-h-[40px]"
                   >
                     <Link to="/auth">
                       <User className="h-4 w-4 sm:me-2" aria-hidden="true" />
@@ -448,7 +448,7 @@ const Header = () => {
                   <Button
                     asChild
                     size="sm"
-                    className="bg-gradient-to-r from-stone-700 to-stone-800 hover:from-stone-800 hover:to-stone-900 text-white shadow-sm min-h-[36px] px-3 sm:px-4"
+                    className="bg-gradient-to-r from-stone-700 to-stone-800 hover:from-stone-800 hover:to-stone-900 text-white shadow-sm min-h-[40px] px-3 sm:px-4 max-[359px]:hidden"
                   >
                     <Link to="/auth?tab=inscription">
                       <span className="text-xs sm:text-sm">{t('common.signup')}</span>

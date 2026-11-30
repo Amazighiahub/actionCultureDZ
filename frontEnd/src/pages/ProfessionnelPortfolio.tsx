@@ -214,13 +214,13 @@ const ProfessionnelPortfolio: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3">
               <SocialLinks links={profil.reseaux_sociaux} website={profil.site_web} ownerName={fullName} />
               {profil.email && (
-                <Button asChild variant="ghost" size="sm">
-                  <a href={`mailto:${profil.email}`}><Mail className="h-4 w-4 me-2" aria-hidden="true" />{profil.email}</a>
+                <Button asChild variant="ghost" size="sm" className="h-auto min-h-9 whitespace-normal">
+                  <a href={`mailto:${profil.email}`}><Mail className="h-4 w-4 me-2 shrink-0" aria-hidden="true" /><bdi dir="ltr" className="break-all">{profil.email}</bdi></a>
                 </Button>
               )}
               {profil.telephone && (
                 <Button asChild variant="ghost" size="sm">
-                  <a href={`tel:${profil.telephone}`}><Phone className="h-4 w-4 me-2" aria-hidden="true" />{profil.telephone}</a>
+                  <a href={`tel:${profil.telephone}`}><Phone className="h-4 w-4 me-2" aria-hidden="true" /><bdi dir="ltr">{profil.telephone}</bdi></a>
                 </Button>
               )}
             </div>

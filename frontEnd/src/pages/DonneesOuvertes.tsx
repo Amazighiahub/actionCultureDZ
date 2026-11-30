@@ -21,13 +21,19 @@ interface Jeu { textes: unknown[]; voix: unknown[]; genere_le: string }
 const DonneesOuvertes: React.FC = () => {
   const { t, i18n } = useTranslation();
   const [jeu, setJeu] = useState<Jeu | null>(null);
+  // Échec du chargement : message et « Réessayer » (avant : rien, la page semblait normale)
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   const base = String(API_BASE_URL).replace(/\/$/, '');
 
   useEffect(() => {
+    setEchec(false);
     httpClient.get<Jeu>('/tamazight/donnees-ouvertes.json')
-      .then((r) => { const d = (r as unknown as { textes?: unknown[] }).textes ? (r as unknown as Jeu) : r.data; if (d) setJeu(d); })
-      .catch(() => {});
-  }, []);
+      .then((r) => { const d = (r as unknown as { textes?: unknown[] }).textes ? (r as unknown as Jeu) : r.data; if (d) setJeu(d); else setEchec(true); })
+      .catch(() => setEchec(true));
+  }, [essai]);
+  // Rien de partagé pour l'instant : pas de fichiers vides à télécharger
+  const vide = !!jeu && jeu.textes.length === 0 && jeu.voix.length === 0;
 
   const usages = [
     { icone: Languages, titre: t('donneesOuvertes.usages.traduction', 'Traduction'), texte: t('donneesOuvertes.usages.traductionTexte', 'Textes en tamazight avec leur traduction en arabe ou en français, écrite par des personnes.') },
@@ -61,15 +67,25 @@ const DonneesOuvertes: React.FC = () => {
         <Card className="mb-8">
           <CardContent className="space-y-4 p-6">
             <h2 className="text-xl font-semibold">{t('donneesOuvertes.telecharger', 'Télécharger')}</h2>
-            {jeu && (
+            {echec && (
+              <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
+                {t('donneesOuvertes.echec', 'Les données n’ont pas pu être chargées.')}
+                <Button size="sm" variant="outline" onClick={() => setEssai((n) => n + 1)}>{t('common.retry', 'Réessayer')}</Button>
+              </div>
+            )}
+            {jeu && !vide && (
               <p className="text-sm text-muted-foreground">
                 {t('donneesOuvertes.compte', { textes: jeu.textes.length, voix: jeu.voix.length, defaultValue: '{{textes}} texte(s) et {{voix}} enregistrement(s) de lieux, mis à jour automatiquement.' })}
               </p>
             )}
-            <div className="flex flex-wrap gap-3">
-              <Button asChild><a href={`${base}/tamazight/donnees-ouvertes.json`} download="taladz-tamazight.json"><Download className="me-2 h-4 w-4" aria-hidden="true" />JSON</a></Button>
-              <Button asChild variant="outline"><a href={`${base}/tamazight/donnees-ouvertes.csv`} download="taladz-tamazight.csv"><Download className="me-2 h-4 w-4" aria-hidden="true" />CSV</a></Button>
-            </div>
+            {vide ? (
+              <p className="text-sm text-muted-foreground">{t('donneesOuvertes.vide', 'Pas encore de données partagées : les premiers textes apparaîtront ici après leur relecture par l’équipe.')}</p>
+            ) : (
+              <div className="flex flex-wrap gap-3">
+                <Button asChild><a href={`${base}/tamazight/donnees-ouvertes.json`} download="taladz-tamazight.json"><Download className="me-2 h-4 w-4" aria-hidden="true" />JSON</a></Button>
+                <Button asChild variant="outline"><a href={`${base}/tamazight/donnees-ouvertes.csv`} download="taladz-tamazight.csv"><Download className="me-2 h-4 w-4" aria-hidden="true" />CSV</a></Button>
+              </div>
+            )}
             <p className="text-sm text-muted-foreground">{t('donneesOuvertes.contenu', 'Le JSON contient, pour chaque texte : titre, texte complet, traductions, variante, écriture, auteur, liens des enregistrements audio et page d’origine.')}</p>
           </CardContent>
         </Card>
