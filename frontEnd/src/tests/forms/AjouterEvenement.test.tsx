@@ -862,14 +862,19 @@ describe('AjouterEvenement', () => {
       await waitForDataLoad();
       await fillMinimalForm(user);
       await user.click(document.getElementById('tarif-profil') as HTMLElement);
-      const prix = await screen.findAllByLabelText(/Prix pour/);
+      const prix = await screen.findAllByLabelText(/^Prix pour « .* » \(DA\)$/);
       for (const [i, champ] of prix.entries()) await user.type(champ, String((i + 1) * 1000));
+      // Prix pour l'étranger (€), facultatif : rempli pour le premier profil seulement
+      const prixEur = screen.getAllByLabelText(/^Prix pour l’étranger pour/);
+      expect(prixEur).toHaveLength(prix.length);
+      await user.type(prixEur[0], '20');
       submitForm();
       await waitFor(() => expect(mockCreate).toHaveBeenCalled());
       const fd = mockCreate.mock.calls[0][0] as FormData;
       const tarification = JSON.parse(fd.get('tarification') as string);
       expect(tarification.mode).toBe('profil');
       expect(tarification.profils.map((p: { prix: number }) => p.prix)).toEqual([1000, 2000, 3000, 4000]);
+      expect(tarification.profils.map((p: { prix_eur: number | '' }) => p.prix_eur)).toEqual([20, '', '', '']);
     });
   });
 

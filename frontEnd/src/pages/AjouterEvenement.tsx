@@ -265,7 +265,8 @@ const AjouterEvenement = () => {
         setTarifForm({
           mode: tarification.mode,
           prix: tarification.mode === 'payant' ? String(evt.tarif ?? '') : '',
-          profils: (tarification.profils || []).map(pr => ({ ...pr, prix: String(pr.prix) })),
+          prix_eur: tarification.mode === 'payant' && tarification.prix_eur != null ? String(tarification.prix_eur) : '',
+          profils: (tarification.profils || []).map(pr => ({ ...pr, prix: String(pr.prix), prix_eur: pr.prix_eur != null ? String(pr.prix_eur) : '' })),
           partiel: tarification.partiel_pourcent ? String(tarification.partiel_pourcent) : '',
         });
         if (evt.en_ligne || evt.lien_en_ligne) setIsVirtual(true);
@@ -437,7 +438,8 @@ const AjouterEvenement = () => {
         const memes = prev.profils.length === profilsDuFormulaire.length && profilsDuFormulaire.every((o, i) => prev.profils[i]?.valeur === o.valeur);
         if (memes) return prev;
         const prixDe = (v: string) => prev.profils.find(pr => pr.valeur === v)?.prix ?? '';
-        return { ...prev, profils: profilsDuFormulaire.map(o => ({ ...o, prix: prixDe(o.valeur) })), partiel: presencePartielle && prev.partiel === '' && !prev.profils.length ? '70' : prev.partiel };
+        const prixEurDe = (v: string) => prev.profils.find(pr => pr.valeur === v)?.prix_eur ?? '';
+        return { ...prev, profils: profilsDuFormulaire.map(o => ({ ...o, prix: prixDe(o.valeur), prix_eur: prixEurDe(o.valeur) })), partiel: presencePartielle && prev.partiel === '' && !prev.profils.length ? '70' : prev.partiel };
       }
       return prev.profils.length ? prev : { ...prev, profils: PROFILS_DEFAUT.map(pr => ({ ...pr })) };
     });
@@ -446,10 +448,11 @@ const AjouterEvenement = () => {
   /** Tarification envoyée au serveur (absente tant qu'aucun choix n'est fait : brouillon) */
   const tarificationAEnvoyer = () => {
     if (tarifForm.mode === 'gratuit') return { mode: 'gratuit' };
-    if (tarifForm.mode === 'payant') return { mode: 'payant', prix: Number(tarifForm.prix) };
+    // Prix pour l'étranger (€) : envoyé vide quand il est effacé (le serveur le retire)
+    if (tarifForm.mode === 'payant') return { mode: 'payant', prix: Number(tarifForm.prix), prix_eur: tarifForm.prix_eur ? Number(tarifForm.prix_eur) : '' };
     if (tarifForm.mode === 'profil') return {
       mode: 'profil',
-      profils: tarifForm.profils.map(pr => ({ valeur: pr.valeur.trim(), label: pr.label, prix: pr.prix === '' ? '' : Number(pr.prix) })),
+      profils: tarifForm.profils.map(pr => ({ valeur: pr.valeur.trim(), label: pr.label, prix: pr.prix === '' ? '' : Number(pr.prix), prix_eur: pr.prix_eur === '' || pr.prix_eur == null ? '' : Number(pr.prix_eur) })),
       partiel_pourcent: presencePartielle && tarifForm.partiel !== '' ? Number(tarifForm.partiel) : null,
     };
     return null;

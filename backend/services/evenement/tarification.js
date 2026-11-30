@@ -4,9 +4,12 @@
  *
  * evenement.tarification = {
  *   mode: 'gratuit' | 'payant' | 'profil',
- *   profils?: [{ valeur: 'Étudiant', label: { fr, ar, en }, prix: 2000 }],   // mode 'profil'
+ *   prix_eur?: 30,                                                              // mode 'payant', facultatif
+ *   profils?: [{ valeur: 'Étudiant', label: { fr, ar, en }, prix: 2000, prix_eur?: 30 }],   // mode 'profil'
  *   partiel_pourcent?: 70                                                       // mode 'profil', facultatif
  * }
+ * prix_eur : prix pour une personne qui réside à l'étranger, fixé par l'organisateur (pas une
+ * conversion). Dès qu'il y en a un, le formulaire demande « Vous résidez : en Algérie / à l'étranger ». 
  * evenement.tarif reste le prix affiché dans les listes : 0 (gratuit), le prix (payant) ou le plus
  * petit prix des profils. Les anciens événements (tarification vide) se lisent depuis tarif.
  *
@@ -18,6 +21,10 @@ const { texteLisible } = require('../../helpers/i18n');
 
 const MODES = ['gratuit', 'payant', 'profil'];
 const PRIX_MAX = 10000000;
+const PRIX_EUR_MAX = 100000;
+
+/** Question « Vous résidez » : posée quand un prix en euros existe */
+const RESIDENCE = { cle: 'residence', algerie: 'algerie', etranger: 'etranger' };
 const PROFILS_MAX = 20;
 
 /** Profils proposés quand le formulaire du type d'événement ne demande pas le profil */
@@ -67,6 +74,30 @@ function prixDuProfil(profils, profil) {
   return Math.max(prix ?? 0, Number(reference.prix));
 }
 
+/** Prix en euros saisi : null s'il est vide ; NaN s'il est invalide */
+const prixEur = (v) => {
+  if (sansPrix(v)) return null;
+  const n = nombre(v);
+  return n > 0 && n <= PRIX_EUR_MAX ? Math.round(n * 100) / 100 : NaN;
+};
+
+/** Prix en euros réellement payé pour un profil (« Autre » : au moins celui du profil professionnel) */
+function prixEurDuProfil(profils, profil) {
+  if (!profil) return null;
+  const prix = sansPrix(profil.prix_eur) ? null : Number(profil.prix_eur);
+  if (profil.valeur !== PROFIL_AUTRE) return prix;
+  const reference = (profils || []).find(p => PROFILS_PROFESSIONNELS.includes(p.valeur) && !sansPrix(p.prix_eur));
+  if (!reference) return prix;
+  return Math.max(prix ?? 0, Number(reference.prix_eur));
+}
+
+/** L'organisateur a-t-il fixé au moins un prix pour l'étranger ? */
+function aPrixEtranger(tarification) {
+  if (tarification?.mode === 'payant') return !sansPrix(tarification.prix_eur);
+  if (tarification?.mode === 'profil') return (tarification.profils || []).some(p => !sansPrix(p.prix_eur));
+  return false;
+}
+
 /**
  * Lit la tarification envoyée par le formulaire de l'événement.
  * @returns {{ tarification: object, tarif: number } | { erreur: string } | null} null = rien envoyé
@@ -81,7 +112,9 @@ function lireTarification(brut, tarifBrut) {
   if (t.mode === 'payant') {
     const prix = nombre(t.prix ?? tarifBrut);
     if (!(prix > 0) || prix > PRIX_MAX) return { erreur: 'Indiquez le prix de l\'événement' };
-    return { tarification: { mode: 'payant' }, tarif: prix };
+    const eur = prixEur(t.prix_eur);
+    if (Number.isNaN(eur)) return { erreur: `Prix pour l’étranger : de 0,01 à ${PRIX_EUR_MAX} €` };
+    return { tarification: { mode: 'payant', ...(eur !== null ? { prix_eur: eur } : {}) }, tarif: prix };
   }
 
   // Selon le profil
@@ -97,7 +130,9 @@ function lireTarification(brut, tarifBrut) {
     if (prix !== null && (!(prix >= 0) || prix > PRIX_MAX)) return { erreur: `Indiquez le prix du profil « ${valeur} »` };
     if (profils.some(x => x.valeur === valeur)) return { erreur: `Le profil « ${valeur} » est en double` };
     const label = p?.label && typeof p.label === 'object' ? p.label : { fr: valeur };
-    profils.push({ valeur, label, prix });
+    const eur = prixEur(p?.prix_eur);
+    if (Number.isNaN(eur)) return { erreur: `Prix pour l’étranger du profil « ${valeur} » : de 0,01 à ${PRIX_EUR_MAX} €` };
+    profils.push({ valeur, label, prix, ...(eur !== null ? { prix_eur: eur } : {}) });
   }
   let partiel = null;
   if (t.partiel_pourcent !== undefined && t.partiel_pourcent !== null && t.partiel_pourcent !== '') {
@@ -122,20 +157,36 @@ function tarificationDe(evenement) {
 const aQuestionProfil = (config) =>
   !!config?.sections?.some(s => (s.champs || []).some(c => c.cle === 'profil'));
 
+const aQuestion = (config, cle) =>
+  !!config?.sections?.some(s => (s.champs || []).some(c => c.cle === cle));
+
+/** Question « Vous résidez » (prix en dinars ou en euros) */
+const CHAMP_RESIDENCE = {
+  cle: RESIDENCE.cle, type: 'choix', requis: true,
+  label: { fr: 'Vous résidez', ar: 'مكان إقامتكم', en: 'You live' },
+  options: [
+    { valeur: RESIDENCE.algerie, label: { fr: 'En Algérie (prix en dinars)', ar: 'في الجزائر (السعر بالدينار)', en: 'In Algeria (price in dinars)' } },
+    { valeur: RESIDENCE.etranger, label: { fr: 'À l’étranger (prix en euros)', ar: 'خارج الجزائر (السعر باليورو)', en: 'Abroad (price in euros)' } }
+  ]
+};
+
 /**
  * Formulaire d'inscription réellement posé : celui du type d'événement, plus la question
- * « Vous êtes » quand le tarif dépend du profil et que le formulaire ne la pose pas.
+ * « Vous êtes » quand le tarif dépend du profil et que le formulaire ne la pose pas, et
+ * « Vous résidez » quand un prix pour l'étranger existe.
  */
 function configAvecProfil(config, tarification) {
-  if (tarification?.mode !== 'profil' || aQuestionProfil(config)) return config || null;
-  const section = {
-    titre: { fr: 'Votre profil', ar: 'صفتكم', en: 'Your profile' },
-    champs: [{
+  const champs = [];
+  if (tarification?.mode === 'profil' && !aQuestionProfil(config)) {
+    champs.push({
       cle: 'profil', type: 'choix', requis: true,
       label: { fr: 'Vous êtes', ar: 'صفتكم', en: 'You are' },
       options: (tarification.profils || []).map(p => ({ valeur: p.valeur, label: p.label || { fr: p.valeur } }))
-    }]
-  };
+    });
+  }
+  if (aPrixEtranger(tarification) && !aQuestion(config, RESIDENCE.cle)) champs.push(CHAMP_RESIDENCE);
+  if (!champs.length) return config || null;
+  const section = { titre: { fr: 'Votre profil', ar: 'صفتكم', en: 'Your profile' }, champs };
   if (!config || !Array.isArray(config.sections) || !config.sections.length) {
     // Le formulaire de base (nombre de personnes, commentaire) reste posé à côté
     return { version: 1, remplace_formulaire_base: false, sections: [section] };
@@ -161,4 +212,27 @@ function montantInscription(evenement, reponses = {}) {
   return Math.round(prix * personnes * 100) / 100;
 }
 
-module.exports = { MODES, PROFILS_DEFAUT, PRESENCE, PROFIL_AUTRE, PROFILS_PROFESSIONNELS, prixDuProfil, lireTarification, tarificationDe, configAvecProfil, montantInscription };
+/**
+ * Montant dû et sa devise : en euros quand la personne réside à l'étranger et que l'organisateur a
+ * fixé un prix pour l'étranger (pour son profil) ; sinon en dinars, comme avant.
+ * @returns {{ montant: number|null, devise: 'DZD'|'EUR' }}
+ */
+function montantEtDevise(evenement, reponses = {}) {
+  const t = tarificationDe(evenement);
+  const dzd = { montant: montantInscription(evenement, reponses), devise: 'DZD' };
+  if (reponses?.[RESIDENCE.cle] !== RESIDENCE.etranger || !aPrixEtranger(t)) return dzd;
+  const personnes = Number.isInteger(reponses?.nombre_personnes) && reponses.nombre_personnes > 1 ? reponses.nombre_personnes : 1;
+  let prix = null;
+  if (t.mode === 'payant') prix = sansPrix(t.prix_eur) ? null : Number(t.prix_eur);
+  if (t.mode === 'profil') {
+    const profil = (t.profils || []).find(p => p.valeur === reponses?.profil);
+    if (!profil) return dzd;
+    prix = prixEurDuProfil(t.profils, profil);
+    if (prix !== null && t.partiel_pourcent && reponses?.[PRESENCE.cle] === PRESENCE.valeur) prix = prix * t.partiel_pourcent / 100;
+  }
+  // Pas de prix pour l'étranger sur ce profil : à convenir avec l'organisateur, en euros
+  if (prix === null) return { montant: null, devise: 'EUR' };
+  return { montant: Math.round(prix * personnes * 100) / 100, devise: 'EUR' };
+}
+
+module.exports = { MODES, PROFILS_DEFAUT, PRESENCE, RESIDENCE, PROFIL_AUTRE, PROFILS_PROFESSIONNELS, prixDuProfil, prixEurDuProfil, aPrixEtranger, lireTarification, tarificationDe, configAvecProfil, montantInscription, montantEtDevise };

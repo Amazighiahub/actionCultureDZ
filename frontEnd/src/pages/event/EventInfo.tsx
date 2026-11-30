@@ -181,9 +181,17 @@ const EventInfo: React.FC<EventInfoProps> = ({ event }) => {
                   {t('events.free', 'Gratuit')}
                 </Badge>
               ) : (
-                <p className="text-lg font-bold text-primary">
-                  {formatPrice(event.tarif)}
-                </p>
+                <>
+                  <p className="text-lg font-bold text-primary">
+                    {formatPrice(event.tarif)}
+                  </p>
+                  {/* Prix pour l'étranger fixé par l'organisateur (pas une conversion) */}
+                  {tarificationDe(event).prix_eur != null && tarificationDe(event).prix_eur !== '' && (
+                    <p className="text-sm text-muted-foreground">
+                      {t('events.tarif.prixEtrangerInfo', 'Si vous résidez à l’étranger : {{prix}}', { prix: formatPrice(Number(tarificationDe(event).prix_eur), 'EUR', false) })}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </div>

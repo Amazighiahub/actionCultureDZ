@@ -20,7 +20,7 @@ const bcrypt = require('bcrypt');
 const { Op } = require('sequelize');
 const AppError = require('../../utils/appError');
 const { listerChamps, verifierReponses } = require('./formulaireInscription');
-const { configAvecProfil, tarificationDe, montantInscription } = require('./tarification');
+const { configAvecProfil, tarificationDe, montantEtDevise } = require('./tarification');
 const { TYPE_USER_IDS } = require('../../constants/typeUserIds');
 const { sansAccent: sansAccentBase } = require('../../utils/texte');
 const { budgetEnvoiGroupe } = require('../quotaEmail');
@@ -244,7 +244,8 @@ class ImportInscriptions {
         email: mail.email,
         date: lireDate(compte.date),
         reponses,
-        montant: montantInscription(evenement, reponses),
+        // En euros si le classeur dit « à l'étranger » et que l'événement a un prix pour l'étranger
+        ...(({ montant, devise }) => ({ montant, devise }))(montantEtDevise(evenement, reponses)),
         remarques,
         action,
         // Profil du classeur absent des choix : à choisir par l'organisateur avant l'import
@@ -332,7 +333,8 @@ class ImportInscriptions {
             date_inscription: l.date || new Date(),
             // _nom_import : le nom du classeur, seul nom montré tant que la personne n'a pas confirmé
             reponses_inscription: { ...l.reponses, _nom_import: l.nom || null },
-            montant_du: l.montant
+            montant_du: l.montant,
+            devise: l.devise || 'DZD'
           }
         });
         if (cree) bilan.inscrits += 1;

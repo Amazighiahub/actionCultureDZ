@@ -48,6 +48,23 @@ module.exports = (sequelize) => {
       allowNull: true,
       validate: { min: 0 }
     },
+    // Prix pour l'étranger, en euros, fixé par le professionnel (facultatif)
+    prix_eur: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: true,
+      validate: { min: 0 }
+    },
+    // Où l'acheter ailleurs : [{ libelle, url }] (5 au plus, adresses http(s) vérifiées)
+    liens_achat: {
+      type: DataTypes.JSON,
+      allowNull: true
+    },
+    // Commande directe sur Tala DZ proposée (sinon : seulement les liens d'achat)
+    vente_sur_site: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true
+    },
     saisi_par: {
       type: DataTypes.INTEGER,
       allowNull: true,

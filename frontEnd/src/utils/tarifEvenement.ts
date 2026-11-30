@@ -12,13 +12,22 @@ export interface ProfilTarif {
   valeur: string;
   label?: LibelleMultilingue;
   prix: number | string;
+  /** Prix pour une personne qui réside à l'étranger, en euros (fixé par l'organisateur) */
+  prix_eur?: number | string | null;
 }
 
 export interface Tarification {
   mode: ModeTarif;
+  /** Mode payant : prix pour l'étranger, en euros */
+  prix_eur?: number | string | null;
   profils?: ProfilTarif[];
   partiel_pourcent?: number;
 }
+
+export type Devise = 'DZD' | 'EUR';
+
+/** Question « Vous résidez » posée par le serveur quand un prix en euros existe */
+export const RESIDENCE = { cle: 'residence', algerie: 'algerie', etranger: 'etranger' };
 
 /** Profils proposés quand le formulaire du type d'événement ne demande pas le profil */
 export const PROFILS_DEFAUT: ProfilTarif[] = [
@@ -81,11 +90,52 @@ export function aPresencePartielle(config: ConfigInscription | null | undefined)
   return listerChamps(config).some(c => c.cle === PRESENCE_PARTIELLE.cle && (c.options || []).some(o => o.valeur === PRESENCE_PARTIELLE.valeur));
 }
 
+/** Prix en euros réellement payé pour un profil (« Autre » : au moins celui du profil professionnel) */
+export function prixEurDuProfil(profils: ProfilTarif[] | undefined, profil: ProfilTarif | undefined): number | null {
+  if (!profil) return null;
+  const prix = sansPrix(profil.prix_eur) ? null : Number(profil.prix_eur);
+  if (profil.valeur !== PROFIL_AUTRE) return prix;
+  const reference = (profils || []).find(p => PROFILS_PROFESSIONNELS.includes(p.valeur) && !sansPrix(p.prix_eur));
+  return reference ? Math.max(prix ?? 0, Number(reference.prix_eur)) : prix;
+}
+
+/** L'organisateur a-t-il fixé au moins un prix pour l'étranger ? */
+export function aPrixEtranger(t: Tarification): boolean {
+  if (t.mode === 'payant') return !sansPrix(t.prix_eur);
+  if (t.mode === 'profil') return (t.profils || []).some(p => !sansPrix(p.prix_eur));
+  return false;
+}
+
 /** Le profil choisi n'a pas de prix (« Autre ») : à convenir avec l'organisateur */
 export function prixAConvenir(evenement: EvenementTarife, reponses: Record<string, unknown> = {}): boolean {
   const t = tarificationDe(evenement);
   const profil = t.mode === 'profil' ? (t.profils || []).find(p => p.valeur === reponses.profil) : undefined;
   return !!profil && prixDuProfil(t.profils, profil) === null;
+}
+
+/**
+ * Montant et devise : en euros quand la personne réside à l'étranger et qu'un prix pour l'étranger
+ * existe (même règle que le serveur, qui seul enregistre le montant).
+ */
+export function montantEtDevise(
+  evenement: EvenementTarife,
+  reponses: Record<string, unknown> = {},
+  nombrePersonnes = 1
+): { montant: number | null; devise: Devise } {
+  const t = tarificationDe(evenement);
+  const dzd = { montant: montantInscription(evenement, reponses, nombrePersonnes), devise: 'DZD' as Devise };
+  if (reponses[RESIDENCE.cle] !== RESIDENCE.etranger || !aPrixEtranger(t)) return dzd;
+  const personnes = nombrePersonnes > 1 ? nombrePersonnes : 1;
+  let prix: number | null = null;
+  if (t.mode === 'payant') prix = sansPrix(t.prix_eur) ? null : Number(t.prix_eur);
+  if (t.mode === 'profil') {
+    const profil = (t.profils || []).find(p => p.valeur === reponses.profil);
+    if (!profil) return dzd;
+    prix = prixEurDuProfil(t.profils, profil);
+    if (prix !== null && t.partiel_pourcent && reponses[PRESENCE_PARTIELLE.cle] === PRESENCE_PARTIELLE.valeur) prix = prix * t.partiel_pourcent / 100;
+  }
+  if (prix === null) return { montant: null, devise: 'EUR' };
+  return { montant: Math.round(prix * personnes * 100) / 100, devise: 'EUR' };
 }
 
 /** Montant à payer (DA) ; null quand il dépend d'un profil pas encore choisi ; 0 = gratuit */

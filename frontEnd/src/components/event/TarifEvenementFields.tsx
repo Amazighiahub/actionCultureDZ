@@ -19,6 +19,8 @@ import { PROFIL_AUTRE, prixProfessionnel, type ModeTarif, type ProfilTarif } fro
 export interface ValeurTarif {
   mode: ModeTarif | '';
   prix: string;
+  /** Mode payant : prix pour une personne qui réside à l'étranger (€) ; '' = pas de prix pour l'étranger */
+  prix_eur?: string;
   profils: ProfilTarif[];
   /** Part payée pour une présence partielle (%) ; '' = pas de réduction */
   partiel: string;
@@ -38,6 +40,8 @@ const MODES: ModeTarif[] = ['gratuit', 'payant', 'profil'];
 
 /** Un prix saisi : vide, ou un nombre de 0 à 10 000 000 (les autres frappes sont ignorées) */
 const prixValide = (v: string) => v === '' || (Number(v) >= 0 && Number(v) <= 10000000);
+/** Prix en euros : vide, ou de 0 à 100 000 (centimes permis) */
+const prixEurValide = (v: string) => v === '' || (Number(v) >= 0 && Number(v) <= 100000);
 
 const TarifEvenementFields: React.FC<Props> = ({ valeur, onChange, profilsDuFormulaire, presencePartielle, erreur }) => {
   const { t, i18n } = useTranslation();
@@ -79,10 +83,18 @@ const TarifEvenementFields: React.FC<Props> = ({ valeur, onChange, profilsDuForm
       </RadioGroup>
 
       {valeur.mode === 'payant' && (
-        <div className="space-y-2 max-w-xs">
-          <Label htmlFor="tarif">{t('events.tarif.prixParPersonne', 'Prix par personne (DA)')}</Label>
-          <Input id="tarif" type="number" min="1" max="10000000" step="1" inputMode="numeric"
-            value={valeur.prix} onChange={(e) => { if (prixValide(e.target.value)) maj({ prix: e.target.value }); }} placeholder="1500" />
+        <div className="flex flex-wrap gap-4">
+          <div className="space-y-2 max-w-xs">
+            <Label htmlFor="tarif">{t('events.tarif.prixParPersonne', 'Prix par personne (DA)')}</Label>
+            <Input id="tarif" type="number" min="1" max="10000000" step="1" inputMode="numeric"
+              value={valeur.prix} onChange={(e) => { if (prixValide(e.target.value)) maj({ prix: e.target.value }); }} placeholder="1500" />
+          </div>
+          {/* Prix fixé par l'organisateur pour les personnes qui résident à l'étranger (pas une conversion) */}
+          <div className="space-y-2 max-w-xs">
+            <Label htmlFor="tarif-eur">{t('events.tarif.prixEtranger', 'Prix pour l’étranger (€, facultatif)')}</Label>
+            <Input id="tarif-eur" type="number" min="0" max="100000" step="0.01" inputMode="decimal"
+              value={valeur.prix_eur ?? ''} onChange={(e) => { if (prixEurValide(e.target.value)) maj({ prix_eur: e.target.value }); }} placeholder="30" />
+          </div>
         </div>
       )}
 
@@ -116,6 +128,15 @@ const TarifEvenementFields: React.FC<Props> = ({ valeur, onChange, profilsDuForm
                     placeholder={p.valeur === PROFIL_AUTRE ? (prixPro !== null ? String(prixPro) : t('events.tarif.aConvenir', 'à convenir')) : '0'}
                   />
                   <span className="text-sm text-muted-foreground">DA</span>
+                  <Input
+                    className="w-24"
+                    type="number" min="0" max="100000" step="0.01" inputMode="decimal"
+                    aria-label={t('events.tarif.prixEtrangerDe', 'Prix pour l’étranger pour « {{profil}} » (€, facultatif)', { profil: getLocalizedText(p.label, lang, p.valeur) })}
+                    value={String(p.prix_eur ?? '')}
+                    onChange={(e) => { if (prixEurValide(e.target.value)) majProfil(i, { prix_eur: e.target.value }); }}
+                    placeholder="—"
+                  />
+                  <span className="text-sm text-muted-foreground">€</span>
                   {!fixes && valeur.profils.length > 1 && (
                     <Button type="button" variant="ghost" size="icon" onClick={() => maj({ profils: valeur.profils.filter((_, j) => j !== i) })}
                       aria-label={t('events.tarif.retirer', 'Retirer ce profil')}>
@@ -154,6 +175,9 @@ const TarifEvenementFields: React.FC<Props> = ({ valeur, onChange, profilsDuForm
               {t('events.tarif.autreProfessionnel', 'Le prix de « Autre » est facultatif : vide ou plus bas, la personne paie le prix professionnel.')}
             </p>
           )}
+          <p className="text-sm text-muted-foreground">
+            {t('events.tarif.etrangerAide', 'Prix en € facultatif : s’il est rempli, le formulaire demande « Vous résidez en Algérie ou à l’étranger ? » et la personne de l’étranger paie ce prix.')}
+          </p>
           <p className="text-sm text-muted-foreground">
             {t('events.tarif.profilVisiteur', 'Sur la page de l’événement, le visiteur lit « Tarif selon votre profil » ; il voit son prix en remplissant l’inscription.')}
           </p>

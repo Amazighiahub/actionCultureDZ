@@ -131,7 +131,7 @@ describe('Profil d’un participant corrigé par l’organisateur', () => {
   it('« Autre (Amateur du patrimoine) » → Retraité : réponse remplacée, précision retirée, montant recalculé (70 %)', async () => {
     const inscription = { reponses_inscription: { profil: 'Autre', profil_autre: 'Amateur du patrimoine', presence: 'Partielle' }, update: jest.fn() };
     await service(inscription).changerProfilParticipant(2, 50, 'Retraité', { id: 37, isAdmin: false });
-    expect(inscription.update).toHaveBeenCalledWith({ reponses_inscription: { profil: 'Retraité', presence: 'Partielle' }, montant_du: 9100 });
+    expect(inscription.update).toHaveBeenCalledWith({ reponses_inscription: { profil: 'Retraité', presence: 'Partielle' }, montant_du: 9100, devise: 'DZD' });
   });
 
   it('profil hors des choix refusé ; seul l’organisateur (ou l’administration) peut le changer', async () => {

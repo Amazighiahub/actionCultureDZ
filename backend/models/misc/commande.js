@@ -21,6 +21,8 @@ module.exports = (sequelize) => {
     prix_a_confirmer: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     frais_envoi: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
     montant_total: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+    // Devise de la commande : DZD, ou EUR quand l'acheteur paie le prix pour l'étranger
+    devise: { type: DataTypes.STRING(3), allowNull: false, defaultValue: 'DZD' },
     livraison: { type: DataTypes.ENUM('algerie', 'etranger', 'main_propre', 'a_convenir'), allowNull: false },
     adresse: { type: DataTypes.TEXT, allowNull: true },
     telephone: { type: DataTypes.STRING(30), allowNull: true },

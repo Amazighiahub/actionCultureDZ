@@ -57,6 +57,12 @@ module.exports = (sequelize) => {
       allowNull: true,
       comment: 'Montant calculé à l\'inscription (tarif, profil, présence, nombre de personnes)'
     },
+    devise: {
+      type: DataTypes.STRING(3),
+      allowNull: false,
+      defaultValue: 'DZD',
+      comment: 'Devise du montant dû : DZD (en Algérie) ou EUR (prix pour l\'étranger)'
+    },
     date_validation: {
       type: DataTypes.DATE,
       comment: 'Date de validation de la participation'

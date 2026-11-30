@@ -5,7 +5,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { montantInscription, prixAConvenir, tarificationDe, PRESENCE_PARTIELLE } from '@/utils/tarifEvenement';
+import { montantEtDevise, prixAConvenir, tarificationDe, aPrixEtranger, PRESENCE_PARTIELLE, RESIDENCE } from '@/utils/tarifEvenement';
 import PaiementInscription from '@/components/event/PaiementInscription';
 import { finEffective } from '@/utils/statutEvenement';
 import { Link } from 'react-router-dom';
@@ -140,7 +140,9 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
   const [reponses, setReponses] = useState<Reponses>({});
   // Prix : calculé comme le serveur (profil, présence partielle, nombre de personnes)
   const tarification = tarificationDe(event);
-  const montant = montantInscription(event, reponses, formulaireRemplaceBase ? 1 : nombrePersonnes);
+  // En euros quand la personne réside à l'étranger et que l'organisateur a fixé ce prix
+  const { montant, devise } = montantEtDevise(event, reponses, formulaireRemplaceBase ? 1 : nombrePersonnes);
+  const prixEtranger = aPrixEtranger(tarification);
   const partiel = tarification.mode === 'profil' && !!tarification.partiel_pourcent
     && reponses[PRESENCE_PARTIELLE.cle] === PRESENCE_PARTIELLE.valeur;
   const [erreursFormulaire, setErreursFormulaire] = useState<Record<string, ErreurChamp>>({});
@@ -408,6 +410,11 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
               <p className="text-sm text-muted-foreground">
                 {t('event.registration.perPerson', 'par personne')}
               </p>
+              {prixEtranger && tarification.prix_eur != null && (
+                <p className="text-sm mt-1">
+                  {t('events.tarif.prixEtrangerInfo', 'Si vous résidez à l’étranger : {{prix}}', { prix: formatPrice(Number(tarification.prix_eur), 'EUR', false) })}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -665,13 +672,23 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                     {montant === null
                       ? (prixAConvenir(event, reponses)
                           ? t('events.tarif.prixAConvenir', 'Prix à convenir avec l’organisateur.')
+                          : devise === 'EUR'
+                          ? t('events.tarif.prixEtrangerAConvenir', 'Pas de prix pour l’étranger pour ce profil : à convenir avec l’organisateur.')
                           : t('events.tarif.indiquezProfil', 'Indiquez votre profil pour voir votre prix.'))
                       : (<>
                           <span className="font-semibold">{t('events.tarif.votreParticipation', 'Votre participation :')} </span>
-                          <span className="font-bold text-primary">{montant === 0 ? t('events.free', 'Gratuit') : formatPrice(montant)}</span>
+                          <span className="font-bold text-primary">{montant === 0 ? t('events.free', 'Gratuit') : formatPrice(montant, devise)}</span>
                           {' '}{t('events.tarif.toutLEvenement', 'pour tout l’événement')}
                           {partiel && <span className="text-muted-foreground"> {t('events.tarif.partielInfo', '(présence partielle, {{pourcent}} % du prix)', { pourcent: tarification.partiel_pourcent })}</span>}
                         </>)}
+                  </div>
+                )}
+
+                {/* Prix unique avec un prix pour l'étranger : montant selon la résidence choisie */}
+                {tarification.mode === 'payant' && prixEtranger && typeof reponses[RESIDENCE.cle] === 'string' && montant !== null && (
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm" aria-live="polite">
+                    <span className="font-semibold">{t('events.tarif.votreParticipation', 'Votre participation :')} </span>
+                    <span className="font-bold text-primary">{formatPrice(montant, devise)}</span>
                   </div>
                 )}
 
@@ -701,7 +718,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                   />
                   {tarification.mode === 'payant' && nombrePersonnes > 1 && (
                     <p className="text-sm text-muted-foreground">
-                      {t('event.registration.total', 'Total')}: {formatPrice(event.tarif * nombrePersonnes)}
+                      {t('event.registration.total', 'Total')}: {formatPrice(montant ?? event.tarif * nombrePersonnes, devise)}
                     </p>
                   )}
                 </div>

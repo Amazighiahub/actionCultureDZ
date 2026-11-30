@@ -45,6 +45,12 @@ module.exports = (sequelize) => {
       allowNull: true,
       validate: { min: 0 }
     },
+    // Prix pour l'étranger, en euros (facultatif)
+    prix_eur: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: true,
+      validate: { min: 0 }
+    },
     delai_fabrication: {
       type: DataTypes.INTEGER,
       allowNull: true,

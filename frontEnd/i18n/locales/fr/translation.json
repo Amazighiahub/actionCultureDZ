@@ -908,7 +908,12 @@
       "partielInfo": "(présence partielle, {{pourcent}} % du prix)",
       "aConvenir": "à convenir",
       "autreProfessionnel": "Le prix de « Autre » est facultatif : vide ou plus bas, la personne paie le prix professionnel.",
-      "prixAConvenir": "Prix à convenir avec l’organisateur."
+      "prixAConvenir": "Prix à convenir avec l’organisateur.",
+      "prixEtrangerInfo": "Si vous résidez à l’étranger : {{prix}}",
+      "prixEtrangerAConvenir": "Pas de prix pour l’étranger pour ce profil : à convenir avec l’organisateur.",
+      "prixEtranger": "Prix pour l’étranger (€, facultatif)",
+      "prixEtrangerDe": "Prix pour l’étranger pour « {{profil}} » (€, facultatif)",
+      "etrangerAide": "Prix en € facultatif : s’il est rempli, le formulaire demande « Vous résidez en Algérie ou à l’étranger ? » et la personne de l’étranger paie ce prix."
     },
     "filters": {
       "period": "Quand ?",
@@ -6555,7 +6560,13 @@
       "mainPropre": "Remise en main propre possible",
       "motDePasseRequis": "Confirmez avec votre mot de passe pour changer vos coordonnées de paiement.",
       "motDePasse": "Votre mot de passe (pour confirmer le changement de coordonnées)",
-      "motDePasseAide": "Vous recevrez un e-mail de confirmation. Ainsi, personne ne peut détourner vos paiements avec votre session."
+      "motDePasseAide": "Vous recevrez un e-mail de confirmation. Ainsi, personne ne peut détourner vos paiements avec votre session.",
+      "etranger": "Paiement depuis l’étranger (en euros)",
+      "etrangerAide": "Montrés seulement aux personnes qui paient votre prix pour l’étranger. Depuis l’Algérie, un compte PayPal ne peut souvent pas recevoir d’argent : n’indiquez que ce que vous pouvez vraiment encaisser.",
+      "paypal": "Lien PayPal (facultatif)",
+      "carte": "Lien de paiement par carte bancaire (facultatif)",
+      "virement": "Virement international : IBAN, Wise… (facultatif)",
+      "virementExemple": "Ex. : IBAN FR76 …, BIC …, au nom de …"
     },
     "participant": {
       "aConvenir": "Prix à convenir avec l’organisateur",
@@ -6568,7 +6579,11 @@
       "especes": "Espèces : sur place ou à la remise",
       "lien": "Payer en ligne",
       "sansMoyen": "L’organisateur vous indiquera comment le payer.",
-      "indisponible": "L’organisateur n’est plus actif sur Tala DZ : ne lui envoyez pas d’argent. Écrivez à contact@taladz.com si vous avez déjà payé."
+      "indisponible": "L’organisateur n’est plus actif sur Tala DZ : ne lui envoyez pas d’argent. Écrivez à contact@taladz.com si vous avez déjà payé.",
+      "paypal": "Payer avec PayPal",
+      "carte": "Payer par carte bancaire",
+      "virement": "Virement international",
+      "sansMoyenEtranger": "L’organisateur n’a pas encore indiqué comment payer depuis l’étranger : il vous le dira."
     },
     "orga": {
       "recuLe": "Payé le {{date}}",

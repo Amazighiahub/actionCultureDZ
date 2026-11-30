@@ -30,7 +30,7 @@ const PaiementInscription: React.FC<{ idEvenement: number }> = ({ idEvenement })
         <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
         {p.montant === null
           ? t('paiement.participant.aConvenir', 'Prix à convenir avec l’organisateur')
-          : t('paiement.participant.aPayer', 'À payer : {{montant}}', { montant: formatPrice(p.montant) })}
+          : t('paiement.participant.aPayer', 'À payer : {{montant}}', { montant: formatPrice(p.montant, p.devise === 'EUR' ? 'EUR' : undefined) })}
       </p>
 
       {p.paye ? (
@@ -48,7 +48,11 @@ const PaiementInscription: React.FC<{ idEvenement: number }> = ({ idEvenement })
               <ListeMoyensPaiement moyens={m} />
             </div>
           ) : (
-            <p className="text-muted-foreground">{t('paiement.participant.sansMoyen', 'L’organisateur vous indiquera comment le payer.')}</p>
+            <p className="text-muted-foreground">
+              {p.devise === 'EUR'
+                ? t('paiement.participant.sansMoyenEtranger', 'L’organisateur n’a pas encore indiqué comment payer depuis l’étranger : il vous le dira.')
+                : t('paiement.participant.sansMoyen', 'L’organisateur vous indiquera comment le payer.')}
+            </p>
           )}
         </>
       )}

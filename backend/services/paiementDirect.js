@@ -41,7 +41,9 @@ const imiteTala = (s, { nomSeul = false } = {}) => {
 const hoteImiteTala = (hote) => imiteTala(hote) || /th?aladz/.test(normaliserNom(hote).replace(/[^a-z]/g, ''));
 
 /** Coordonnées qui servent à payer : leur changement demande le mot de passe et prévient le titulaire */
-const CLES_PAIEMENT = ['titulaire', 'baridimob_rip', 'ccp_numero', 'ccp_cle', 'especes', 'lien_url', 'lien_libelle', 'consignes'];
+const CLES_PAIEMENT = ['titulaire', 'baridimob_rip', 'ccp_numero', 'ccp_cle', 'especes', 'lien_url', 'lien_libelle', 'consignes',
+  // Paiement depuis l'étranger (en euros) : PayPal, lien de paiement par carte, virement international
+  'paypal_url', 'carte_url', 'virement_international'];
 // Toutes : un texte de consignes (« notre RIP a changé… ») détournerait autant qu'un RIP
 const CLES_SENSIBLES = CLES_PAIEMENT;
 
@@ -53,9 +55,26 @@ const montant = (v, champ) => {
   return Math.round(n * 100) / 100;
 };
 
+/** Lien de paiement https, sans imitation de Tala DZ ; `hotes` : domaines admis (PayPal) */
+function lienPaiement(url, nom, hotes = null) {
+  if (!url) return null;
+  if (!/^https:\/\/[^\s]+$/i.test(url)) throw AppError.badRequest(`${nom} : l’adresse doit commencer par https://`);
+  let hote = '';
+  try { hote = new URL(url).hostname.toLowerCase(); } catch { throw AppError.badRequest(`${nom} : adresse invalide`); }
+  // Un lien « tala… » ferait croire que Tala DZ encaisse : refusé
+  if (hoteImiteTala(hote) || hote.startsWith('xn--') || hote.includes('.xn--')) {
+    throw AppError.badRequest(`${nom} : ce lien n’est pas accepté, utilisez le lien direct de votre service de paiement.`);
+  }
+  if (hotes && !hotes.some(h => hote === h || hote.endsWith(`.${h}`))) {
+    throw AppError.badRequest(`${nom} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)`);
+  }
+  return url;
+}
+
 /**
  * Moyens saisis par le professionnel → valeur enregistrée (null s'il n'a rien indiqué)
  * { titulaire, baridimob_rip, ccp_numero, ccp_cle, especes, lien_url, lien_libelle, consignes,
+ *   paypal_url, carte_url, virement_international,   (paiement depuis l'étranger, en euros)
  *   envoi_algerie, envoi_etranger, main_propre }  (frais d'envoi des commandes, en DA ; null : pas d'envoi)
  */
 function normaliserMoyens(entree) {
@@ -71,6 +90,10 @@ function normaliserMoyens(entree) {
     lien_url: texte(entree.lien_url, 500, 'Lien de paiement'),
     lien_libelle: texte(entree.lien_libelle, 60, 'Nom du lien'),
     consignes: texte(entree.consignes, 500, 'Consignes'),
+    // Depuis l'étranger : PayPal (domaine vérifié), lien de paiement par carte, IBAN / Wise…
+    paypal_url: lienPaiement(texte(entree.paypal_url, 300, 'Lien PayPal'), 'Lien PayPal', ['paypal.me', 'paypal.com']),
+    carte_url: lienPaiement(texte(entree.carte_url, 500, 'Lien de paiement par carte'), 'Lien de paiement par carte'),
+    virement_international: texte(entree.virement_international, 500, 'Virement international'),
     // Commandes de livres, d'œuvres d'art et d'artisanat : frais d'envoi et remise en main propre
     envoi_algerie: montant(entree.envoi_algerie, 'Frais d’envoi en Algérie'),
     envoi_etranger: montant(entree.envoi_etranger, 'Frais d’envoi à l’étranger'),
@@ -88,20 +111,38 @@ function normaliserMoyens(entree) {
     }
   }
   // Tala DZ n'encaisse jamais : un nom qui l'imite tromperait les acheteurs
-  for (const [champ, nom] of [['titulaire', 'Titulaire du compte'], ['lien_libelle', 'Nom du lien'], ['consignes', 'Consignes']]) {
+  for (const [champ, nom] of [['titulaire', 'Titulaire du compte'], ['lien_libelle', 'Nom du lien'], ['consignes', 'Consignes'], ['virement_international', 'Virement international']]) {
     if (m[champ] && imiteTala(m[champ], { nomSeul: champ === 'lien_libelle' })) throw AppError.badRequest(`${nom} : le nom de Tala DZ ne peut pas y figurer.`);
   }
   if ((m.ccp_numero && !m.ccp_cle) || (!m.ccp_numero && m.ccp_cle)) {
     throw AppError.badRequest('CCP : indiquez le numéro et la clé');
   }
-  const rempli = m.baridimob_rip || m.ccp_numero || m.especes || m.lien_url;
+  const rempli = m.baridimob_rip || m.ccp_numero || m.especes || m.lien_url || aUnMoyenEtranger(m);
   const autre = m.consignes || m.titulaire || m.envoi_algerie !== null || m.envoi_etranger !== null || m.main_propre;
   if (!rempli) return autre ? { ...m } : null;
   return m;
 }
 
-/** Au moins un moyen utilisable par l'acheteur */
-const aUnMoyen = (m) => !!(m && (m.baridimob_rip || m.ccp_numero || m.especes || m.lien_url));
+/** Au moins un moyen pour payer en euros depuis l'étranger */
+function aUnMoyenEtranger(m) { return !!(m && (m.paypal_url || m.carte_url || m.virement_international)); }
+
+/** Au moins un moyen utilisable par l'acheteur (`devise` : seulement ceux de cette devise) */
+const aUnMoyenAlgerie = (m) => !!(m && (m.baridimob_rip || m.ccp_numero || m.especes || m.lien_url));
+const aUnMoyen = (m, devise = null) => {
+  if (devise === 'EUR') return aUnMoyenEtranger(m);
+  if (devise === 'DZD') return aUnMoyenAlgerie(m);
+  return aUnMoyenAlgerie(m) || aUnMoyenEtranger(m);
+};
+
+/** Coordonnées montrées pour une devise : en euros, seulement les moyens de l'étranger, et inversement */
+const CLES_ALGERIE = ['baridimob_rip', 'ccp_numero', 'ccp_cle', 'especes', 'lien_url', 'lien_libelle'];
+const CLES_ETRANGER = ['paypal_url', 'carte_url', 'virement_international'];
+function moyensPour(moyens, devise) {
+  if (!moyens) return null;
+  const retirer = devise === 'EUR' ? CLES_ALGERIE : CLES_ETRANGER;
+  const garde = Object.fromEntries(Object.entries(moyens).filter(([k]) => !retirer.includes(k)));
+  return aUnMoyen(garde, devise === 'EUR' ? 'EUR' : 'DZD') ? garde : null;
+}
 
 const lireMoyens = (v) => {
   if (!v) return null;
@@ -172,13 +213,14 @@ const ORGANISATEUR_EN_REGLE = ['actif'];
 async function paiementDuParticipant(models, idEvenement, idUser) {
   const inscription = await models.EvenementUser.findOne({
     where: { id_evenement: idEvenement, id_user: idUser },
-    attributes: ['statut_participation', 'montant_du', 'date_paiement'],
+    attributes: ['statut_participation', 'montant_du', 'devise', 'date_paiement'],
   });
   if (!inscription || STATUTS_SANS_PAIEMENT.includes(inscription.statut_participation)) {
     throw new AppError('Inscription introuvable', 404, 'INSCRIPTION_INTROUVABLE');
   }
   const montant = inscription.montant_du === null ? null : Number(inscription.montant_du);
-  if (montant === 0) return { montant: 0, paye: false, date_paiement: null, moyens: null, organisateur: null };
+  const devise = inscription.devise === 'EUR' ? 'EUR' : 'DZD';
+  if (montant === 0) return { montant: 0, devise, paye: false, date_paiement: null, moyens: null, organisateur: null };
   const evenement = await models.Evenement.findByPk(idEvenement, { attributes: ['id_user'] });
   const organisateur = evenement?.id_user
     ? await models.User.findByPk(evenement.id_user, { attributes: ['id_user', 'nom', 'prenom', 'moyens_paiement', 'statut'] })
@@ -188,9 +230,11 @@ async function paiementDuParticipant(models, idEvenement, idUser) {
   const moyens = enRegle ? lireMoyens(organisateur?.moyens_paiement) : null;
   return {
     montant,
+    devise,
     paye: !!inscription.date_paiement,
     date_paiement: inscription.date_paiement,
-    moyens: aUnMoyen(moyens) ? moyens : null,
+    // Seulement les moyens de sa devise : PayPal / carte / virement en euros, BaridiMob / CCP en dinars
+    moyens: moyensPour(moyens, devise),
     // Ne pas payer : l'organisateur n'est plus en règle (le site le dit au participant)
     organisateur_indisponible: !!organisateur && !enRegle,
     organisateur: organisateur
@@ -227,4 +271,4 @@ async function confirmerPaiement(models, evenementService, notificationService, 
   return { paye: recu, date_paiement: inscription.date_paiement };
 }
 
-module.exports = { CLES_PAIEMENT, CLES_SENSIBLES, normaliserMoyens, aUnMoyen, lireMoyens, mesMoyens, enregistrerMoyens, paiementDuParticipant, confirmerPaiement };
+module.exports = { CLES_PAIEMENT, CLES_SENSIBLES, normaliserMoyens, aUnMoyen, aUnMoyenEtranger, moyensPour, lireMoyens, mesMoyens, enregistrerMoyens, paiementDuParticipant, confirmerPaiement };

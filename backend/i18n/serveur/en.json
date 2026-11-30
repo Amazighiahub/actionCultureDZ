@@ -497,7 +497,13 @@
     "Votre compte est maintenant « {t1} ». Il sera actif dès que l’équipe l’aura validé : vous aurez alors accès au tableau de bord professionnel.": "Your account is now “{t1}”. It will be active once the team approves it: you will then have access to the professional dashboard.",
     "L'administration de Tala DZ a publié « {t1} » à votre nom. Vous pouvez le compléter ou le modifier depuis votre espace.": "The Tala DZ team published “{t1}” in your name. You can complete or edit it from your space.",
     "L'administration de Tala DZ a préparé « {t1} » à votre nom. Vous pouvez le compléter ou le modifier depuis votre espace.": "The Tala DZ team prepared “{t1}” in your name. You can complete or edit it from your space.",
-    "Votre demande a été refusée. Raison : {t1}": "Your request was declined. Reason: {t1}"
+    "Votre demande a été refusée. Raison : {t1}": "Your request was declined. Reason: {t1}",
+    "Prix pour l’étranger : de 0,01 à {n1} €": "Price for abroad: from 0.01 to {n1} €",
+    "Prix pour l’étranger du profil « {t1} » : de 0,01 à {n1} €": "Price for abroad for the profile “{t1}”: from 0.01 to {n1} €",
+    "{l1} : l’adresse doit commencer par https://": "{l1}: the address must start with https://",
+    "{l1} : ce lien n’est pas accepté, utilisez le lien direct de votre service de paiement.": "{l1}: this link is not accepted, use the direct link of your payment service.",
+    "{l1} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)": "{l1}: enter your PayPal link (paypal.me/… or paypal.com/…)",
+    "{l1} : adresse invalide": "{l1}: invalid address"
   },
   "_libelles": {
     "Adresse": "Address",
@@ -530,7 +536,10 @@
     "une personnalité pour": "a notable person for",
     "un ajout à": "an addition to",
     "une modification de": "a change to",
-    "votre propre texte": "your own text"
+    "votre propre texte": "your own text",
+    "Lien PayPal": "PayPal link",
+    "Lien de paiement par carte": "Card payment link",
+    "Virement international": "International transfer"
   },
   "Liste des organisations partenaires invalide": "Invalid list of partner organisations",
   "Dix organisations partenaires au plus": "Ten partner organisations at most",

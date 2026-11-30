@@ -115,6 +115,8 @@ interface Participant {
   notes?: string;
   /** Montant calculé à l'inscription (profil, présence, nombre de personnes) ; null : gratuit ou inconnu */
   montant_du?: number | string | null;
+  /** DZD, ou EUR : la personne paie le prix pour l'étranger */
+  devise?: 'DZD' | 'EUR';
   /** Paiement reçu par l'organisateur (paiement direct, hors Tala DZ) */
   date_paiement?: string | null;
   reponses_inscription?: Reponses | null;
@@ -707,7 +709,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                           {participant.montant_du === null || participant.montant_du === undefined
                             ? <span className="text-muted-foreground">{t('events.tarif.aConvenir', 'à convenir')}</span>
                             : Number(participant.montant_du) > 0
-                              ? <span className="font-semibold text-primary">{formatPrice(Number(participant.montant_du))}</span>
+                              ? <span className="font-semibold text-primary">{formatPrice(Number(participant.montant_du), participant.devise === 'EUR' ? 'EUR' : undefined)}</span>
                               : <span className="text-muted-foreground">{t('events.free', 'Gratuit')}</span>}
                           {typeof participant.reponses_inscription?.profil === 'string' && (
                             <span className="text-muted-foreground"> · {participant.reponses_inscription.profil}

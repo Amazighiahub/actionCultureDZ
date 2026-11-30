@@ -497,7 +497,13 @@
     "Votre compte est maintenant « {t1} ». Il sera actif dès que l’équipe l’aura validé : vous aurez alors accès au tableau de bord professionnel.": "أصبح حسابك الآن «{t1}». سيُفعَّل بعد موافقة الفريق، وستتمكن حينها من استخدام لوحة التحكم المهنية.",
     "L'administration de Tala DZ a publié « {t1} » à votre nom. Vous pouvez le compléter ou le modifier depuis votre espace.": "نشرت إدارة ثالا دي زد «{t1}» باسمك. يمكنك إكمالها أو تعديلها من فضائك.",
     "L'administration de Tala DZ a préparé « {t1} » à votre nom. Vous pouvez le compléter ou le modifier depuis votre espace.": "أعدّت إدارة ثالا دي زد «{t1}» باسمك. يمكنك إكمالها أو تعديلها من فضائك.",
-    "Votre demande a été refusée. Raison : {t1}": "رُفض طلبك. السبب: {t1}"
+    "Votre demande a été refusée. Raison : {t1}": "رُفض طلبك. السبب: {t1}",
+    "Prix pour l’étranger : de 0,01 à {n1} €": "السعر للمقيمين في الخارج: من 0,01 إلى {n1} €",
+    "Prix pour l’étranger du profil « {t1} » : de 0,01 à {n1} €": "السعر للمقيمين في الخارج للصفة « {t1} »: من 0,01 إلى {n1} €",
+    "{l1} : l’adresse doit commencer par https://": "{l1}: يجب أن يبدأ العنوان بـ https://",
+    "{l1} : ce lien n’est pas accepté, utilisez le lien direct de votre service de paiement.": "{l1}: هذا الرابط غير مقبول، استعملوا الرابط المباشر لخدمة الدفع الخاصة بكم.",
+    "{l1} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)": "{l1}: أدخلوا رابط PayPal الخاص بكم (paypal.me/… أو paypal.com/…)",
+    "{l1} : adresse invalide": "{l1}: عنوان غير صالح"
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -530,7 +536,10 @@
     "une personnalité pour": "شخصية لـ",
     "un ajout à": "إضافة إلى",
     "une modification de": "تعديلًا على",
-    "votre propre texte": "نصك الخاص"
+    "votre propre texte": "نصك الخاص",
+    "Lien PayPal": "رابط PayPal",
+    "Lien de paiement par carte": "رابط الدفع بالبطاقة",
+    "Virement international": "تحويل دولي"
   },
   "Liste des organisations partenaires invalide": "قائمة المنظمات الشريكة غير صالحة",
   "Dix organisations partenaires au plus": "عشر منظمات شريكة على الأكثر",

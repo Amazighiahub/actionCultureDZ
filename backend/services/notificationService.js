@@ -184,12 +184,15 @@ class NotificationService {
     const [participant, evenement, inscription] = await Promise.all([
       this.models.User.findByPk(userId, { attributes: ['id_user', 'nom', 'prenom', 'email'] }),
       this.models.Evenement.findByPk(evenementId, { attributes: ['id_evenement', 'nom_evenement', 'date_debut', 'id_user'] }),
-      this.models.EvenementUser?.findOne({ where: { id_evenement: evenementId, id_user: userId }, attributes: ['montant_du'] })
+      this.models.EvenementUser?.findOne({ where: { id_evenement: evenementId, id_user: userId }, attributes: ['montant_du', 'devise'] })
     ]);
     if (!participant || !evenement) return;
     const nom = this._str(evenement.nom_evenement) || 'l’événement';
     const montant = Number(inscription?.montant_du) || 0;
-    const montantTexte = montant > 0 ? `${String(Math.round(montant)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} DA` : null;
+    // Dinars : arrondis, espaces des milliers ; euros (prix pour l'étranger) : centimes gardés
+    const montantTexte = montant <= 0 ? null : inscription?.devise === 'EUR'
+      ? `${(Math.round(montant * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',')} €`
+      : `${String(Math.round(montant)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} DA`;
 
     await this.enregistrerNotification({
       id_user: userId,

@@ -14,6 +14,10 @@ export interface MoyensPaiement {
   lien_url?: string | null;
   lien_libelle?: string | null;
   consignes?: string | null;
+  /** Depuis l'étranger (paiement en euros) : lien PayPal, lien de paiement par carte, virement (IBAN, Wise…) */
+  paypal_url?: string | null;
+  carte_url?: string | null;
+  virement_international?: string | null;
   /** Commandes : frais d'envoi en DA (null : pas d'envoi) et remise en main propre */
   envoi_algerie?: number | string | null;
   envoi_etranger?: number | string | null;
@@ -22,6 +26,8 @@ export interface MoyensPaiement {
 
 export interface PaiementInscription {
   montant: number | null;
+  /** DZD, ou EUR quand la personne paie le prix pour l'étranger */
+  devise?: 'DZD' | 'EUR';
   paye: boolean;
   date_paiement: string | null;
   moyens: MoyensPaiement | null;
@@ -52,7 +58,8 @@ export const paiementService = {
 };
 
 /** Coordonnées dont le changement demande le mot de passe (même liste que le serveur) */
-export const CLES_SENSIBLES = ['titulaire', 'baridimob_rip', 'ccp_numero', 'ccp_cle', 'especes', 'lien_url', 'lien_libelle', 'consignes'] as const;
+export const CLES_SENSIBLES = ['titulaire', 'baridimob_rip', 'ccp_numero', 'ccp_cle', 'especes', 'lien_url', 'lien_libelle', 'consignes',
+  'paypal_url', 'carte_url', 'virement_international'] as const;
 
 /** Nom du site d'un lien de paiement, affiché à côté du lien (l'acheteur voit où il va payer) */
 export const siteDuLien = (url?: string | null): string | null => {

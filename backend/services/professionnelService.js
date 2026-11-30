@@ -424,7 +424,11 @@ class ProfessionnelService {
         ligne['Nombre de personnes'] = reponses.nombre_personnes || 1;
         ligne['Commentaire'] = reponses.commentaire || '';
       }
-      if (tarification.mode !== 'gratuit') ligne['Montant dû (DA)'] = p.montant_du != null ? Number(p.montant_du) : '';
+      if (tarification.mode !== 'gratuit') {
+        ligne['Montant dû'] = p.montant_du != null ? Number(p.montant_du) : '';
+        // DA ou € (prix pour l'étranger) : deux devises ne s'additionnent pas dans le tableur
+        ligne['Devise'] = p.montant_du != null ? (p.devise === 'EUR' ? '€' : 'DA') : '';
+      }
       ligne['Notes de l\'organisateur'] = p.notes || '';
       return ligne;
     });

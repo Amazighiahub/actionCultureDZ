@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { paiementService, CLES_SENSIBLES, type MoyensPaiement as Moyens } from '@/services/paiement.service';
 
-const VIDE: Moyens = { titulaire: '', baridimob_rip: '', ccp_numero: '', ccp_cle: '', especes: false, lien_url: '', lien_libelle: '', consignes: '', envoi_algerie: '', envoi_etranger: '', main_propre: false };
+const VIDE: Moyens = { titulaire: '', baridimob_rip: '', ccp_numero: '', ccp_cle: '', especes: false, lien_url: '', lien_libelle: '', consignes: '', paypal_url: '', carte_url: '', virement_international: '', envoi_algerie: '', envoi_etranger: '', main_propre: false };
 const CASES = ['especes', 'main_propre'];
 
 const MoyensPaiement: React.FC = () => {
@@ -134,6 +134,24 @@ const MoyensPaiement: React.FC = () => {
                   <Input id="mp-lien-nom" value={moyens.lien_libelle || ''} onChange={champ('lien_libelle')} maxLength={60} placeholder="Chargily, Wise…" />
                 </div>
               </div>
+              {/* Personnes qui résident à l'étranger : elles paient le prix en euros que vous fixez */}
+              <fieldset className="space-y-3 rounded-lg border p-3">
+                <legend className="px-1 text-sm font-medium">{t('paiement.moyens.etranger', 'Paiement depuis l’étranger (en euros)')}</legend>
+                <p className="text-xs text-muted-foreground">{t('paiement.moyens.etrangerAide', 'Montrés seulement aux personnes qui paient votre prix pour l’étranger. Depuis l’Algérie, un compte PayPal ne peut souvent pas recevoir d’argent : n’indiquez que ce que vous pouvez vraiment encaisser.')}</p>
+                <div className="space-y-1.5">
+                  <Label htmlFor="mp-paypal">{t('paiement.moyens.paypal', 'Lien PayPal (facultatif)')}</Label>
+                  <Input id="mp-paypal" type="url" dir="ltr" value={moyens.paypal_url || ''} onChange={champ('paypal_url')} maxLength={300} placeholder="https://paypal.me/…" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="mp-carte">{t('paiement.moyens.carte', 'Lien de paiement par carte bancaire (facultatif)')}</Label>
+                  <Input id="mp-carte" type="url" dir="ltr" value={moyens.carte_url || ''} onChange={champ('carte_url')} maxLength={500} placeholder="https://…" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="mp-virement">{t('paiement.moyens.virement', 'Virement international : IBAN, Wise… (facultatif)')}</Label>
+                  <Textarea id="mp-virement" dir="auto" value={moyens.virement_international || ''} onChange={champ('virement_international')} maxLength={500}
+                    placeholder={t('paiement.moyens.virementExemple', 'Ex. : IBAN FR76 …, BIC …, au nom de …')} />
+                </div>
+              </fieldset>
               <div className="space-y-1.5">
                 <Label htmlFor="mp-consignes">{t('paiement.moyens.consignes', 'Consignes (facultatif)')}</Label>
                 <Textarea id="mp-consignes" value={moyens.consignes || ''} onChange={champ('consignes')} maxLength={500}

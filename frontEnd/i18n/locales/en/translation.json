@@ -859,7 +859,12 @@
       "partielInfo": "(partial attendance, {{pourcent}}% of the price)",
       "aConvenir": "to be agreed",
       "autreProfessionnel": "The price for “Other” is optional: if empty or lower, the person pays the professional price.",
-      "prixAConvenir": "Price to be agreed with the organiser."
+      "prixAConvenir": "Price to be agreed with the organiser.",
+      "prixEtrangerInfo": "If you live abroad: {{prix}}",
+      "prixEtrangerAConvenir": "No price for abroad for this profile: to be agreed with the organiser.",
+      "prixEtranger": "Price for abroad (€, optional)",
+      "prixEtrangerDe": "Price for abroad for “{{profil}}” (€, optional)",
+      "etrangerAide": "Optional price in €: if filled in, the form asks “Do you live in Algeria or abroad?” and people abroad pay this price."
     },
     "filters": {
       "period": "When?",
@@ -6555,7 +6560,13 @@
       "mainPropre": "Hand delivery possible",
       "motDePasseRequis": "Confirm with your password to change your payment details.",
       "motDePasse": "Your password (to confirm the change of payment details)",
-      "motDePasseAide": "You will receive a confirmation e-mail. This way nobody can divert your payments with your session."
+      "motDePasseAide": "You will receive a confirmation e-mail. This way nobody can divert your payments with your session.",
+      "etranger": "Payment from abroad (in euros)",
+      "etrangerAide": "Shown only to people who pay your price for abroad. From Algeria, a PayPal account often cannot receive money: only list what you can really collect.",
+      "paypal": "PayPal link (optional)",
+      "carte": "Card payment link (optional)",
+      "virement": "International transfer: IBAN, Wise… (optional)",
+      "virementExemple": "E.g. IBAN FR76 …, BIC …, in the name of …"
     },
     "participant": {
       "aConvenir": "Price to be agreed with the organiser",
@@ -6568,7 +6579,11 @@
       "especes": "Cash: on site or on handover",
       "lien": "Pay online",
       "sansMoyen": "The organiser will tell you how to pay.",
-      "indisponible": "The organiser is no longer active on Tala DZ: do not send them money. Write to contact@taladz.com if you have already paid."
+      "indisponible": "The organiser is no longer active on Tala DZ: do not send them money. Write to contact@taladz.com if you have already paid.",
+      "paypal": "Pay with PayPal",
+      "carte": "Pay by bank card",
+      "virement": "International bank transfer",
+      "sansMoyenEtranger": "The organiser has not yet said how to pay from abroad: they will tell you."
     },
     "orga": {
       "recuLe": "Paid on {{date}}",

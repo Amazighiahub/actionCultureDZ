@@ -11,7 +11,7 @@ const { verifierPlacePourRetablir } = require('../../utils/comptesEvenement');
 const EvenementDTO = require('../../dto/evenement/evenementDTO');
 const CacheManager = require('../../utils/CacheManager');
 const { verifierReponses, reponsesFormulaireBase, listerChamps } = require('./formulaireInscription');
-const { lireTarification, tarificationDe, configAvecProfil, montantInscription } = require('./tarification');
+const { lireTarification, tarificationDe, configAvecProfil, montantEtDevise, aPrixEtranger } = require('./tarification');
 const { mergeTranslations, lireMultiLang, texteLisible } = require('../../helpers/i18n');
 const { nomComplet } = require('../../utils/texte');
 const { EVENEMENT_OUVERT, EVENEMENT_NON_PUBLIC } = require('../../constants/statuts');
@@ -79,9 +79,10 @@ class EvenementService extends BaseService {
       throw this._notFoundError(id);
     }
     const dto = EvenementDTO.fromEntity(evenement);
-    // Formulaire réellement posé : celui du type + « Vous êtes » quand le prix dépend du profil
+    // Formulaire réellement posé : celui du type + « Vous êtes » quand le prix dépend du profil,
+    // + « Vous résidez » quand l'organisateur a fixé un prix pour l'étranger
     const raw = dto?._raw;
-    if (raw?.TypeEvenement || tarificationDe(raw).mode === 'profil') {
+    if (raw?.TypeEvenement || tarificationDe(raw).mode === 'profil' || aPrixEtranger(tarificationDe(raw))) {
       const config = configAvecProfil(raw.TypeEvenement?.config_inscription, tarificationDe(raw));
       if (config) raw.TypeEvenement = { ...(raw.TypeEvenement || {}), config_inscription: config };
     }
@@ -764,9 +765,10 @@ class EvenementService extends BaseService {
             : 'L\'événement est complet');
         }
       }
-      // Le montant est calculé ici (profil, présence, nombre de personnes), jamais choisi par le participant
-      const montant_du = montantInscription(evenement, reponses_inscription || {});
-      return this.repository.registerParticipant(evenementId, userId, { transaction, reponses_inscription, montant_du });
+      // Le montant est calculé ici (profil, présence, nombre de personnes, résidence), jamais choisi
+      // par le participant ; en euros s'il réside à l'étranger et que l'organisateur a fixé ce prix
+      const { montant: montant_du, devise } = montantEtDevise(evenement, reponses_inscription || {});
+      return this.repository.registerParticipant(evenementId, userId, { transaction, reponses_inscription, montant_du, devise });
     });
 
     this.logger.info(`Participant inscrit: user ${userId} → événement ${evenementId}`);
@@ -901,7 +903,8 @@ class EvenementService extends BaseService {
     const actuelles = typeof inscription.reponses_inscription === 'string'
       ? JSON.parse(inscription.reponses_inscription) : (inscription.reponses_inscription || {});
     const { profil_autre: _ancien, ...reponses } = { ...actuelles, profil };
-    await inscription.update({ reponses_inscription: reponses, montant_du: montantInscription(evenement, reponses) });
+    const { montant: montant_du, devise } = montantEtDevise(evenement, reponses);
+    await inscription.update({ reponses_inscription: reponses, montant_du, devise });
     return inscription;
   }
 
