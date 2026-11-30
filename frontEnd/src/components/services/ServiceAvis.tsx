@@ -84,8 +84,8 @@ const Saisie: React.FC<{
     <form onSubmit={envoyer} className="space-y-3" noValidate>
       {avecNote && (
         <div>
-          <p className="text-sm font-medium mb-1">{t('comments.yourRating', 'Votre note')} ({t('common.optional', 'optionnel')})</p>
-          <StarRating value={note} onChange={setNote} size="lg" />
+          <p id="service-note-label" className="text-sm font-medium mb-1">{t('comments.yourRating', 'Votre note')} ({t('common.optional', 'optionnel')})</p>
+          <StarRating value={note} onChange={setNote} size="lg" labelledBy="service-note-label" />
         </div>
       )}
       <Textarea id={id} value={contenu} onChange={(e) => setContenu(e.target.value)} maxLength={2000}
@@ -274,7 +274,7 @@ const ServiceAvis: React.FC<{ serviceId: number; proprietaireId?: number | null 
       <Dialog open={!!agrandie} onOpenChange={(o) => { if (!o) setAgrandie(null); }}>
         <DialogContent className="max-w-3xl p-2" aria-describedby={undefined}>
           <DialogTitle className="sr-only">{t('servicesVisiteurs.avis.photos.liste', 'Photos du visiteur')}</DialogTitle>
-          {agrandie && <img src={getAssetUrl(agrandie)} alt="" className="max-h-[80vh] w-full rounded object-contain" />}
+          {agrandie && <img src={getAssetUrl(agrandie)} alt={t('servicesVisiteurs.avis.photos.liste', 'Photos du visiteur')} className="max-h-[80vh] w-full rounded object-contain" />}
         </DialogContent>
       </Dialog>
     </section>

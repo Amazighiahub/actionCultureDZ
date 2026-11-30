@@ -686,7 +686,7 @@ const ProgrammeForm: React.FC<ProgrammeFormProps> = ({
                       <div className="flex items-center justify-between">
                         <h4 className="font-medium">{t('programme.form.participants.intervenantNum', { num: index + 1 })}</h4>
                         {!isReadOnly && (
-                          <Button
+                          <Button aria-label={t('a11y.retirer', 'Retirer')}
                             type="button"
                             variant="ghost"
                             size="sm"

@@ -395,7 +395,7 @@ const DashboardUser = () => {
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" asChild><Link to={`/oeuvres/${oeuvre.id}`}>{t("dashboarduser.voir_2")}</Link></Button>
-                          <Button
+                          <Button aria-label={t('a11y.retirerFavori', 'Retirer des favoris')}
                             variant="ghost"
                             size="sm"
                             className="text-destructive"
@@ -525,7 +525,7 @@ const DashboardUser = () => {
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" asChild><Link to={`/evenements/${event.id}`}>{t("dashboarduser.voir_2")}</Link></Button>
-                          <Button
+                          <Button aria-label={t('a11y.retirerFavori', 'Retirer des favoris')}
                             variant="ghost"
                             size="sm"
                             className="text-destructive"
@@ -572,7 +572,7 @@ const DashboardUser = () => {
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" asChild><Link to={`/patrimoine/${site.id}`}>{t("dashboarduser.voir_2")}</Link></Button>
-                          <Button
+                          <Button aria-label={t('a11y.retirerFavori', 'Retirer des favoris')}
                             variant="ghost"
                             size="sm"
                             className="text-destructive"
@@ -629,7 +629,7 @@ const DashboardUser = () => {
                       <AlertTitle className="flex justify-between items-center">
                         <span>{notif.titre}</span>
                         {!notif.lu && (
-                          <Button variant="ghost" size="sm" onClick={() => handleMarkAsRead(notif.id_notification)}>
+                          <Button aria-label={t('a11y.marquerLu', 'Marquer comme lu')} variant="ghost" size="sm" onClick={() => handleMarkAsRead(notif.id_notification)}>
                             <CheckCircle className="h-3 w-3" />
                           </Button>
                         )}

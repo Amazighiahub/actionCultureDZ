@@ -151,7 +151,7 @@ const ArticleMetadataTab: React.FC<ArticleMetadataTabProps> = ({
               {formData.tags.map((tag) => (
                 <Badge key={tag} variant="secondary">
                   {tag}
-                  <button type="button" onClick={() => handleRemoveTag(tag)} className="ms-1 hover:text-destructive">
+                  <button aria-label={t('a11y.retirerMotCle', 'Retirer ce mot-clé')} type="button" onClick={() => handleRemoveTag(tag)} className="ms-1 hover:text-destructive">
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
@@ -168,7 +168,7 @@ const ArticleMetadataTab: React.FC<ArticleMetadataTabProps> = ({
                     handleAddTag(newTag);
                   }
                 }} />
-              <Button type="button" size="sm" onClick={() => handleAddTag(newTag)} disabled={!newTag}>
+              <Button aria-label={t('a11y.ajouterMotCle', 'Ajouter ce mot-clé')} type="button" size="sm" onClick={() => handleAddTag(newTag)} disabled={!newTag}>
                 <Plus className="h-4 w-4" />
               </Button>
             </div>

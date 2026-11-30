@@ -264,7 +264,7 @@ const AdminPatrimoineTab: React.FC = () => {
                       <Edit className="h-3 w-3 me-1" />
                       {t('common.edit', 'Modifier')}
                     </Button>
-                    <Button
+                    <Button aria-label={t('a11y.supprimer', 'Supprimer')}
                       variant="outline"
                       size="sm"
                       className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"

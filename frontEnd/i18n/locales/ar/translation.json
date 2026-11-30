@@ -960,7 +960,8 @@
     },
     "menu": {
       "close": "إغلاق القائمة",
-      "open": "فتح القائمة"
+      "open": "فتح القائمة",
+      "titre": "القائمة"
     },
     "notifications": {
       "titre": "الإشعارات",
@@ -4615,7 +4616,12 @@
       "searchFailed": "خطأ في البحث",
       "invalidCoords": "إحداثيات غير صالحة. خط العرض: من -90 إلى 90، خط الطول: من -180 إلى 180.",
       "searchPlaceholder": "ابحث عن عنوان أو مكان...",
-      "manual": "إدخال إحداثيات GPS يدويًا"
+      "manual": "إدخال إحداثيات GPS يدويًا",
+      "appliquer": "تحديد هذه النقطة",
+      "carte": "الخريطة: انقروا لتحديد المكان، أو استعملوا البحث أو الإدخال اليدوي",
+      "latitude": "خط العرض",
+      "longitude": "خط الطول",
+      "resultats": "{{count}} نتيجة"
     },
     "placeholders": {
       "nom": "مثال: قصبة الجزائر، جميلة...",
@@ -6015,7 +6021,8 @@
       "audio": "تسجيلات صوتية"
     },
     "mediaNumero": "وسيط {{n}}",
-    "autresPhotos": "صور أخرى"
+    "autresPhotos": "صور أخرى",
+    "media": "وسائط"
   },
   "gestionArtisanat": {
     "errors": {
@@ -6106,7 +6113,23 @@
     "star": "{{count}} نجمة من 5"
   },
   "a11y": {
-    "skipToContent": "الانتقال إلى المحتوى الرئيسي"
+    "skipToContent": "الانتقال إلى المحتوى الرئيسي",
+    "ajouterMotCle": "إضافة هذه الكلمة المفتاحية",
+    "annulerSaisie": "العودة إلى القائمة",
+    "chercher": "بحث",
+    "descendre": "إنزال",
+    "effacerRecherche": "مسح البحث",
+    "fermer": "إغلاق",
+    "marquerLu": "تعليم كمقروء",
+    "meLocaliser": "استعمال موقعي",
+    "modifier": "تعديل",
+    "monter": "رفع",
+    "retirer": "إزالة",
+    "retirerFavori": "إزالة من المفضلة",
+    "retirerMotCle": "إزالة هذه الكلمة المفتاحية",
+    "retour": "رجوع",
+    "supprimer": "حذف",
+    "voir": "عرض"
   },
   "profile": {
     "specialites": "مهنكم وكفاءاتكم",

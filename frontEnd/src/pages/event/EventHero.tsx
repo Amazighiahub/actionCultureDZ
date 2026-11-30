@@ -125,7 +125,7 @@ const EventHero: React.FC<EventHeroProps> = ({
                   <MapPin className="h-5 w-5" />
                   <span>{td(event.Lieu.nom)}</span>
                   {event.Lieu.Commune?.Daira?.Wilaya && (
-                    <span className="text-muted-foreground/70">
+                    <span className="text-muted-foreground">
                       ({td(event.Lieu.Commune.Daira.Wilaya.nom)})
                     </span>
                   )}
@@ -238,7 +238,7 @@ const EventHero: React.FC<EventHeroProps> = ({
               </div>
 
               {/* Titre */}
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white font-serif">
+              <h1 dir="auto" className="text-3xl md:text-4xl lg:text-5xl font-bold text-white font-serif">
                 {td(event.nom_evenement)}
               </h1>
 

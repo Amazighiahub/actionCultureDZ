@@ -40,7 +40,7 @@ const ArtFields: React.FC<{ formData: FormData; handleInputChange: (field: keyof
               maxLength={200}
               value={formData.technique_art || ''}
               onChange={(e) => handleInputChange('technique_art', e.target.value)} />
-            <Button type="button" variant="outline" size="sm" onClick={() => { setCustomTechnique(false); handleInputChange('technique_art', ''); }}>
+            <Button aria-label={t('a11y.annulerSaisie', 'Revenir à la liste')} type="button" variant="outline" size="sm" onClick={() => { setCustomTechnique(false); handleInputChange('technique_art', ''); }}>
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -78,7 +78,7 @@ const ArtFields: React.FC<{ formData: FormData; handleInputChange: (field: keyof
               maxLength={200}
               value={formData.support || ''}
               onChange={(e) => handleInputChange('support', e.target.value)} />
-            <Button type="button" variant="outline" size="sm" onClick={() => { setCustomSupport(false); handleInputChange('support', ''); }}>
+            <Button aria-label={t('a11y.annulerSaisie', 'Revenir à la liste')} type="button" variant="outline" size="sm" onClick={() => { setCustomSupport(false); handleInputChange('support', ''); }}>
               <X className="h-4 w-4" />
             </Button>
           </div>

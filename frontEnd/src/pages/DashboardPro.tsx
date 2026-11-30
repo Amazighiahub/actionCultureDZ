@@ -853,7 +853,7 @@ const DashboardPro = () => {
                           <Settings className="h-4 w-4 me-1" />
                           {t("dashboardpro.manage", "Gérer")}
                         </Button>
-                        <Button
+                        <Button aria-label={t('a11y.voir', 'Voir')}
                           variant="ghost"
                           size="sm"
                           onClick={() => handleView('evenement', evenement)}>
@@ -861,7 +861,7 @@ const DashboardPro = () => {
                         </Button>
                         {/* Modifiable aussi après publication et après sa fin (corriger, prolonger) ; pas une fois annulé */}
                         {evenement.statut !== 'annule' && (
-                          <Button
+                          <Button aria-label={t('common.edit', 'Modifier')}
                             variant="ghost"
                             size="sm"
                             onClick={() => handleEdit('evenement', evenement)}
@@ -872,7 +872,7 @@ const DashboardPro = () => {
                         )}
                         {/* Annuler : pas un événement déjà terminé (le serveur refusait ensuite) */}
                         {!['brouillon', 'en_attente', 'annule', 'termine'].includes(evenement.statut as string) && (
-                          <Button
+                          <Button aria-label={t('events.cancel', 'Annuler l\'événement')}
                             variant="ghost"
                             size="sm"
                             onClick={() => setCancelEventId(evenement.id_evenement ?? null)}
@@ -883,7 +883,7 @@ const DashboardPro = () => {
                           </Button>
                         )}
                         {(evenement.statut === 'brouillon' || evenement.statut === 'en_attente') && (
-                          <Button
+                          <Button aria-label={t('common.delete', 'Supprimer')}
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeleteItem('evenement', evenement)}
@@ -1003,19 +1003,19 @@ const DashboardPro = () => {
                       </div>
 
                       <div className="flex gap-2 ms-4">
-                        <Button
+                        <Button aria-label={t('a11y.voir', 'Voir')}
                           variant="ghost"
                           size="sm"
                           onClick={() => navigate(`/artisanat/${item.id_artisanat || item.id}`)}>
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button
+                        <Button aria-label={t('a11y.modifier', 'Modifier')}
                           variant="ghost"
                           size="sm"
                           onClick={() => navigate(`/modifier-artisanat/${item.id_artisanat || item.id}`)}>
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button
+                        <Button aria-label={t('a11y.supprimer', 'Supprimer')}
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeleteItem('artisanat', item)}

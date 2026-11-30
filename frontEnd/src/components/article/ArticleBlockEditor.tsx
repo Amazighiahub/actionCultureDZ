@@ -396,16 +396,16 @@ const ArticleBlockEditor: React.FC<ArticleBlockEditorProps> = ({
           </Badge>
           {/* En traduction, l'ordre et la liste des blocs ne changent pas (communs à toutes les langues) */}
           {!langueTraduction && <div className="flex gap-1">
-            <Button size="icon" variant="ghost" onClick={onMoveUp} disabled={!canMoveUp} title={t("article_articleeditor.title_monter")}>
+            <Button aria-label={t("article_articleeditor.title_monter")} size="icon" variant="ghost" onClick={onMoveUp} disabled={!canMoveUp} title={t("article_articleeditor.title_monter")}>
               <MoveUp className="h-4 w-4" />
             </Button>
-            <Button size="icon" variant="ghost" onClick={onMoveDown} disabled={!canMoveDown} title={t("article_articleeditor.title_descendre")}>
+            <Button aria-label={t("article_articleeditor.title_descendre")} size="icon" variant="ghost" onClick={onMoveDown} disabled={!canMoveDown} title={t("article_articleeditor.title_descendre")}>
               <MoveDown className="h-4 w-4" />
             </Button>
-            <Button size="icon" variant="ghost" onClick={onDuplicate} title={t("article_articleeditor.title_dupliquer")}>
+            <Button aria-label={t("article_articleeditor.title_dupliquer")} size="icon" variant="ghost" onClick={onDuplicate} title={t("article_articleeditor.title_dupliquer")}>
               <Copy className="h-4 w-4" />
             </Button>
-            <Button size="icon" variant="ghost" onClick={() => onDelete(index)} title={t("article_articleeditor.title_supprimer")} className="text-destructive hover:text-destructive">
+            <Button aria-label={t("article_articleeditor.title_supprimer")} size="icon" variant="ghost" onClick={() => onDelete(index)} title={t("article_articleeditor.title_supprimer")} className="text-destructive hover:text-destructive">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>}

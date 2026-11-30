@@ -10,6 +10,7 @@ import { Image as ImageIcon, Grid, List } from 'lucide-react';
 import { LazyImage, EmptyState } from '@/components/shared';
 import type { Media } from '@/types/models/media.types';
 import { getAssetUrl } from '@/helpers/assetUrl';
+import { getLocalizedText } from '@/utils/getLocalizedText';
 import { VignetteMedia, VisionneuseMedias, ICONES_MEDIA } from '@/components/shared/VisionneuseMedias';
 interface OeuvreGalleryProps {
   medias: Media[];
@@ -19,7 +20,9 @@ interface OeuvreGalleryProps {
 
 // Composant principal
 const OeuvreGallery: React.FC<OeuvreGalleryProps> = ({ medias }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Titre d'un média dans la langue du site (il peut être enregistré en plusieurs langues)
+  const titreMedia = (titre: unknown) => getLocalizedText(titre as Parameters<typeof getLocalizedText>[0], i18n.language) || '';
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -125,7 +128,7 @@ const OeuvreGallery: React.FC<OeuvreGalleryProps> = ({ medias }) => {
               >
                 <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0">
                   {media.type_media === 'image' ? (
-                    <LazyImage src={getAssetUrl(media.url)} alt={media.titre || 'Media'} className="w-full h-full object-cover" />
+                    <LazyImage src={getAssetUrl(media.url)} alt={titreMedia(media.titre) || t('gallery.media', 'Média')} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-muted">
                       <Icon className="h-6 w-6 text-muted-foreground" />
@@ -133,7 +136,7 @@ const OeuvreGallery: React.FC<OeuvreGalleryProps> = ({ medias }) => {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{media.titre || t('gallery.mediaNumero', 'Média {{n}}', { n: index + 1 })}</p>
+                  <p className="font-medium truncate">{titreMedia(media.titre) || t('gallery.mediaNumero', 'Média {{n}}', { n: index + 1 })}</p>
                   {media.description && <p className="text-sm text-muted-foreground truncate">{media.description}</p>}
                 </div>
                 {/* Type traduit (avant : valeur brute « image », « video ») */}

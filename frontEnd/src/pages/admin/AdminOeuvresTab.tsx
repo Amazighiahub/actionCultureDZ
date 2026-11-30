@@ -232,23 +232,23 @@ const AdminOeuvresTab: React.FC = () => {
                       <td className="p-3 text-sm text-muted-foreground">{date}</td>
                       <td className="p-3">
                         <div className="flex items-center justify-end gap-1">
-                          <Button type="button" variant="ghost" size="icon" title={t('common.view', 'Voir')} onClick={() => navigateToOeuvre(oeuvre.id_oeuvre)}>
+                          <Button aria-label={t('common.view', 'Voir')} type="button" variant="ghost" size="icon" title={t('common.view', 'Voir')} onClick={() => navigateToOeuvre(oeuvre.id_oeuvre)}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button type="button" variant="ghost" size="icon" title={t('common.edit', 'Modifier')} onClick={() => navigate(`/modifier-oeuvre/${oeuvre.id_oeuvre}`)}>
+                          <Button aria-label={t('common.edit', 'Modifier')} type="button" variant="ghost" size="icon" title={t('common.edit', 'Modifier')} onClick={() => navigate(`/modifier-oeuvre/${oeuvre.id_oeuvre}`)}>
                             <Edit className="h-4 w-4" />
                           </Button>
                           {(oeuvre.statut === 'en_attente' || oeuvre.statut === 'brouillon') && (
                             <>
-                              <Button type="button" variant="ghost" size="icon" title={t('common.validate', 'Valider')} className="text-green-600 hover:text-green-700" onClick={() => validateOeuvre({ oeuvreId: oeuvre.id_oeuvre, validated: true })}>
+                              <Button aria-label={t('common.validate', 'Valider')} type="button" variant="ghost" size="icon" title={t('common.validate', 'Valider')} className="text-green-600 hover:text-green-700" onClick={() => validateOeuvre({ oeuvreId: oeuvre.id_oeuvre, validated: true })}>
                                 <CheckCircle className="h-4 w-4" />
                               </Button>
-                              <Button type="button" variant="ghost" size="icon" title={t('common.reject', 'Rejeter')} className="text-amber-600 hover:text-amber-700" onClick={() => setARefuser(oeuvre.id_oeuvre)}>
+                              <Button aria-label={t('common.reject', 'Rejeter')} type="button" variant="ghost" size="icon" title={t('common.reject', 'Rejeter')} className="text-amber-600 hover:text-amber-700" onClick={() => setARefuser(oeuvre.id_oeuvre)}>
                                 <XCircle className="h-4 w-4" />
                               </Button>
                             </>
                           )}
-                          <Button type="button" variant="ghost" size="icon" title={t('common.delete', 'Supprimer')} className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete({ open: true, oeuvreId: oeuvre.id_oeuvre })}>
+                          <Button aria-label={t('common.delete', 'Supprimer')} type="button" variant="ghost" size="icon" title={t('common.delete', 'Supprimer')} className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete({ open: true, oeuvreId: oeuvre.id_oeuvre })}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

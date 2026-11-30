@@ -354,7 +354,7 @@ const CarteInteractiveUnifiee: React.FC<CarteInteractiveUnifieeProps> = ({
                 return (
                   <Button
                     key={key}
-                    variant={isActive ? 'default' : 'outline'}
+                    aria-pressed={isActive} variant={isActive ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => toggleFilter(key)}
                     className={`gap-1.5 text-xs ${!isActive ? 'opacity-50' : ''}`}

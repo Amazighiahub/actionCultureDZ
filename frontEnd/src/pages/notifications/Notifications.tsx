@@ -97,7 +97,7 @@ const NotificationItem: React.FC<{
           <p className="text-muted-foreground mt-1 whitespace-pre-line break-words" dir="auto">{avecLiens(notification.message)}</p>
 
           <div className="flex items-center gap-4 mt-3 text-sm">
-            <span className="text-muted-foreground/60">
+            <span className="text-muted-foreground">
               {formatNotificationDate(notification.date_creation, i18n.language)}
             </span>
             
@@ -115,7 +115,7 @@ const NotificationItem: React.FC<{
         {/* Actions */}
         <div className="flex items-center gap-2">
           {!notification.lu &&
-          <Button
+          <Button aria-label={t("notifications_notifications.title_marquer_comme")}
             variant="ghost" size="icon"
             className="h-8 w-8"
             onClick={() => onMarkAsRead(notification.id_notification)}
@@ -123,7 +123,7 @@ const NotificationItem: React.FC<{
               <Check className="w-4 h-4" />
             </Button>
           }
-          <Button
+          <Button aria-label={t("notifications_notifications.title_supprimer")}
             variant="ghost" size="icon"
             className="h-8 w-8 hover:text-destructive"
             onClick={() => onDelete(notification.id_notification)}
@@ -249,7 +249,7 @@ export default function NotificationsPage() {
                 <Button size="sm" onClick={handlePermissionRequest}>
                   {t("notifications_notifications.activer")}
                 </Button>
-                <Button
+                <Button aria-label={t('a11y.fermer', 'Fermer')}
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"

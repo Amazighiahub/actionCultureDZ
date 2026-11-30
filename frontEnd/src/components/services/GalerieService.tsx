@@ -99,7 +99,7 @@ export function MenusService({ menus = [] }: { menus?: MediaService[] }) {
       <Dialog open={!!image} onOpenChange={(o) => { if (!o) setImage(null); }}>
         <DialogContent className="max-w-4xl p-2" aria-describedby={undefined}>
           <DialogTitle className="sr-only">{t('servicesVisiteurs.menus.titre', 'Menu et tarifs')}</DialogTitle>
-          {image && <img src={getAssetUrl(image, { width: 1600 })} alt="" className="max-h-[85vh] w-full rounded object-contain" />}
+          {image && <img src={getAssetUrl(image, { width: 1600 })} alt={t('servicesVisiteurs.menus.titre', 'Menu et tarifs')} className="max-h-[85vh] w-full rounded object-contain" />}
         </DialogContent>
       </Dialog>
     </section>

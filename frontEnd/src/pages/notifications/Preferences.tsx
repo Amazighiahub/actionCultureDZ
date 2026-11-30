@@ -229,7 +229,7 @@ export default function NotificationPreferences() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-4">
-              <Button
+              <Button aria-label={t('a11y.retour', 'Retour')}
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate('/notifications')}>

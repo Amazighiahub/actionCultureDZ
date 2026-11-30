@@ -996,7 +996,8 @@
     },
     "menu": {
       "close": "Fermer le menu",
-      "open": "Ouvrir le menu"
+      "open": "Ouvrir le menu",
+      "titre": "Menu"
     },
     "notifications": {
       "titre": "Notifications",
@@ -4439,7 +4440,12 @@
       "searchFailed": "Erreur de recherche",
       "invalidCoords": "Coordonnées invalides. Latitude: -90 à 90, Longitude: -180 à 180.",
       "searchPlaceholder": "Rechercher une adresse, un lieu...",
-      "manual": "Saisie manuelle GPS"
+      "manual": "Saisie manuelle GPS",
+      "appliquer": "Placer ce point",
+      "carte": "Carte : cliquez pour placer le lieu, ou utilisez la recherche ou la saisie manuelle",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "resultats": "{{count}} résultat(s)"
     },
     "editor": {
       "loadError": "Impossible de charger les blocs",
@@ -5801,7 +5807,8 @@
       "audio": "Audio"
     },
     "mediaNumero": "Média {{n}}",
-    "autresPhotos": "Autres photos"
+    "autresPhotos": "Autres photos",
+    "media": "Média"
   },
   "gestionArtisanat": {
     "errors": {
@@ -5892,7 +5899,23 @@
     "star": "{{count}} étoile(s) sur 5"
   },
   "a11y": {
-    "skipToContent": "Aller au contenu principal"
+    "skipToContent": "Aller au contenu principal",
+    "ajouterMotCle": "Ajouter ce mot-clé",
+    "annulerSaisie": "Revenir à la liste",
+    "chercher": "Chercher",
+    "descendre": "Descendre",
+    "effacerRecherche": "Effacer la recherche",
+    "fermer": "Fermer",
+    "marquerLu": "Marquer comme lu",
+    "meLocaliser": "Utiliser ma position",
+    "modifier": "Modifier",
+    "monter": "Monter",
+    "retirer": "Retirer",
+    "retirerFavori": "Retirer des favoris",
+    "retirerMotCle": "Retirer ce mot-clé",
+    "retour": "Retour",
+    "supprimer": "Supprimer",
+    "voir": "Voir"
   },
   "profile": {
     "specialites": "Vos métiers et compétences",

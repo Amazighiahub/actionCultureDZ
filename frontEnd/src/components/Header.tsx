@@ -55,7 +55,8 @@ const Header = () => {
   // Menu mobile : le focus entre dans le menu à l'ouverture
   useEffect(() => {
     if (isMenuOpen) {
-      mobileMenuRef.current?.querySelector<HTMLElement>('a[href], button')?.focus();
+      // Premier élément du menu, champ de recherche compris
+      mobileMenuRef.current?.querySelector<HTMLElement>('input, a[href], button')?.focus();
     }
   }, [isMenuOpen]);
 
@@ -72,7 +73,7 @@ const Header = () => {
       return;
     }
     if (e.key !== 'Tab' || !mobileMenuRef.current) return;
-    const focusables = mobileMenuRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+    const focusables = mobileMenuRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
     if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -511,6 +512,9 @@ const Header = () => {
         <div
           id="mobile-menu"
           ref={mobileMenuRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('header.menu.titre', 'Menu')}
           onKeyDown={handleMobileMenuKeyDown}
           className={`fixed inset-0 ${sousNav ? 'top-[96px] sm:top-[104px]' : 'top-[52px] sm:top-[60px]'} z-40 bg-background xl:hidden overflow-y-auto`}
           style={{ height: sousNav ? 'calc(100dvh - 96px)' : 'calc(100dvh - 52px)' }}

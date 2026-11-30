@@ -192,12 +192,13 @@ const OeuvreComments: React.FC<OeuvreCommentsProps> = ({ comments, onAddComment,
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
-                <label className="text-sm font-medium mb-2 block">
+                <p id="oeuvre-note-label" className="text-sm font-medium mb-2 block">
                   {t('comments.yourRating', 'Votre note')} ({t('common.optional', 'optionnel')})
-                </label>
-                <StarRating value={rating} onChange={setRating} size="lg" />
+                </p>
+                <StarRating value={rating} onChange={setRating} size="lg" labelledBy="oeuvre-note-label" />
               </div>
               <Textarea
+                aria-label={t('comments.addComment', 'Ajouter un commentaire')}
                 id="oeuvre-comment"
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}

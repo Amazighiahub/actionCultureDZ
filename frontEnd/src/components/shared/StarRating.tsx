@@ -12,6 +12,8 @@ interface StarRatingProps {
   onChange?: (value: number) => void;
   readonly?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  /** id de l'étiquette visible (« Votre note ») : nom du groupe pour les lecteurs d'écran */
+  labelledBy?: string;
 }
 
 const MAX = 5;
@@ -21,9 +23,12 @@ const StarRating: React.FC<StarRatingProps> = ({
   value,
   onChange,
   readonly = false,
-  size = 'md'
+  size = 'md',
+  labelledBy
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // En arabe, la flèche droite recule (les étoiles se lisent de droite à gauche)
+  const rtl = i18n.dir?.(i18n.language) === 'rtl';
   const [hoverValue, setHoverValue] = useState(0);
   const buttonsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const sizeClasses = { sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-6 w-6' };
@@ -36,7 +41,7 @@ const StarRating: React.FC<StarRatingProps> = ({
         "transition-colors",
         (hoverValue || value) >= star
           ? "fill-yellow-400 text-yellow-400"
-          : "text-muted-foreground/40"
+          : "text-muted-foreground"
       )}
     />
   );
@@ -71,13 +76,13 @@ const StarRating: React.FC<StarRatingProps> = ({
     let next: number | null = null;
     switch (e.key) {
       case 'ArrowRight':
-      case 'ArrowUp':
-        next = star >= MAX ? 1 : star + 1;
-        break;
       case 'ArrowLeft':
-      case 'ArrowDown':
-        next = star <= 1 ? MAX : star - 1;
+      case 'ArrowUp':
+      case 'ArrowDown': {
+        const avance = e.key === 'ArrowUp' || (e.key === 'ArrowRight' ? !rtl : e.key === 'ArrowLeft' && rtl);
+        next = avance ? (star >= MAX ? 1 : star + 1) : (star <= 1 ? MAX : star - 1);
         break;
+      }
       case 'Home':
         next = 1;
         break;
@@ -100,7 +105,7 @@ const StarRating: React.FC<StarRatingProps> = ({
     <div
       className="flex items-center gap-0.5"
       role="radiogroup"
-      aria-label={t('rating.label', 'Note')}
+      {...(labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': t('rating.label', 'Note') })}
     >
       {STARS.map((star) => (
         <button

@@ -249,7 +249,7 @@ const AjouterOeuvre: React.FC = () => {
                       {metadata.types_oeuvres?.map((type: TypeOeuvre) =>
                       <Button type="button"
                         key={type.id_type_oeuvre}
-                        variant={formData.id_type_oeuvre === type.id_type_oeuvre ? "default" : "outline"}
+                        aria-pressed={formData.id_type_oeuvre === type.id_type_oeuvre} variant={formData.id_type_oeuvre === type.id_type_oeuvre ? "default" : "outline"}
                         className={`h-auto py-4 flex flex-col items-center space-y-2 hover-lift ${
                         formData.id_type_oeuvre === type.id_type_oeuvre ?
                         'bg-primary text-primary-foreground' :
@@ -519,7 +519,7 @@ const AjouterOeuvre: React.FC = () => {
                           {formData.tags.map((tag) =>
                           <Badge key={tag} variant="secondary" className="ps-3 pe-1 bg-secondary hover:bg-secondary/80">
                               {tag}
-                              <Button type="button" variant="ghost" size="sm" className="h-auto p-1 ms-1 hover:bg-transparent"
+                              <Button aria-label={t('a11y.retirerMotCle', 'Retirer ce mot-clé')} type="button" variant="ghost" size="sm" className="h-auto p-1 ms-1 hover:bg-transparent"
                                 onClick={() => handleTagRemove(tag)}>
                                 <X className="h-3 w-3" />
                               </Button>
@@ -532,7 +532,7 @@ const AjouterOeuvre: React.FC = () => {
                               onChange={(e) => { setNewTag(e.target.value); setShowTagSuggestions(e.target.value.length > 0); }}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleTagAdd(newTag); } }}
                               className="hover:border-primary focus:border-primary" />
-                            <Button type="button" size="sm" onClick={() => handleTagAdd(newTag)}
+                            <Button aria-label={t('a11y.ajouterMotCle', 'Ajouter ce mot-clé')} type="button" size="sm" onClick={() => handleTagAdd(newTag)}
                               disabled={!newTag || formData.tags.length >= 10} className="bg-primary hover:bg-primary/90">
                               <Plus className="h-4 w-4" />
                             </Button>

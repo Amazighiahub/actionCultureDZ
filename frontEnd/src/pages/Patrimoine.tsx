@@ -241,7 +241,7 @@ const Patrimoine = () => {
           <div className="flex flex-wrap gap-2 justify-center">
             {/* Bouton "Tous" */}
             <Button
-              variant={filterType === null ? 'default' : 'outline'}
+              aria-pressed={filterType === null} variant={filterType === null ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFilterType(null)}
             >
@@ -255,7 +255,7 @@ const Patrimoine = () => {
               return (
                 <Button
                   key={typeOption.value}
-                  variant={filterType === typeOption.value ? 'default' : 'outline'}
+                  aria-pressed={filterType === typeOption.value} variant={filterType === typeOption.value ? 'default' : 'outline'}
                   size="sm"
                   onClick={() => setFilterType(typeOption.value)}
                 >

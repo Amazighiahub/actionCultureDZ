@@ -94,7 +94,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ medias, programs = [] }) =>
         {/* Filtres par type */}
         <div className="flex flex-wrap gap-2">
           <Button
-            variant={filter === 'all' ? 'default' : 'outline'}
+            aria-pressed={filter === 'all'} variant={filter === 'all' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setFilter('all')}
           >
@@ -106,7 +106,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ medias, programs = [] }) =>
             return (
               <Button
                 key={type}
-                variant={filter === type ? 'default' : 'outline'}
+                aria-pressed={filter === type} variant={filter === type ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setFilter(type)}
               >
@@ -191,7 +191,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ medias, programs = [] }) =>
                       src={media.type_media === 'video'
                         ? (media.thumbnail_url || '/images/video-placeholder.svg')
                         : (media.url || media.thumbnail_url || '/images/placeholder-media.svg')}
-                      alt={td(media.titre) || 'Media'}
+                      alt={td(media.titre) || t('gallery.media', 'Média')}
                       className="w-full h-full object-cover"
                       fallback={media.type_media === 'video' ? '/images/video-placeholder.svg' : '/images/placeholder-media.svg'}
                     />

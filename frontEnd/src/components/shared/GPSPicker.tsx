@@ -134,13 +134,14 @@ const GPSPicker: React.FC<GPSPickerProps> = ({ latitude, longitude, onPositionCh
 
   return (
     <div className="space-y-3">
-      <Label>{t('patrimoine.fields.position', 'Position sur la carte')}</Label>
+      <Label htmlFor="gps-recherche">{t('patrimoine.fields.position', 'Position sur la carte')}</Label>
 
       {/* Recherche d'adresse */}
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            id="gps-recherche"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}
@@ -148,24 +149,28 @@ const GPSPicker: React.FC<GPSPickerProps> = ({ latitude, longitude, onPositionCh
             className="ps-9"
           />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setSearchResults([]); }} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+            <button aria-label={t('a11y.effacerRecherche', 'Effacer la recherche')} type="button" onClick={() => { setSearchQuery(''); setSearchResults([]); }} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
-        <Button type="button" onClick={handleSearch} disabled={searching || searchQuery.trim().length < 3} size="icon" variant="outline">
+        <Button aria-label={t('a11y.chercher', 'Chercher')} type="button" onClick={handleSearch} disabled={searching || searchQuery.trim().length < 3} size="icon" variant="outline">
           {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
         </Button>
-        <Button type="button" variant="outline" size="sm" onClick={handleGeolocation} disabled={locating}>
+        <Button aria-label={t('a11y.meLocaliser', 'Utiliser ma position')} type="button" variant="outline" size="sm" onClick={handleGeolocation} disabled={locating}>
           {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Navigation className="h-4 w-4" />}
         </Button>
       </div>
 
       {/* Résultats de recherche */}
+      {/* Nombre de résultats annoncé aux lecteurs d'écran */}
+      <p className="sr-only" aria-live="polite">
+        {searchResults.length > 0 ? t('patrimoine.gps.resultats', '{{count}} résultat(s)', { count: searchResults.length }) : ''}
+      </p>
       {searchResults.length > 0 && (
-        <div className="border rounded-lg divide-y max-h-40 overflow-y-auto bg-background">
+        <div role="list" className="border rounded-lg divide-y max-h-40 overflow-y-auto bg-background">
           {searchResults.map((r, i) => (
-            <button key={i} type="button" className="w-full text-start p-2 hover:bg-muted text-sm flex items-start justify-start gap-2" onClick={() => selectResult(r)}>
+            <button key={i} role="listitem" type="button" className="w-full text-start p-2 hover:bg-muted text-sm flex items-start justify-start gap-2" onClick={() => selectResult(r)}>
               <MapPin className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <span className="line-clamp-2">{r.display_name}</span>
             </button>
@@ -174,7 +179,9 @@ const GPSPicker: React.FC<GPSPickerProps> = ({ latitude, longitude, onPositionCh
       )}
 
       {/* Carte */}
-      <div className="rounded-lg overflow-hidden border" style={{ height: 250 }}>
+      {/* Carte : cliquable à la souris ; au clavier, recherche, position actuelle ou saisie manuelle */}
+      <div className="rounded-lg overflow-hidden border" style={{ height: 250 }}
+        role="region" aria-label={t('patrimoine.gps.carte', 'Carte : cliquez pour placer le lieu, ou utilisez la recherche ou la saisie manuelle')}>
         <MapContainer center={center} zoom={hasPosition ? zoom : 6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
           <FondDeCarte />
           <MapClickHandler onPositionChange={onPositionChange} />
@@ -201,18 +208,18 @@ const GPSPicker: React.FC<GPSPickerProps> = ({ latitude, longitude, onPositionCh
       {showManualGPS && (
         <div className="flex gap-2 items-end">
           <div className="flex-1">
-            <Label className="text-xs">Latitude</Label>
-            <Input type="number" step="any" placeholder="36.7538" value={manualLat} onChange={(e) => setManualLat(e.target.value)} />
+            <Label htmlFor="gps-lat" className="text-xs">{t('patrimoine.gps.latitude', 'Latitude')}</Label>
+            <Input id="gps-lat" dir="ltr" type="number" step="any" placeholder="36.7538" value={manualLat} onChange={(e) => setManualLat(e.target.value)} />
           </div>
           <div className="flex-1">
-            <Label className="text-xs">Longitude</Label>
-            <Input type="number" step="any" placeholder="3.0588" value={manualLng} onChange={(e) => setManualLng(e.target.value)} />
+            <Label htmlFor="gps-lng" className="text-xs">{t('patrimoine.gps.longitude', 'Longitude')}</Label>
+            <Input id="gps-lng" dir="ltr" type="number" step="any" placeholder="3.0588" value={manualLng} onChange={(e) => setManualLng(e.target.value)} />
           </div>
-          <Button type="button" size="sm" onClick={applyManualGPS}>OK</Button>
+          <Button type="button" size="sm" onClick={applyManualGPS}>{t('patrimoine.gps.appliquer', 'Placer ce point')}</Button>
         </div>
       )}
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div>
   );
 };

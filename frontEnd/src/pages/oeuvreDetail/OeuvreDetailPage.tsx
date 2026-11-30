@@ -389,6 +389,8 @@ const OeuvreDetailPage: React.FC = () => {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="container py-8">
+          {/* Titre de page pendant le chargement (lecteurs d'écran) */}
+          <h1 className="sr-only">{t('common.loading', 'Chargement…')}</h1>
           <LoadingSkeleton type="profile" />
           <div className="mt-8">
             <LoadingSkeleton type="card" count={3} />

@@ -274,7 +274,7 @@ const ArticleEditor: React.FC<ArticleEditorProps> = ({ articleId, initialData, o
                           key={lang.code}
                           type="button"
                           size="sm"
-                          variant={editor.editLang === lang.code ? 'default' : 'outline'}
+                          aria-pressed={editor.editLang === lang.code} variant={editor.editLang === lang.code ? 'default' : 'outline'}
                           onClick={() => choisirLangue(lang.code)}
                           className="text-xs px-2 py-1 h-7">
                           {lang.label}

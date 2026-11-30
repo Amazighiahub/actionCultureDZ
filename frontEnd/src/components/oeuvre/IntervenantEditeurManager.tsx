@@ -403,7 +403,7 @@ const IntervenantEditeurManager: React.FC<IntervenantEditeurManagerProps> = ({
                         <CheckCircle className="h-4 w-4 text-green-500" />
                       )}
                     </div>
-                    <Button
+                    <Button aria-label={t('a11y.retirer', 'Retirer')}
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -553,7 +553,7 @@ const IntervenantEditeurManager: React.FC<IntervenantEditeurManagerProps> = ({
                               </p>
                             </div>
                           </div>
-                          <Button
+                          <Button aria-label={t('a11y.retirer', 'Retirer')}
                             type="button"
                             variant="ghost"
                             size="sm"

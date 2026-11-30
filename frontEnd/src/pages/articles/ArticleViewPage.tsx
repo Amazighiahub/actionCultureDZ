@@ -742,7 +742,7 @@ const ArticleViewPage: React.FC = () => {
                   </Link>
                 </Button>
               }
-              <Button
+              <Button aria-label={t("articles_articleviewpage.title_imprimer")}
                 size="icon"
                 variant="ghost"
                 onClick={handlePrint}

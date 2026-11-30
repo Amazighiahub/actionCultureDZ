@@ -301,15 +301,16 @@ const EventComments: React.FC<EventCommentsProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {/* Notation */}
               <div>
-                <label className="text-sm font-medium mb-2 block">
+                <p id="event-note-label" className="text-sm font-medium mb-2 block">
                   {t('comments.yourRating', 'Votre note')} ({t('common.optional', 'optionnel')})
-                </label>
-                <StarRating value={rating} onChange={setRating} size="lg" />
+                </p>
+                <StarRating value={rating} onChange={setRating} size="lg" labelledBy="event-note-label" />
               </div>
 
               {/* Textarea */}
               <div>
                 <Textarea
+                  aria-label={t('comments.addComment', 'Ajouter un commentaire')}
                   id="event-comment"
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}

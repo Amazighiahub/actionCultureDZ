@@ -354,7 +354,7 @@ export default function SectionElements({
           <Icon className="h-10 w-10 text-muted-foreground/50 mx-auto mb-3" />
           <p className="text-sm font-medium text-muted-foreground">{lib.empty}</p>
           {isAuthenticated && (
-            <p className="text-xs text-muted-foreground/70 mt-1">{lib.emptyHint}</p>
+            <p className="text-xs text-muted-foreground mt-1">{lib.emptyHint}</p>
           )}
         </div>
       )}

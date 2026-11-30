@@ -530,7 +530,7 @@ export const LieuSelector: React.FC<LieuSelectorProps> = ({
               <CardContent className="p-4">
                 <div className={`flex justify-between items-center mb-2 ${rtlClasses.flexRow}`}>
                   <h4 className="font-medium">{getLocalizedText(previewLieu.nom, i18n.language)}</h4>
-                  <Button type="button" size="sm" variant="ghost" onClick={() => { setShowMapPreview(false); setPreviewLieu(null); }}>
+                  <Button aria-label={t('a11y.fermer', 'Fermer')} type="button" size="sm" variant="ghost" onClick={() => { setShowMapPreview(false); setPreviewLieu(null); }}>
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
@@ -608,7 +608,7 @@ export const LieuSelector: React.FC<LieuSelectorProps> = ({
                   {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
                 </Button>
                 {userLocation && (
-                  <Button type="button" variant="outline" onClick={() => updateMarkerPosition(userLocation.lat, userLocation.lng)} title={t('places.useCurrentLocation')}>
+                  <Button aria-label={t('places.useCurrentLocation')} type="button" variant="outline" onClick={() => updateMarkerPosition(userLocation.lat, userLocation.lng)} title={t('places.useCurrentLocation')}>
                     <Locate className="h-4 w-4" />
                   </Button>
                 )}

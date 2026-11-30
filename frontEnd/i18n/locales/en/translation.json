@@ -947,7 +947,8 @@
     },
     "menu": {
       "close": "Close menu",
-      "open": "Open menu"
+      "open": "Open menu",
+      "titre": "Menu"
     },
     "notifications": {
       "titre": "Notifications",
@@ -4429,7 +4430,12 @@
       "searchFailed": "Search error",
       "invalidCoords": "Invalid coordinates. Latitude: -90 to 90, Longitude: -180 to 180.",
       "searchPlaceholder": "Search for an address, a place...",
-      "manual": "Manual GPS entry"
+      "manual": "Manual GPS entry",
+      "appliquer": "Set this point",
+      "carte": "Map: click to place the site, or use search or manual entry",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "resultats": "{{count}} result(s)"
     },
     "placeholders": {
       "nom": "Ex: Casbah d'Alger, Djemila...",
@@ -5801,7 +5807,8 @@
       "audio": "Audio"
     },
     "mediaNumero": "Media {{n}}",
-    "autresPhotos": "Other photos"
+    "autresPhotos": "Other photos",
+    "media": "Media"
   },
   "gestionArtisanat": {
     "errors": {
@@ -5892,7 +5899,23 @@
     "star": "{{count}} star(s) out of 5"
   },
   "a11y": {
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "ajouterMotCle": "Add this keyword",
+    "annulerSaisie": "Back to the list",
+    "chercher": "Search",
+    "descendre": "Move down",
+    "effacerRecherche": "Clear search",
+    "fermer": "Close",
+    "marquerLu": "Mark as read",
+    "meLocaliser": "Use my location",
+    "modifier": "Edit",
+    "monter": "Move up",
+    "retirer": "Remove",
+    "retirerFavori": "Remove from favourites",
+    "retirerMotCle": "Remove this keyword",
+    "retour": "Back",
+    "supprimer": "Delete",
+    "voir": "View"
   },
   "profile": {
     "specialites": "Your professions and skills",

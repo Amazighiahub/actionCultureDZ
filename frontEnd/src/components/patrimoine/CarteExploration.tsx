@@ -231,8 +231,8 @@ const CarteExploration: React.FC<{ type?: string | null }> = ({ type = null }) =
 
       {/* Téléphone : carte ou liste */}
       <div className="flex gap-2 lg:hidden">
-        <Button size="sm" variant={vue === 'carte' ? 'default' : 'outline'} onClick={() => setVue('carte')}><IconeCarte className="h-4 w-4 me-1" />{t('patrimoine.carte.vueCarte', 'Carte')}</Button>
-        <Button size="sm" variant={vue === 'liste' ? 'default' : 'outline'} onClick={() => setVue('liste')}><List className="h-4 w-4 me-1" />{t('patrimoine.carte.vueListe', { n: liste.length, defaultValue: 'Liste ({{n}})' })}</Button>
+        <Button size="sm" aria-pressed={vue === 'carte'} variant={vue === 'carte' ? 'default' : 'outline'} onClick={() => setVue('carte')}><IconeCarte className="h-4 w-4 me-1" />{t('patrimoine.carte.vueCarte', 'Carte')}</Button>
+        <Button size="sm" aria-pressed={vue === 'liste'} variant={vue === 'liste' ? 'default' : 'outline'} onClick={() => setVue('liste')}><List className="h-4 w-4 me-1" />{t('patrimoine.carte.vueListe', { n: liste.length, defaultValue: 'Liste ({{n}})' })}</Button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">

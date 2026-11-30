@@ -416,7 +416,7 @@ const IntervenantModal: React.FC<IntervenantModalProps> = ({
                   {formData.specialites.map((spec, idx) =>
                 <Badge key={idx} variant="secondary">
                       {spec}
-                      <button
+                      <button aria-label={t('a11y.retirer', 'Retirer')}
                     type="button"
                     onClick={() => handleRemoveSpecialite(spec)}
                     className="ms-1 hover:text-destructive">

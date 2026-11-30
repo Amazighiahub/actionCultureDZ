@@ -811,7 +811,7 @@ const GestionEvenement: React.FC<GestionEvenementProps> = ({
                   <CardContent className="p-4">
                     <div className="flex items-center gap-4">
                       <div className="flex flex-col gap-1">
-                        <Button
+                        <Button aria-label={t('a11y.monter', 'Monter')}
                           variant="ghost"
                           size="sm"
                           disabled={index === 0}
@@ -819,7 +819,7 @@ const GestionEvenement: React.FC<GestionEvenementProps> = ({
                         >
                           <ArrowUp className="h-4 w-4" />
                         </Button>
-                        <Button
+                        <Button aria-label={t('a11y.descendre', 'Descendre')}
                           variant="ghost"
                           size="sm"
                           disabled={index === oeuvresData.oeuvres_ajoutees.length - 1}
@@ -860,7 +860,7 @@ const GestionEvenement: React.FC<GestionEvenementProps> = ({
                         )}
                       </div>
 
-                      <Button
+                      <Button aria-label={t('a11y.retirer', 'Retirer')}
                         variant="ghost"
                         size="sm"
                         className="text-destructive"
