@@ -64,3 +64,26 @@ describe('migration photos Wikimedia', () => {
     expect(mockUpload).not.toHaveBeenCalled();
   });
 });
+
+describe('reprise 20261239 : téléchargement identifié puis envoi à Cloudinary', () => {
+  const reprise = require('../../migrations/20261239-photos-wikimedia-reprise');
+  const env = { ...process.env };
+  afterAll(() => { process.env = env; global.fetch = undefined; });
+
+  it('télécharge avec un User-Agent, envoie l’image, ajoute la ligne ; passe les lieux déjà faits', async () => {
+    Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'c', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' });
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+    const [a, b] = DONNEES.photos;
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => new ArrayBuffer(10) }));
+    mockUpload.mockReset();
+    mockUpload.mockImplementation(async (_img, opts) => ({ secure_url: `https://res.cloudinary.com/c/image/upload/v1/eventculture/lieux/wikimedia/${opts.public_id}.jpg` }));
+    const q = qi({ lieux: [a.id_lieu, b.id_lieu], deja: [a.id_lieu] });
+    const fin = reprise.up(q);
+    await jest.runAllTimersAsync();
+    await fin;
+    jest.useRealTimers();
+    expect(global.fetch.mock.calls[0][1].headers['User-Agent']).toMatch(/TalaDZ/);
+    expect(mockUpload.mock.calls[0][0]).toMatch(/^data:image\/jpeg;base64,/);
+    expect(q.inserees.map((l) => l.id_lieu)).toEqual([b.id_lieu]);
+  });
+});

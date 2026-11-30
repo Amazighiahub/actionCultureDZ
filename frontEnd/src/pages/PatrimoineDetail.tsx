@@ -1201,7 +1201,9 @@ const PatrimoineDetail = () => {
               />
             ) : (
               <img
-                src={selectedImage}
+                // Version optimisée (format et qualité automatiques, 1400 px au plus) : ~110 Ko au lieu
+                // de l'original (~450 Ko pour une photo Wikimedia de 1600 px)
+                src={getAssetUrl(selectedImage, { width: 1400 })}
                 alt={selectedImageAlt}
                 className="w-full h-auto rounded-lg"
               />
