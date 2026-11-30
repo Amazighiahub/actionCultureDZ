@@ -6534,7 +6534,10 @@
     "telephoneInvalide": "Numéro de téléphone invalide (chiffres, espaces, + au début).",
     "nonEnvoyee": "La commande n’est pas partie. Vérifiez votre connexion puis appuyez de nouveau sur « Envoyer la commande ».",
     "reponseTarde": "La réponse tarde. Ouvrez « Mes commandes » pour voir si elle est enregistrée avant de réessayer.",
-    "commentCaMarche": "Comment ça marche ?"
+    "commentCaMarche": "Comment ça marche ?",
+    "acheterSur": "Acheter sur {{site}}",
+    "unAutreSite": "un autre site",
+    "prixEtranger": "Envoi à l’étranger : {{prix}} (payé en euros)"
   },
   "paiement": {
     "mention": "Le paiement se fait directement auprès de l’organisateur. Tala DZ ne perçoit aucune somme.",
@@ -6569,7 +6572,9 @@
       "paypal": "Lien PayPal (facultatif)",
       "carte": "Lien de paiement par carte bancaire (facultatif)",
       "virement": "Virement international : IBAN, Wise… (facultatif)",
-      "virementExemple": "Ex. : IBAN FR76 …, BIC …, au nom de …"
+      "virementExemple": "Ex. : IBAN FR76 …, BIC …, au nom de …",
+      "envoiEtrangerEur": "Frais d’envoi à l’étranger (€)",
+      "envoiEtrangerEurAide": "Rempli (0 = gratuit) avec un moyen de paiement depuis l’étranger : vos œuvres qui ont un prix en € se commandent en euros pour un envoi à l’étranger."
     },
     "participant": {
       "aConvenir": "Prix à convenir avec l’organisateur",
@@ -6880,5 +6885,18 @@
     "contribuerTexte": "Vous écrivez ou parlez tamazight ? Publiez vos textes en cochant le partage ouvert, ou enregistrez votre voix sur la page d’un lieu. Universités et associations : écrivez-nous pour devenir partenaires.",
     "voirSection": "Voir la section Tamazight",
     "ecrire": "Nous écrire"
+  },
+  "vente": {
+    "titre": "Vente",
+    "prixEur": "Prix pour l’étranger (€, facultatif)",
+    "prixEurAide": "Payé en euros pour un envoi à l’étranger, si vous avez indiqué des frais d’envoi en € et un moyen de paiement depuis l’étranger.",
+    "liens": "Où l’acheter ailleurs (facultatif)",
+    "liensAide": "Amazon, site de l’éditeur, librairie en ligne… Un bouton « Acheter sur … » mène les visiteurs vers ce site.",
+    "lienNom": "Nom du site (lien {{n}})",
+    "lienNomExemple": "Amazon",
+    "lienAdresse": "Adresse du lien {{n}}",
+    "retirerLien": "Retirer le lien {{n}}",
+    "ajouterLien": "Ajouter un lien d’achat",
+    "surSite": "Proposer aussi la commande sur Tala DZ (paiement direct à vous)"
   }
 }

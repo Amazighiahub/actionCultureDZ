@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { paiementService, CLES_SENSIBLES, type MoyensPaiement as Moyens } from '@/services/paiement.service';
 
-const VIDE: Moyens = { titulaire: '', baridimob_rip: '', ccp_numero: '', ccp_cle: '', especes: false, lien_url: '', lien_libelle: '', consignes: '', paypal_url: '', carte_url: '', virement_international: '', envoi_algerie: '', envoi_etranger: '', main_propre: false };
+const VIDE: Moyens = { titulaire: '', baridimob_rip: '', ccp_numero: '', ccp_cle: '', especes: false, lien_url: '', lien_libelle: '', consignes: '', paypal_url: '', carte_url: '', virement_international: '', envoi_algerie: '', envoi_etranger: '', envoi_etranger_eur: '', main_propre: false };
 const CASES = ['especes', 'main_propre'];
 
 const MoyensPaiement: React.FC = () => {
@@ -169,6 +169,12 @@ const MoyensPaiement: React.FC = () => {
                   <div className="space-y-1.5">
                     <Label htmlFor="mp-envoi-etr">{t('paiement.moyens.envoiEtranger', 'Frais d’envoi à l’étranger (DA)')}</Label>
                     <Input id="mp-envoi-etr" type="number" min={0} inputMode="numeric" value={moyens.envoi_etranger ?? ''} onChange={champ('envoi_etranger')} />
+                  </div>
+                  {/* Vente en euros : avec un prix pour l'étranger sur l'œuvre et un moyen de payer depuis l'étranger */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="mp-envoi-etr-eur">{t('paiement.moyens.envoiEtrangerEur', 'Frais d’envoi à l’étranger (€)')}</Label>
+                    <Input id="mp-envoi-etr-eur" type="number" min={0} step="0.01" inputMode="decimal" value={moyens.envoi_etranger_eur ?? ''} onChange={champ('envoi_etranger_eur')} />
+                    <p className="text-xs text-muted-foreground">{t('paiement.moyens.envoiEtrangerEurAide', 'Rempli (0 = gratuit) avec un moyen de paiement depuis l’étranger : vos œuvres qui ont un prix en € se commandent en euros pour un envoi à l’étranger.')}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

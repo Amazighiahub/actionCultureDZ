@@ -42,6 +42,7 @@ import { SaisieConserveeAvis, useSaisieConservee } from '@/hooks/useSaisieConser
 import { lienGuidePour } from '@/utils/lienGuide';
 
 import BoutonRetirerApercu from '@/components/shared/BoutonRetirerApercu';
+import VenteEnLigneFields, { lireVente, venteAEnvoyer, type ValeurVente } from '@/components/oeuvre/VenteEnLigneFields';
 interface FormData {
   nom: RequiredTranslatableValue;
   description: RequiredTranslatableValue;
@@ -82,6 +83,8 @@ const AjouterArtisanat: React.FC = () => {
 
   // States
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM);
+  // Vente : prix pour l'étranger, liens d'achat, commande sur Tala DZ (portés par l'œuvre)
+  const [vente, setVente] = useState<ValeurVente>({ liens_achat: [], vente_sur_site: true });
   const [isDirty, setIsDirty] = useState(false);
   const [medias, setMedias] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -167,6 +170,7 @@ const AjouterArtisanat: React.FC = () => {
           }).filter(Boolean),
         };
         setFormData(charge);
+        if (oeuvre) setVente(lireVente(oeuvre as unknown as Record<string, unknown>));
         // Textes chargés : une langue vidée ensuite est effacée à l’enregistrement (2026-11-27)
         textesCharges.current = charge;
         setArtisanatCharge(true);
@@ -308,7 +312,8 @@ const AjouterArtisanat: React.FC = () => {
         delai_fabrication: formData.delai_fabrication ?? null,
         sur_commande: formData.sur_commande,
         en_stock: formData.en_stock ?? null,
-        tags: formData.tags
+        tags: formData.tags,
+        ...venteAEnvoyer(vente)
       };
 
       let response;
@@ -659,6 +664,11 @@ const AjouterArtisanat: React.FC = () => {
                     />
                     <Label htmlFor="sur_commande">{t('ajouterArtisanat.surCommande', 'Disponible sur commande')}</Label>
                   </div>
+                  <VenteEnLigneFields
+                    valeur={vente}
+                    commandable
+                    onChange={(v) => { setVente(v); setIsDirty(true); }}
+                  />
                 </CardContent>
               </Card>
 

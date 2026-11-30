@@ -8,6 +8,7 @@ import {
 } from './oeuvre-creation.types';
 import type { TranslatableValue } from '@/types/common/multilingual.types';
 import { champsTamazightEnvoi } from '@/utils/tamazight';
+import { venteAEnvoyer } from '@/components/oeuvre/VenteEnLigneFields';
 
 /**
  * Type DTO pour la création d'œuvre qui correspond exactement
@@ -21,6 +22,10 @@ export interface CreateOeuvreBackendDTO {
   id_langue: number;
   annee_creation?: number | null;
   prix?: number | null;
+  /** Vente : prix pour l'étranger (€), liens d'achat, commande sur Tala DZ */
+  prix_eur?: number | null;
+  liens_achat?: { libelle: string; url: string }[];
+  vente_sur_site?: boolean;
   id_oeuvre_originale?: number;
   je_suis_auteur?: boolean;
   categories: number[];
@@ -76,6 +81,8 @@ export function mapToBackendDTO(
     // Vidé : null efface la valeur en modification (avant : champ omis, l'ancienne valeur revenait)
     annee_creation: formData.annee_creation ?? null,
     prix: formData.prix ?? null,
+    // Un article ne se vend pas : pas de prix en €, ni de liens d'achat
+    ...([4, 5].includes(Number(formData.id_type_oeuvre)) ? {} : venteAEnvoyer(formData)),
     id_oeuvre_originale: formData.id_oeuvre_originale || undefined,
     je_suis_auteur: formData.je_suis_auteur,
     categories: formData.categories,

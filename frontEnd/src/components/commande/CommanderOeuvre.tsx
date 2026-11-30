@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNumber } from '@/hooks/useLocalizedNumber';
 import ListeMoyensPaiement from '@/components/paiement/ListeMoyensPaiement';
+import LiensAchat from '@/components/commande/LiensAchat';
 import { commandeService, type Commande, type ModeLivraison, type OffreOeuvre } from '@/services/commande.service';
 import { detailsDesChamps, echecEnvoi } from '@/utils/erreurServeur';
 import { SaisieConserveeAvis, useSaisieConservee } from '@/hooks/useSaisieConservee';
@@ -79,10 +80,14 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
   const modes = useMemo(() => ORDRE.filter((m) => offre?.livraison && m in offre.livraison), [offre]);
   useEffect(() => { if (modes.length === 1) setLivraison(modes[0]); }, [modes]);
 
+  // Liens d'achat vers d'autres sites : montrés avec le bouton, ou seuls quand on ne commande pas ici
+  const liens = offre?.liens_achat?.length ? <LiensAchat liens={offre.liens_achat} /> : null;
+
   if (!offre?.commandable || !offre.prix) {
     if (offre?.raison === 'epuise') {
-      return <p className="text-sm font-medium text-muted-foreground">{t('commande.epuise', 'Plus en stock pour le moment')}</p>;
+      return <>{<p className="text-sm font-medium text-muted-foreground">{t('commande.epuise', 'Plus en stock pour le moment')}</p>}{liens}</>;
     }
+    if (offre?.raison === 'ailleurs' || liens) return liens;
     // Prix affiché mais pas de commande en ligne (le vendeur n'a pas indiqué comment être payé) :
     // dire où se procurer l'œuvre plutôt qu'un prix seul (choix de la responsable, audit V11 UX-18)
     if (offre?.raison === 'sans_moyen' && offre.prix && !(user?.id_user && offre.vendeur?.id === user.id_user)) {
@@ -108,10 +113,14 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
     return null;
   }
   // Son propre livre : pas de bouton
-  if (user?.id_user && offre.vendeur?.id === user.id_user) return null;
+  if (user?.id_user && offre.vendeur?.id === user.id_user) return liens;
 
+  // Envoi à l'étranger avec un prix pour l'étranger : tout en euros (prix, frais, total)
+  const enEuros = livraison === 'etranger' && !!offre.euros;
+  const devise = enEuros ? 'EUR' : undefined;
+  const prixUnitaire = enEuros && offre.euros ? offre.euros.prix : offre.prix;
   const frais = livraison ? offre.livraison?.[livraison] : undefined;
-  const total = offre.prix * quantite + (typeof frais === 'number' ? frais : 0);
+  const total = prixUnitaire * quantite + (typeof frais === 'number' ? frais : 0);
   const avecAdresse = livraison === 'algerie' || livraison === 'etranger';
   const maxQuantite = Math.min(20, offre.stock ?? 20);
 
@@ -124,7 +133,8 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
       a_convenir: t('commande.livraison.aConvenir', 'Livraison à convenir avec le vendeur'),
     }[m];
     if (m === 'a_convenir' || m === 'main_propre') return nom;
-    return `${nom} · ${f ? formatPrice(f) : t('commande.livraison.gratuit', 'gratuit')}`;
+    const deviseMode = m === 'etranger' && offre.euros ? 'EUR' : undefined;
+    return `${nom} · ${f ? formatPrice(f, deviseMode) : t('commande.livraison.gratuit', 'gratuit')}`;
   };
 
   const ouvrir = () => {
@@ -183,6 +193,7 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
 
   return (
     <>
+      {liens}
       <Button size={size} className={className} onClick={ouvrir}>
         <ShoppingBag className="h-5 w-5 me-2" aria-hidden="true" />
         {t('commande.commander', 'Commander')}
@@ -208,8 +219,8 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
               </p>
               <p className="font-semibold">
                 {faite.prix_a_confirmer
-                  ? t('commande.montantAConfirmer', 'Montant à confirmer par le vendeur (à partir de {{montant}})', { montant: formatPrice(faite.montant_total) })
-                  : t('commande.aPayer', 'À payer : {{montant}}', { montant: formatPrice(faite.montant_total) })}
+                  ? t('commande.montantAConfirmer', 'Montant à confirmer par le vendeur (à partir de {{montant}})', { montant: formatPrice(faite.montant_total, faite.devise === 'EUR' ? 'EUR' : undefined) })
+                  : t('commande.aPayer', 'À payer : {{montant}}', { montant: formatPrice(faite.montant_total, faite.devise === 'EUR' ? 'EUR' : undefined) })}
                 {faite.frais_envoi === null && ` ${t('commande.plusFrais', '+ frais d’envoi à convenir')}`}
               </p>
               {faite.moyens && (
@@ -226,7 +237,12 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
               <p className="text-sm">
                 {offre.prix_max
                   ? t('commande.prixFourchette', 'Prix : de {{min}} à {{max}} (le vendeur confirme le montant)', { min: formatPrice(offre.prix), max: formatPrice(offre.prix_max) })
-                  : t('commande.prixUnitaire', 'Prix : {{prix}}', { prix: formatPrice(offre.prix) })}
+                  : t('commande.prixUnitaire', 'Prix : {{prix}}', { prix: formatPrice(prixUnitaire, devise) })}
+                {offre.euros && !enEuros && (
+                  <span className="block text-muted-foreground">
+                    {t('commande.prixEtranger', 'Envoi à l’étranger : {{prix}} (payé en euros)', { prix: formatPrice(offre.euros.prix, 'EUR') })}
+                  </span>
+                )}
               </p>
 
               <div className="space-y-1.5">
@@ -286,7 +302,7 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
               </div>
 
               <p className="font-semibold">
-                {t('commande.total', 'Total : {{montant}}', { montant: formatPrice(total) })}
+                {t('commande.total', 'Total : {{montant}}', { montant: formatPrice(total, devise) })}
                 {(livraison === 'a_convenir') && ` ${t('commande.plusFrais', '+ frais d’envoi à convenir')}`}
               </p>
               <p className="text-xs text-muted-foreground">

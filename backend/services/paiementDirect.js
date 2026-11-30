@@ -97,6 +97,8 @@ function normaliserMoyens(entree) {
     // Commandes de livres, d'œuvres d'art et d'artisanat : frais d'envoi et remise en main propre
     envoi_algerie: montant(entree.envoi_algerie, 'Frais d’envoi en Algérie'),
     envoi_etranger: montant(entree.envoi_etranger, 'Frais d’envoi à l’étranger'),
+    // Commandes payées en euros depuis l'étranger : frais d'envoi en euros (null : pas de vente en euros)
+    envoi_etranger_eur: montant(entree.envoi_etranger_eur, 'Frais d’envoi à l’étranger (€)'),
     main_propre: entree.main_propre === true,
   };
   if (m.lien_url && !/^https:\/\/[^\s]+$/i.test(m.lien_url)) {
@@ -118,7 +120,7 @@ function normaliserMoyens(entree) {
     throw AppError.badRequest('CCP : indiquez le numéro et la clé');
   }
   const rempli = m.baridimob_rip || m.ccp_numero || m.especes || m.lien_url || aUnMoyenEtranger(m);
-  const autre = m.consignes || m.titulaire || m.envoi_algerie !== null || m.envoi_etranger !== null || m.main_propre;
+  const autre = m.consignes || m.titulaire || m.envoi_algerie !== null || m.envoi_etranger !== null || m.envoi_etranger_eur !== null || m.main_propre;
   if (!rempli) return autre ? { ...m } : null;
   return m;
 }
@@ -272,4 +274,4 @@ async function confirmerPaiement(models, evenementService, notificationService, 
   return { paye: recu, date_paiement: inscription.date_paiement };
 }
 
-module.exports = { CLES_PAIEMENT, CLES_SENSIBLES, normaliserMoyens, aUnMoyen, aUnMoyenEtranger, moyensPour, lireMoyens, mesMoyens, enregistrerMoyens, paiementDuParticipant, confirmerPaiement };
+module.exports = { CLES_PAIEMENT, CLES_SENSIBLES, lienPaiement, normaliserMoyens, aUnMoyen, aUnMoyenEtranger, moyensPour, lireMoyens, mesMoyens, enregistrerMoyens, paiementDuParticipant, confirmerPaiement };

@@ -503,7 +503,9 @@
     "{l1} : l’adresse doit commencer par https://": "{l1}: يجب أن يبدأ العنوان بـ https://",
     "{l1} : ce lien n’est pas accepté, utilisez le lien direct de votre service de paiement.": "{l1}: هذا الرابط غير مقبول، استعملوا الرابط المباشر لخدمة الدفع الخاصة بكم.",
     "{l1} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)": "{l1}: أدخلوا رابط PayPal الخاص بكم (paypal.me/… أو paypal.com/…)",
-    "{l1} : adresse invalide": "{l1}: عنوان غير صالح"
+    "{l1} : adresse invalide": "{l1}: عنوان غير صالح",
+    "Montant : entre {n1} et {n2} € pour cette commande": "المبلغ: بين {n1} و{n2} € لهذا الطلب",
+    "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "حدّد البائع مبلغ « {t1} »: {t2} €. يمكنكم الإلغاء إذا لم توافقوا."
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -539,7 +541,9 @@
     "votre propre texte": "نصك الخاص",
     "Lien PayPal": "رابط PayPal",
     "Lien de paiement par carte": "رابط الدفع بالبطاقة",
-    "Virement international": "تحويل دولي"
+    "Virement international": "تحويل دولي",
+    "Lien d’achat": "رابط الشراء",
+    "Frais d’envoi à l’étranger (€)": "تكاليف الإرسال إلى الخارج (€)"
   },
   "Liste des organisations partenaires invalide": "قائمة المنظمات الشريكة غير صالحة",
   "Dix organisations partenaires au plus": "عشر منظمات شريكة على الأكثر",
@@ -674,5 +678,12 @@
   "Cette adresse e-mail est déjà utilisée par un autre compte": "عنوان البريد الإلكتروني هذا مستعمل بالفعل في حساب آخر",
   "L’adresse de cette personne ne peut pas être corrigée ici : écrivez à l’équipe Tala DZ": "لا يمكن تصحيح عنوان هذا الشخص هنا: راسل فريق ثالا DZ",
   "Cette adresse ne peut pas être utilisée : vérifiez-la, ou demandez à la personne de s’inscrire elle-même": "لا يمكن استعمال هذا العنوان: تحقّق منه، أو اطلب من الشخص أن يسجّل بنفسه",
-  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)": "تم استلام الدفع: أزيلوا أولًا علامة « تم استلام الدفع »، ثم غيّروا الصفة (سيُعاد حساب المبلغ)"
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)": "تم استلام الدفع: أزيلوا أولًا علامة « تم استلام الدفع »، ثم غيّروا الصفة (سيُعاد حساب المبلغ)",
+  "Cette œuvre se vend sur un autre site : suivez son lien d’achat.": "يُباع هذا العمل في موقع آخر: اتّبعوا رابط الشراء.",
+  "Liens d’achat invalides": "روابط شراء غير صالحة",
+  "Lien d’achat : indiquez l’adresse du site": "رابط الشراء: أدخلوا عنوان الموقع",
+  "Lien d’achat : adresse trop longue": "رابط الشراء: العنوان طويل جدًا",
+  "Lien d’achat en double": "رابط شراء مكرّر",
+  "Prix pour l’étranger : de 0,01 à 100000 €": "السعر للخارج: من 0,01 إلى 100000 €",
+  "5 liens d’achat au plus": "5 روابط شراء على الأكثر"
 }

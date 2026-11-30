@@ -346,3 +346,56 @@ describe('commandes en dinars : jamais les moyens de paiement de l’étranger',
     expect(v.moyens_modifies).toBeUndefined();
   });
 });
+
+describe('commandes en euros (envoi à l’étranger)', () => {
+  const MOYENS_EUR = { ...MOYENS, paypal_url: 'https://paypal.me/exemple', envoi_etranger_eur: 15 };
+
+  it('prix pour l’étranger + frais en euros + PayPal : envoi à l’étranger payé en euros, moyens de l’étranger seulement', async () => {
+    const b = base({ oeuvre: { prix_eur: 25 }, moyens: MOYENS_EUR });
+    const o = await commandes.offrePublique(b.models, 5);
+    expect(o).toMatchObject({ commandable: true, euros: { prix: 25, frais_etranger: 15 }, livraison: { algerie: 500, etranger: 15 } });
+    await commandes.commander(b.models, b.notifications, 8, demande({ livraison: 'etranger', adresse: '1 rue Exemple, Lyon', quantite: 2 }));
+    expect(b.lignes[0]).toMatchObject({ devise: 'EUR', prix_unitaire: 25, montant_total: 65 });
+    const v = await commandes.detail(b.models, 1, { id: 8, isAdmin: false });
+    expect(v.devise).toBe('EUR');
+    expect(v.moyens).toEqual({ titulaire: 'Exemple Vendeuse', paypal_url: 'https://paypal.me/exemple' });
+  });
+
+  it('envoi en Algérie : toujours en dinars, sans PayPal', async () => {
+    const b = base({ oeuvre: { prix_eur: 25 }, moyens: MOYENS_EUR });
+    await commandes.commander(b.models, b.notifications, 8, demande());
+    expect(b.lignes[0]).toMatchObject({ devise: 'DZD', prix_unitaire: 1500, montant_total: 2000 });
+    expect(b.lignes[0].moyens_paiement).not.toHaveProperty('paypal_url');
+  });
+
+  it('sans frais en euros, sans moyen de l’étranger ou prix en fourchette : pas de vente en euros', async () => {
+    expect((await commandes.offre(base({ oeuvre: { prix_eur: 25 }, moyens: { ...MOYENS, paypal_url: 'https://paypal.me/x' } }).models, 5)).euros).toBeNull();
+    expect((await commandes.offre(base({ oeuvre: { prix_eur: 25 }, moyens: { ...MOYENS, envoi_etranger_eur: 15 } }).models, 5)).euros).toBeNull();
+    const fourchette = base({ oeuvre: { prix_eur: 25, id_type_oeuvre: 7 }, artisanat: { prix: 3000, prix_max: 4500 }, moyens: MOYENS_EUR });
+    expect((await commandes.offre(fourchette.models, 5)).euros).toBeNull();
+  });
+
+  it('vendeur avec seulement PayPal : vend à l’étranger seulement', async () => {
+    const b = base({ oeuvre: { prix_eur: 25 }, moyens: { paypal_url: 'https://paypal.me/exemple', envoi_etranger_eur: 10 } });
+    const o = await commandes.offre(b.models, 5);
+    expect(o.livraison).toEqual({ etranger: 10 });
+    await expect(commandes.commander(b.models, b.notifications, 8, demande())).rejects.toThrow(/livraison/);
+  });
+
+  it('œuvre vendue seulement ailleurs (liens d’achat) : pas de commande sur Tala DZ', async () => {
+    expect((await commandes.offre(base({ oeuvre: { vente_sur_site: false } }).models, 5)).raison).toBe('ailleurs');
+  });
+});
+
+describe('liens d’achat et prix pour l’étranger d’une œuvre', () => {
+  const { champsVente, lireLiensAchat } = require('../../utils/venteEnLigne');
+  it('liens https gardés (lignes vides ignorées) ; dangereux ou trompeurs refusés', () => {
+    expect(champsVente({ prix_eur: '25', liens_achat: JSON.stringify([{ libelle: 'Amazon', url: 'https://www.amazon.fr/dp/1' }, { libelle: '', url: '' }]), vente_sur_site: 'false' }))
+      .toEqual({ prix_eur: 25, liens_achat: [{ libelle: 'Amazon', url: 'https://www.amazon.fr/dp/1' }], vente_sur_site: false });
+    for (const url of ['javascript:alert(1)', 'http://exemple.com', 'https://taladz-boutique.com/x', 'https://xn--tala-xyz.com']) {
+      expect(() => lireLiensAchat([{ url }])).toThrow();
+    }
+    expect(() => lireLiensAchat(Array.from({ length: 6 }, (_, i) => ({ url: `https://exemple${i}.com` })))).toThrow(/au plus/);
+    expect(() => champsVente({ prix_eur: -3 })).toThrow(/étranger/);
+  });
+});

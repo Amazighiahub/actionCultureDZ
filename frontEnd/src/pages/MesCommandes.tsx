@@ -82,9 +82,9 @@ const CarteCommande: React.FC<{ c: Commande; onMaj: (c: Commande) => void }> = (
         </div>
 
         <p>
-          {c.quantite > 1 && `${c.quantite} × ${formatPrice(c.prix_unitaire)} · `}
-          {livraisonLibelle}{c.frais_envoi ? ` (${formatPrice(c.frais_envoi)})` : ''}
-          {' · '}<b>{c.prix_a_confirmer ? t('commande.aPartirDe', 'à partir de {{m}}', { m: formatPrice(c.montant_total) }) : formatPrice(c.montant_total)}</b>
+          {c.quantite > 1 && `${c.quantite} × ${formatPrice(c.prix_unitaire, c.devise === 'EUR' ? 'EUR' : undefined)} · `}
+          {livraisonLibelle}{c.frais_envoi ? ` (${formatPrice(c.frais_envoi, c.devise === 'EUR' ? 'EUR' : undefined)})` : ''}
+          {' · '}<b>{c.prix_a_confirmer ? t('commande.aPartirDe', 'à partir de {{m}}', { m: formatPrice(c.montant_total, c.devise === 'EUR' ? 'EUR' : undefined) }) : formatPrice(c.montant_total, c.devise === 'EUR' ? 'EUR' : undefined)}</b>
           {c.frais_envoi === null && c.livraison === 'a_convenir' && ` ${t('commande.plusFrais', '+ frais d’envoi à convenir')}`}
         </p>
 
@@ -128,7 +128,7 @@ const CarteCommande: React.FC<{ c: Commande; onMaj: (c: Commande) => void }> = (
                 <Button size="sm" variant="outline" disabled={enCours || !Number(montant)} onClick={() => agir({ montant_total: Number(montant) })}>
                   {t('commande.action.fixerMontant', 'Fixer le montant')}
                 </Button>
-                <span className="text-xs text-muted-foreground">{t('commande.action.bornes', 'de {{min}} à {{max}}', { min: formatPrice(c.montant_bornes.min), max: formatPrice(c.montant_bornes.max) })}</span>
+                <span className="text-xs text-muted-foreground">{t('commande.action.bornes', 'de {{min}} à {{max}}', { min: formatPrice(c.montant_bornes.min, c.devise === 'EUR' ? 'EUR' : undefined), max: formatPrice(c.montant_bornes.max, c.devise === 'EUR' ? 'EUR' : undefined) })}</span>
               </div>
               )}
             </>

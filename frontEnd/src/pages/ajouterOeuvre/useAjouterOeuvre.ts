@@ -42,6 +42,7 @@ import { getLocalizedText, aDuTexte } from '@/utils/getLocalizedText';
 import { nombreHorsLimites } from '@/utils/validationChamps';
 import { rafraichirTableauDeBord } from '@/lib/queryClient';
 import { champsTamazightEnvoi, lireChampsTamazight } from '@/utils/tamazight';
+import { lireVente } from '@/components/oeuvre/VenteEnLigneFields';
 import { corpsLien, type ArticlePresse } from './PresseOeuvre';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -252,6 +253,8 @@ export function useAjouterOeuvre() {
           annee_creation: oeuvre.annee_creation,
           // Un artisanat porte son prix sur sa propre fiche, pas sur l'œuvre
           prix: (artisanatData['prix'] ?? oeuvre.prix) as number | undefined,
+          // Vente : prix pour l'étranger, liens d'achat, commande sur Tala DZ (portés par l'œuvre)
+          ...lireVente(oeuvre as Record<string, unknown>),
           // Livre
           isbn: (livreData['isbn'] ?? oeuvre['isbn']) as string | undefined,
           extrait: (livreData['extrait'] ?? undefined) as string | undefined,

@@ -135,6 +135,10 @@ class ArtisanatService extends BaseService {
 
     const prix = data.prix ?? data.prix_min;
     const { oeuvre } = await oeuvreService.create({
+      // Vente : prix pour l'étranger (€), liens d'achat, commande sur Tala DZ (portés par l'œuvre)
+      prix_eur: data.prix_eur,
+      liens_achat: data.liens_achat,
+      vente_sur_site: data.vente_sur_site,
       titre: data.nom ?? data.titre,
       description: data.description,
       id_type_oeuvre: ArtisanatService.TYPE_OEUVRE_ARTISANAT,
@@ -178,6 +182,9 @@ class ArtisanatService extends BaseService {
       throw this._forbiddenError('Vous ne pouvez pas modifier cet artisanat');
     }
 
+    // Vente (prix pour l'étranger, liens d'achat, commande sur Tala DZ) : portés par l'œuvre, vérifiés
+    // avant toute écriture
+    const vente = require('../../utils/venteEnLigne').champsVente(data);
     const updateData = {};
     if (data.id_materiau !== undefined || data.materiauId !== undefined) {
       updateData.id_materiau = data.id_materiau || data.materiauId;
@@ -198,7 +205,7 @@ class ArtisanatService extends BaseService {
 
     // Nom et description sont portés par l'œuvre parente : sans cela, les modifier
     // depuis le formulaire n'avait aucun effet
-    const oeuvreData = {};
+    const oeuvreData = { ...vente };
     // Fusion des langues : une langue laissée vide ne remplace pas la traduction existante
     if (data.nom !== undefined || data.titre !== undefined) oeuvreData.titre = mergeTranslations(existing.Oeuvre?.titre, BaseDTO.normalizeMultilang(data.nom ?? data.titre));
     if (data.description !== undefined) oeuvreData.description = mergeTranslations(existing.Oeuvre?.description, BaseDTO.normalizeMultilang(data.description));

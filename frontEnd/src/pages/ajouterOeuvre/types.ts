@@ -48,6 +48,10 @@ export interface FormData {
   id_langue: number;
   annee_creation?: number;
   prix?: number;
+  /** Vente : prix pour l'étranger (€), liens d'achat, commande sur Tala DZ */
+  prix_eur?: number;
+  liens_achat?: { libelle: string; url: string }[];
+  vente_sur_site?: boolean;
   categories: number[];
   tags: string[];
 

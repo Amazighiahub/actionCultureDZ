@@ -21,6 +21,8 @@ export interface MoyensPaiement {
   /** Commandes : frais d'envoi en DA (null : pas d'envoi) et remise en main propre */
   envoi_algerie?: number | string | null;
   envoi_etranger?: number | string | null;
+  /** Frais d'envoi à l'étranger en euros (commandes payées en euros) */
+  envoi_etranger_eur?: number | string | null;
   main_propre?: boolean;
 }
 

@@ -35,6 +35,7 @@ import { lienGuidePour } from '@/utils/lienGuide';
 import BoutonRetirerApercu from '@/components/shared/BoutonRetirerApercu';
 import ChampsTamazight from '@/components/tamazight/ChampsTamazight';
 import { estTamazight } from '@/utils/tamazight';
+import VenteEnLigneFields from '@/components/oeuvre/VenteEnLigneFields';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const getTypeIcon = (typeId: number): React.ReactNode => {
@@ -334,6 +335,21 @@ const AjouterOeuvre: React.FC = () => {
                             {fieldErrors.prix && <p id="prix-error" role="alert" className="text-sm text-destructive">{fieldErrors.prix}</p>}
                           </div>}
                         </div>
+                        {/* Vente : prix pour l'étranger, liens d'achat (Amazon, éditeur…), commande sur Tala DZ */}
+                        {!!formData.id_type_oeuvre && ![4, 5].includes(Number(formData.id_type_oeuvre)) && (
+                          <div className="mt-4">
+                            <VenteEnLigneFields
+                              valeur={{ prix_eur: formData.prix_eur, liens_achat: formData.liens_achat, vente_sur_site: formData.vente_sur_site }}
+                              commandable={[1, 6, 7].includes(Number(formData.id_type_oeuvre))}
+                              erreur={fieldErrors.prix_eur || fieldErrors.liens_achat}
+                              onChange={(v) => {
+                                handleInputChange('prix_eur', v.prix_eur);
+                                handleInputChange('liens_achat', v.liens_achat);
+                                handleInputChange('vente_sur_site', v.vente_sur_site);
+                              }}
+                            />
+                          </div>
+                        )}
                         <div className="space-y-2 mt-4">
                           <RequiredLabel htmlFor="id_langue" required className="text-base">{t("ajouteroeuvre.langueOriginale", "Langue originale de l'œuvre")}</RequiredLabel>
                           <select id="id_langue" value={formData.id_langue > 0 ? formData.id_langue : ''}

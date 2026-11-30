@@ -38,6 +38,14 @@ const URL_COMMANDES = '/mes-commandes';
 const COMPTE_SUPPRIME = 'deleted-user@invalid.local';
 
 const nombre = (v) => (v === null || v === undefined ? null : Number(v));
+/** Liens d'achat enregistrés (JSON) : seulement des adresses https, au plus 5 */
+const lireLiens = (v) => {
+  let l = v;
+  if (typeof l === 'string') { try { l = JSON.parse(l); } catch { return []; } }
+  return Array.isArray(l)
+    ? l.filter((x) => x && typeof x.url === 'string' && /^https:\/\//i.test(x.url)).slice(0, 5).map((x) => ({ libelle: x.libelle || null, url: x.url }))
+    : [];
+};
 const arrondi = (n) => Math.round(n * 100) / 100;
 
 /**
@@ -75,7 +83,7 @@ function optionsLivraison(moyens) {
 async function offre(models, idOeuvre, { transaction = null } = {}) {
   const tx = transaction ? { transaction } : {};
   const oeuvre = await models.Oeuvre.findByPk(idOeuvre, {
-    attributes: ['id_oeuvre', 'titre', 'statut', 'id_type_oeuvre', 'prix', 'saisi_par'], ...tx,
+    attributes: ['id_oeuvre', 'titre', 'statut', 'id_type_oeuvre', 'prix', 'prix_eur', 'vente_sur_site', 'liens_achat', 'saisi_par'], ...tx,
   });
   if (!oeuvre || oeuvre.statut !== 'publie') return { commandable: false, raison: 'introuvable' };
   if (!TYPES_COMMANDABLES.includes(oeuvre.id_type_oeuvre)) return { commandable: false, raison: 'type' };
@@ -107,17 +115,35 @@ async function offre(models, idOeuvre, { transaction = null } = {}) {
     stock: unique ? 1 : stock,
     unique,
     vendeur: vendeur ? { id: vendeur.id_user, nom: nomComplet(vendeur) } : null,
+    // Où l'acheter ailleurs (Amazon, site de l'éditeur…) : montré même quand on ne commande pas ici
+    liens_achat: lireLiens(oeuvre.liens_achat),
   };
+  // Le vendeur vend seulement ailleurs (liens d'achat) : pas de commande sur Tala DZ
+  if (oeuvre.vente_sur_site === false) return { ...base, commandable: false, raison: 'ailleurs' };
   if (!prix || prix <= 0) return { ...base, commandable: false, raison: 'sans_prix' };
-  // Commandes en dinars : il faut un moyen de payer en dinars (un PayPal seul ne suffit pas)
-  if (!vendeurEnRegle(vendeur) || !aUnMoyen(moyens, 'DZD')) return { ...base, commandable: false, raison: 'sans_moyen' };
+  /*
+   * Euros : envoi à l'étranger payé en euros quand le vendeur a fixé un prix pour l'étranger, des
+   * frais d'envoi en euros et un moyen de payer depuis l'étranger (PayPal, carte, virement). Pas pour
+   * un prix en fourchette (le vendeur fixerait le montant en dinars).
+   */
+  const prixEur = nombre(oeuvre.prix_eur);
+  const fraisEur = nombre(moyens?.envoi_etranger_eur);
+  const euros = vendeurEnRegle(vendeur) && prixEur > 0 && !base.prix_max && fraisEur !== null && aUnMoyen(moyens, 'EUR')
+    ? { prix: prixEur, frais_etranger: fraisEur }
+    : null;
+  const dinars = vendeurEnRegle(vendeur) && aUnMoyen(moyens, 'DZD');
+  // Ni moyen en dinars ni vente en euros : rien pour payer
+  if (!dinars && !euros) return { ...base, commandable: false, raison: 'sans_moyen' };
   if (stock === 0) return { ...base, commandable: false, raison: 'epuise' };
   // Œuvre d'art unique déjà payée par quelqu'un : vendue
   if (unique && models.Commande.count) {
     const vendue = await models.Commande.count({ where: { id_oeuvre: oeuvre.id_oeuvre, statut: { [Op.in]: ['payee', 'envoyee'] } }, ...tx });
     if (vendue > 0) return { ...base, commandable: false, raison: 'epuise' };
   }
-  return { ...base, commandable: true, livraison: optionsLivraison(moyens), _moyens: moyens };
+  // Seulement en euros (pas de moyen en dinars) : seulement l'envoi à l'étranger
+  const livraison = dinars ? optionsLivraison(moyens) : { etranger: euros.frais_etranger };
+  if (euros) livraison.etranger = euros.frais_etranger;
+  return { ...base, commandable: true, livraison, euros, dinars, _moyens: moyens };
 }
 
 /** Réponse publique de l'offre : sans les coordonnées (gardées pour la copie de la commande) */
@@ -158,6 +184,7 @@ async function commander(models, notificationService, idAcheteur, entree = {}) {
         type: 'Cette œuvre ne se commande pas en ligne.',
         sans_prix: 'Cette œuvre n’a pas de prix : contactez directement son auteur.',
         sans_moyen: 'Le vendeur n’a pas encore indiqué comment le payer.',
+        ailleurs: 'Cette œuvre se vend sur un autre site : suivez son lien d’achat.',
         epuise: 'Cette œuvre n’est plus disponible.',
       };
       throw AppError.badRequest(messages[o.raison] || 'Commande impossible', 'COMMANDE_IMPOSSIBLE');
@@ -179,8 +206,13 @@ async function commander(models, notificationService, idAcheteur, entree = {}) {
     });
     if (doublon) throw AppError.conflict('Vous avez déjà une commande en attente pour cette œuvre.', 'COMMANDE_DOUBLON');
 
+    // Envoi à l'étranger avec un prix pour l'étranger : commande en euros ; sinon en dinars
+    const devise = livraison === 'etranger' && o.euros ? 'EUR' : 'DZD';
+    if (devise === 'DZD' && !o.dinars) throw AppError.badRequest('Mode de livraison invalide');
+    const prixUnitaire = devise === 'EUR' ? o.euros.prix : o.prix;
+    const prixMaxUnitaire = devise === 'EUR' ? null : o.prix_max;
     const frais = o.livraison[livraison];
-    const montant = arrondi(o.prix * quantite + (frais || 0));
+    const montant = arrondi(prixUnitaire * quantite + (frais || 0));
     if (montant > MONTANT_MAX) throw AppError.badRequest('Montant trop élevé pour une commande en ligne : contactez le vendeur.');
     const commande = await models.Commande.create({
       id_oeuvre: idOeuvre,
@@ -188,17 +220,18 @@ async function commander(models, notificationService, idAcheteur, entree = {}) {
       id_vendeur: o.vendeur.id,
       id_acheteur: idAcheteur,
       quantite,
-      prix_unitaire: o.prix,
-      prix_max_unitaire: o.prix_max,
-      prix_a_confirmer: o.prix_max !== null,
+      prix_unitaire: prixUnitaire,
+      prix_max_unitaire: prixMaxUnitaire,
+      prix_a_confirmer: prixMaxUnitaire !== null,
       frais_envoi: frais,
       montant_total: montant,
+      devise,
       livraison,
       adresse: livraison === 'main_propre' ? null : adresse,
       telephone,
       message,
       // Copie des coordonnées du moment : un changement ultérieur ne détourne pas cette commande
-      moyens_paiement: paiementSeul(o._moyens),
+      moyens_paiement: paiementSeul(o._moyens, devise),
     }, tx);
     return { commande, o };
   });
@@ -238,6 +271,7 @@ function vue(c, par) {
     prix_a_confirmer: !!c.prix_a_confirmer,
     frais_envoi: nombre(c.frais_envoi),
     montant_total: nombre(c.montant_total),
+    devise: c.devise === 'EUR' ? 'EUR' : 'DZD',
     livraison: c.livraison,
     message: c.message,
     statut: c.statut,
@@ -373,12 +407,17 @@ async function mettreAJour(models, notificationService, idCommande, par, entree 
       const m = Number(entree.montant_total);
       const { min, max } = bornesMontant(c);
       if (!Number.isFinite(m) || m < min || m > max) {
-        throw AppError.badRequest(`Montant : entre ${min} et ${max} DA pour cette commande`, 'MONTANT_HORS_BORNES');
+        // Deux phrases entières (et non une devise en variable) : chacune a son modèle de traduction
+        throw AppError.badRequest(c.devise === 'EUR'
+          ? `Montant : entre ${min} et ${max} € pour cette commande`
+          : `Montant : entre ${min} et ${max} DA pour cette commande`, 'MONTANT_HORS_BORNES');
       }
       changements.montant_total = arrondi(m);
       changements.prix_a_confirmer = false;
       changements.modifs_montant = (Number(c.modifs_montant) || 0) + 1;
-      messages.push({ a: c.id_acheteur, titre: 'Montant de votre commande', message: `Le vendeur a fixé le montant de « ${c.titre} » : ${arrondi(m)} DA. Vous pouvez annuler si vous n’êtes pas d’accord.` });
+      messages.push({ a: c.id_acheteur, titre: 'Montant de votre commande', message: c.devise === 'EUR'
+        ? `Le vendeur a fixé le montant de « ${c.titre} » : ${arrondi(m)} €. Vous pouvez annuler si vous n’êtes pas d’accord.`
+        : `Le vendeur a fixé le montant de « ${c.titre} » : ${arrondi(m)} DA. Vous pouvez annuler si vous n’êtes pas d’accord.` });
     }
 
     if (statut !== undefined) {

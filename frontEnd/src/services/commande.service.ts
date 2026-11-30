@@ -13,7 +13,7 @@ export type StatutCommande = 'en_attente' | 'payee' | 'envoyee' | 'annulee';
 
 export interface OffreOeuvre {
   commandable: boolean;
-  raison?: 'introuvable' | 'type' | 'sans_prix' | 'sans_moyen' | 'epuise';
+  raison?: 'introuvable' | 'type' | 'sans_prix' | 'sans_moyen' | 'epuise' | 'ailleurs';
   id_oeuvre?: number;
   titre?: string;
   prix?: number | null;
@@ -22,8 +22,14 @@ export interface OffreOeuvre {
   /** Œuvre d'art unique : quantité 1 */
   unique?: boolean;
   vendeur?: { id: number; nom: string } | null;
-  /** Frais d'envoi en DA par mode (null : à convenir) */
+  /** Frais d'envoi par mode (null : à convenir) ; en euros pour l'étranger quand `euros` existe */
   livraison?: Partial<Record<ModeLivraison, number | null>>;
+  /** Envoi à l'étranger payé en euros : prix et frais fixés par le vendeur */
+  euros?: { prix: number; frais_etranger: number } | null;
+  /** Le vendeur accepte un paiement en dinars */
+  dinars?: boolean;
+  /** Où l'acheter ailleurs (Amazon, site de l'éditeur…) */
+  liens_achat?: { libelle: string | null; url: string }[];
 }
 
 export interface Commande {
@@ -35,6 +41,8 @@ export interface Commande {
   prix_a_confirmer: boolean;
   frais_envoi: number | null;
   montant_total: number;
+  /** DZD, ou EUR pour un envoi à l'étranger payé en euros */
+  devise?: 'DZD' | 'EUR';
   livraison: ModeLivraison;
   adresse?: string | null;
   telephone?: string | null;

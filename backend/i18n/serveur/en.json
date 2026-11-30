@@ -503,7 +503,9 @@
     "{l1} : l’adresse doit commencer par https://": "{l1}: the address must start with https://",
     "{l1} : ce lien n’est pas accepté, utilisez le lien direct de votre service de paiement.": "{l1}: this link is not accepted, use the direct link of your payment service.",
     "{l1} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)": "{l1}: enter your PayPal link (paypal.me/… or paypal.com/…)",
-    "{l1} : adresse invalide": "{l1}: invalid address"
+    "{l1} : adresse invalide": "{l1}: invalid address",
+    "Montant : entre {n1} et {n2} € pour cette commande": "Amount: between {n1} and {n2} € for this order",
+    "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "The seller set the amount for “{t1}”: {t2} €. You can cancel if you do not agree."
   },
   "_libelles": {
     "Adresse": "Address",
@@ -539,7 +541,9 @@
     "votre propre texte": "your own text",
     "Lien PayPal": "PayPal link",
     "Lien de paiement par carte": "Card payment link",
-    "Virement international": "International transfer"
+    "Virement international": "International transfer",
+    "Lien d’achat": "Purchase link",
+    "Frais d’envoi à l’étranger (€)": "Shipping abroad (€)"
   },
   "Liste des organisations partenaires invalide": "Invalid list of partner organisations",
   "Dix organisations partenaires au plus": "Ten partner organisations at most",
@@ -674,5 +678,12 @@
   "Cette adresse e-mail est déjà utilisée par un autre compte": "This e-mail address is already used by another account",
   "L’adresse de cette personne ne peut pas être corrigée ici : écrivez à l’équipe Tala DZ": "This person's address cannot be corrected here: write to the Tala DZ team",
   "Cette adresse ne peut pas être utilisée : vérifiez-la, ou demandez à la personne de s’inscrire elle-même": "This address cannot be used: check it, or ask the person to register themselves",
-  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)": "Payment already received: first untick “Payment received”, then change the profile (the amount will be recalculated)"
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)": "Payment already received: first untick “Payment received”, then change the profile (the amount will be recalculated)",
+  "Cette œuvre se vend sur un autre site : suivez son lien d’achat.": "This work is sold on another site: follow its purchase link.",
+  "Liens d’achat invalides": "Invalid purchase links",
+  "Lien d’achat : indiquez l’adresse du site": "Purchase link: enter the site address",
+  "Lien d’achat : adresse trop longue": "Purchase link: address too long",
+  "Lien d’achat en double": "Duplicate purchase link",
+  "Prix pour l’étranger : de 0,01 à 100000 €": "Price for abroad: from 0.01 to 100000 €",
+  "5 liens d’achat au plus": "5 purchase links at most"
 }

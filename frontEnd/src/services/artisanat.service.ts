@@ -84,6 +84,10 @@ interface CreateArtisanatData {
   sur_commande?: boolean;
   en_stock?: number | null;
   tags?: string[];
+  /** Vente (portée par l'œuvre) : prix pour l'étranger, liens d'achat, commande sur Tala DZ */
+  prix_eur?: number | null;
+  liens_achat?: { libelle: string; url: string }[];
+  vente_sur_site?: boolean;
 }
 
 type UpdateArtisanatData = Partial<CreateArtisanatData>;

@@ -203,6 +203,8 @@ class OeuvreService extends BaseService {
   async create(requestBody, userId) {
     // 1. Transformer en DTO
     const createDTO = CreateOeuvreDTO.fromRequest(requestBody, userId);
+    // Vente : prix pour l'étranger (€), liens d'achat, commande sur Tala DZ (vérifiés avant d'écrire)
+    const vente = require('../../utils/venteEnLigne').champsVente(requestBody || {});
 
     // 2. Valider
     const validation = createDTO.validate();
@@ -252,7 +254,7 @@ class OeuvreService extends BaseService {
     // 4. Créer l'œuvre dans une transaction
     const result = await this.withTransaction(async (transaction) => {
       // Créer l'œuvre
-      const entityData = createDTO.toEntity();
+      const entityData = { ...createDTO.toEntity(), ...vente };
       const newOeuvre = await this.repository.create(entityData, { transaction });
 
       // Associer les catégories
@@ -341,12 +343,14 @@ class OeuvreService extends BaseService {
       for (const field of ['statut', 'est_mis_en_avant', 'estMisEnAvant']) delete safeBody[field];
     }
     const updateDTO = UpdateOeuvreDTO.fromRequest(safeBody);
+    // Vente : prix pour l'étranger (€), liens d'achat, commande sur Tala DZ
+    const vente = require('../../utils/venteEnLigne').champsVente(safeBody || {});
 
     // 4. Vérifier s'il y a des modifications (ajouter seulement un intervenant ou un éditeur en est une)
     const nonVide = (v) => Array.isArray(v) && v.length > 0;
     const ajoutsLies = ['intervenants_non_inscrits', 'intervenants_existants', 'utilisateurs_inscrits', 'nouveaux_intervenants', 'editeurs']
       .some(cle => nonVide(requestBody?.[cle]));
-    if (!updateDTO.hasChanges() && !ajoutsLies) {
+    if (!updateDTO.hasChanges() && !ajoutsLies && !Object.keys(vente).length) {
       throw this._validationError('Aucune modification fournie');
     }
 
@@ -362,7 +366,7 @@ class OeuvreService extends BaseService {
     // 7. Mettre à jour dans une transaction
     await this.withTransaction(async (transaction) => {
       // Mettre à jour l'œuvre
-      const entityData = updateDTO.toEntity();
+      const entityData = { ...updateDTO.toEntity(), ...vente };
       // Section Tamazight : partage ouvert seulement pour un texte écrit par une personne, accord daté ; un texte
       // modifié par son auteur repasse en relecture avant la page « Données ouvertes »
       Object.assign(entityData, require('../../constants/tamazight').valeursTamazight(updateDTO.tamazight || {}, existingOeuvre));

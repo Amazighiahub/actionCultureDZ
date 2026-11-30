@@ -6534,7 +6534,10 @@
     "telephoneInvalide": "Invalid phone number (digits, spaces, + at the start).",
     "nonEnvoyee": "The order was not sent. Check your connection, then tap “Send the order” again.",
     "reponseTarde": "The reply is taking long. Open “My orders” to check whether it was saved before trying again.",
-    "commentCaMarche": "How does it work?"
+    "commentCaMarche": "How does it work?",
+    "acheterSur": "Buy on {{site}}",
+    "unAutreSite": "another site",
+    "prixEtranger": "Shipping abroad: {{prix}} (paid in euros)"
   },
   "paiement": {
     "mention": "Payment is made directly to the organiser. Tala DZ receives no money.",
@@ -6569,7 +6572,9 @@
       "paypal": "PayPal link (optional)",
       "carte": "Card payment link (optional)",
       "virement": "International transfer: IBAN, Wise… (optional)",
-      "virementExemple": "E.g. IBAN FR76 …, BIC …, in the name of …"
+      "virementExemple": "E.g. IBAN FR76 …, BIC …, in the name of …",
+      "envoiEtrangerEur": "Shipping abroad (€)",
+      "envoiEtrangerEurAide": "Filled in (0 = free) with a way to pay from abroad: your works with a price in € are ordered in euros for shipping abroad."
     },
     "participant": {
       "aConvenir": "Price to be agreed with the organiser",
@@ -6880,5 +6885,18 @@
     "contribuerTexte": "Do you write or speak Tamazight? Publish your texts with open sharing ticked, or record your voice on a place’s page. Universities and associations: write to us to become partners.",
     "voirSection": "See the Tamazight section",
     "ecrire": "Write to us"
+  },
+  "vente": {
+    "titre": "Sale",
+    "prixEur": "Price for abroad (€, optional)",
+    "prixEurAide": "Paid in euros for shipping abroad, if you have set shipping costs in € and a way to pay from abroad.",
+    "liens": "Where to buy it elsewhere (optional)",
+    "liensAide": "Amazon, publisher’s site, online bookshop… A “Buy on …” button takes visitors to that site.",
+    "lienNom": "Site name (link {{n}})",
+    "lienNomExemple": "Amazon",
+    "lienAdresse": "Address of link {{n}}",
+    "retirerLien": "Remove link {{n}}",
+    "ajouterLien": "Add a purchase link",
+    "surSite": "Also offer ordering on Tala DZ (paid directly to you)"
   }
 }
