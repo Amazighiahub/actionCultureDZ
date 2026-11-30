@@ -109,7 +109,7 @@ function blocs(models, idLieu, section) {
   return models.ArticleBlock.findAll({
     where,
     order: [['section_patrimoine', 'ASC'], ['ordre', 'ASC']],
-    include: [{ model: models.Media, as: 'media', required: false }]
+    include: [{ model: models.Media, as: 'media', attributes: [...require('../../constants/publicAttributes').PUBLIC_MEDIA_ATTRIBUTES], required: false }]
   });
 }
 

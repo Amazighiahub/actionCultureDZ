@@ -75,9 +75,9 @@ const initUserRoutes = (models, authMiddleware) => {
     endpointLimiters.refreshToken,
     asyncHandler((req, res) => authController.refreshToken(req, res)));
 
-  // Réservé aux utilisateurs connectés : en public, elle permettait de tester si un email a un compte
-  router.post('/check-email', authenticate, strictLimiter, asyncHandler((req, res) => authController.checkEmail(req, res)));
-  router.post('/verify-email/:token', asyncHandler((req, res) => authController.verifyEmail(req, res)));
+  // Retirées (analyse sécurité 2026-11-30) : /check-email (énumération des comptes, quota des actions
+  // sensibles vidé) et /verify-email/:token (méthode inexistante : erreur 500 et jeton écrit dans les
+  // journaux ; la vérification passe par /email-verification/verify/:token)
   router.get('/types', asyncHandler((req, res) => authController.getTypes(req, res)));
   router.get('/professionals', asyncHandler((req, res) => userProfileController.getProfessionals(req, res)));
   // Professionnels proches (suggestions de contributeurs, fiche lieu) — profils publics

@@ -84,8 +84,9 @@ module.exports = (models, authMiddleware) => {
     (req, res) => controller.resetPassword(req, res)
   );
 
-  // Confirmer un changement d'email
-  router.get('/confirm-email-change/:token',
+  // Confirmer un changement d'email : POST, envoyé par le bouton de la page (un GET était validé par
+  // les antivirus de messagerie qui ouvrent les liens à l'avance)
+  router.post('/confirm-email-change/:token',
     tokenValidation,
     validationMiddleware.handleValidationErrors,
     (req, res) => controller.confirmEmailChange(req, res)

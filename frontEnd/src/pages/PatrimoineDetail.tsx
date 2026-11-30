@@ -54,6 +54,7 @@ import { saisieEnAttente } from '@/hooks/useSaisieConservee';
 import ContenuIntrouvable from '@/components/shared/ContenuIntrouvable';
 import { useUtilisateurOptionnel } from '@/providers/PermissionsProvider';
 import CiterCettePage from '@/components/shared/CiterCettePage';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 
 // Formulaires de chaque volet repliable (mêmes clés que les sections) : un texte conservé après une
 // session expirée ouvre son volet au retour ; fermé, la section n'est pas affichée (audit V11 FRM-23)
@@ -512,9 +513,7 @@ const PatrimoineDetail = () => {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 {/* text-white explicite : la règle globale des h1 (index.css) impose la couleur du texte */}
-                <h1 lang={lang} className={`${getLocalizedText(site.nom, lang).length > 30 ? 'text-2xl sm:text-3xl' : 'text-3xl'} md:text-4xl font-bold font-serif mb-2 text-white drop-shadow-sm break-words hyphens-auto`}>
-                  {getLocalizedText(site.nom, lang)}
-                </h1>
+                <TexteLocalise as="h1" valeur={site.nom} className={`${getLocalizedText(site.nom, lang).length > 30 ? 'text-2xl sm:text-3xl' : 'text-3xl'} md:text-4xl font-bold font-serif mb-2 text-white drop-shadow-sm break-words hyphens-auto`} />
                 <div className="flex items-center gap-2 text-white/90 mb-1">
                   <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{lieuLisible}</span>

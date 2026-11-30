@@ -1,7 +1,7 @@
 // services/oeuvre.service.ts - Version complètement corrigée
 import i18next from 'i18next';
 import { reponseEchec } from '@/utils/erreurServeur';
-import { CreateOeuvreCompleteDTO, CreateOeuvreResponse, IntervenantSearchResult, CheckUserByEmailResponse } from '@/types/api/oeuvre-creation.types';
+import { CreateOeuvreCompleteDTO, CreateOeuvreResponse, IntervenantSearchResult } from '@/types/api/oeuvre-creation.types';
 import { Oeuvre } from '@/types/models/oeuvre.types';
 import { Media } from '@/types/models/media.types';
 import { httpClient } from './httpClient';
@@ -170,23 +170,6 @@ class OeuvreService {
       return await httpClient.get(`/oeuvres/${oeuvreId}/similar`, { limit });
     } catch (error: unknown) {
       return reponseEchec(error, i18next.t('oeuvreService.erreurs.similaires', 'Erreur lors de la récupération des œuvres similaires'));
-    }
-  }
-
-  /**
-   * Vérifier si un email existe
-   */
-  async checkUserByEmail(email: string): Promise<CheckUserByEmailResponse> {
-    try {
-      const response = await httpClient.post<CheckUserByEmailResponse>('/users/check-email', { email });
-
-      if (response.success && response.data) {
-        return response.data;
-      }
-
-      return { success: false, exists: false };
-    } catch (error) {
-      return { success: false, exists: false };
     }
   }
 

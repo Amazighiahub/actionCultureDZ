@@ -145,7 +145,12 @@ class EmailVerificationService {
    * @param {string} ip
    * @returns {Promise<{expiresIn: string}>}
    */
-  async requestPasswordReset(email, ip) {
+  /**
+   * @param {{ enArrierePlan?: boolean }} options enArrierePlan (formulaire public) : réponse immédiate,
+   *   e-mail envoyé ensuite. Sinon, un compte existant répondait après l'envoi SMTP (des centaines de
+   *   ms) et une adresse inconnue tout de suite : le délai révélait qui a un compte (analyse 2026-11-30).
+   */
+  async requestPasswordReset(email, ip, { enArrierePlan = false } = {}) {
     if (!email) {
       const err = new Error('L\'email est requis');
       err.statusCode = 400;
@@ -177,11 +182,15 @@ class EmailVerificationService {
       // Même lien renvoyé : pas plus d'une fois toutes les 15 minutes (avant : à chaque demande)
       const { premiereFoisPendant } = require('./quotaEmail');
       if (!(await premiereFoisPendant(`reinit-renvoi:${user.id_user}`, 15 * 60))) return { expiresIn: '2 heures' };
-      try {
-        await emailService.sendPasswordResetEmail(user, lienExistant.token);
-      } catch (error) {
-        logger.error('Envoi email de réinitialisation échoué:', error.message);
-      }
+      const renvoyer = async () => {
+        try {
+          await emailService.sendPasswordResetEmail(user, lienExistant.token);
+        } catch (error) {
+          logger.error('Envoi email de réinitialisation échoué:', error.message);
+        }
+      };
+      if (enArrierePlan) setImmediate(() => { renvoyer().catch(() => {}); });
+      else await renvoyer();
       return { expiresIn: '2 heures' };
     }
 
@@ -192,19 +201,23 @@ class EmailVerificationService {
       ip
     );
 
-    let envoye = false;
-    try {
-      envoye = (await emailService.sendPasswordResetEmail(user, verification.token))?.success !== false;
-    } catch (error) {
-      // Un échec d'envoi ne doit pas produire une erreur visible propre aux comptes existants
-      logger.error('Envoi email de réinitialisation échoué:', error.message);
-    }
-    if (!envoye) {
+    const envoyer = async () => {
+      let envoye = false;
+      try {
+        envoye = (await emailService.sendPasswordResetEmail(user, verification.token))?.success !== false;
+      } catch (error) {
+        // Un échec d'envoi ne doit pas produire une erreur visible propre aux comptes existants
+        logger.error('Envoi email de réinitialisation échoué:', error.message);
+      }
       // Lien jamais reçu : on le retire, sinon une nouvelle demande resterait bloquée 2 h
-      await verification.destroy?.().catch(() => {});
-      return { expiresIn: '2 heures', envoiEchoue: true };
+      if (!envoye) await verification.destroy?.().catch(() => {});
+      return envoye;
+    };
+    if (enArrierePlan) {
+      setImmediate(() => { envoyer().catch(() => {}); });
+      return { expiresIn: '2 heures' };
     }
-
+    if (!(await envoyer())) return { expiresIn: '2 heures', envoiEchoue: true };
     return { expiresIn: '2 heures' };
   }
 
@@ -387,6 +400,11 @@ class EmailVerificationService {
       err.code = 'INVALID_TOKEN';
       throw err;
     }
+
+    // Adresse changée : les connexions ouvertes ailleurs sont coupées (un voleur de session ne garde
+    // pas l'accès) et la session en cache est effacée (analyse sécurité 2026-11-30)
+    await result.user.update({ refresh_token: null, refresh_token_expires: null });
+    await invalidateUserSession(result.user.id_user);
 
     return { newEmail: result.user.email };
   }

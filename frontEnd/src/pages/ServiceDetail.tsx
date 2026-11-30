@@ -31,6 +31,7 @@ import NoteService from '@/components/services/NoteService';
 import { GalerieService, MenusService, PhotosVisiteurs } from '@/components/services/GalerieService';
 import ClassementService, { type Classement } from '@/components/services/ClassementService';
 import type { MediaService } from '@/services/service.service';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 
 interface ServiceFiche {
   id: number;
@@ -196,7 +197,7 @@ const ServiceDetail: React.FC = () => {
             </span>
           )}
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold font-serif mb-2">{nom}</h1>
+        <TexteLocalise as="h1" valeur={service.nom} repli={nom} className="text-3xl md:text-4xl font-bold font-serif mb-2" />
         {service.note && <NoteService note={service.note} className="mb-2" />}
         <ClassementService classement={service.classement} typeService={service.type_service} className="mb-4" />
         <BoutonsReserver nom={nom} whatsapp={service.whatsapp} lienReservation={service.lien_reservation} telephone={service.telephone} idService={service.id} />

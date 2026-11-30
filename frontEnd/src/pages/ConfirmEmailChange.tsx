@@ -14,7 +14,8 @@ const ConfirmEmailChange = () => {
   const { t } = useTranslation();
   const { token } = useParams<{ token: string }>();
 
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  // « attente » : la personne confirme d'un clic (le lien seul ne suffit plus)
+  const [status, setStatus] = useState<'attente' | 'loading' | 'success' | 'error'>('attente');
   const [message, setMessage] = useState('');
   const [newEmail, setNewEmail] = useState('');
 
@@ -22,13 +23,15 @@ const ConfirmEmailChange = () => {
     if (!token) {
       setStatus('error');
       setMessage(t('emailChange.noTokenProvided'));
-      return;
     }
+  }, [token, t]);
 
-    const confirmChange = async () => {
+  const confirmChange = async () => {
+      if (!token) return;
+      setStatus('loading');
       try {
-        const response = await httpClient.get<{ newEmail: string }>(
-          `/email-verification/confirm-email-change/${token}`
+        const response = await httpClient.post<{ newEmail: string }>(
+          `/email-verification/confirm-email-change/${token}`, {}
         );
 
         if (response.success && response.data) {
@@ -45,10 +48,7 @@ const ConfirmEmailChange = () => {
         const statut = (error as { status?: number } | null)?.status;
         setMessage(statut && statut < 500 ? t('emailChange.tokenInvalidOrExpired') : messageErreurServeur(error, t('emailChange.confirmationFailed')));
       }
-    };
-
-    confirmChange();
-  }, [token]);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -57,6 +57,18 @@ const ConfirmEmailChange = () => {
       <main className="container py-12">
         <div className="max-w-md mx-auto">
           <Card>
+            {status === 'attente' && (
+              <>
+                <CardHeader className="text-center">
+                  <CardTitle>{t('emailChange.confirmerTitre', 'Confirmer votre nouvelle adresse e-mail')}</CardTitle>
+                  <CardDescription>{t('emailChange.confirmerTexte', 'Cliquez pour remplacer l’adresse de votre compte. Vous serez déconnecté(e) de vos autres appareils.')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button className="w-full" onClick={confirmChange}>{t('emailChange.confirmerBouton', 'Confirmer mon nouvel e-mail')}</Button>
+                </CardContent>
+              </>
+            )}
+
             {status === 'loading' && (
               <>
                 <CardHeader className="text-center">

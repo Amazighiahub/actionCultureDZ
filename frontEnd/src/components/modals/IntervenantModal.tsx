@@ -24,13 +24,11 @@ import {
 '@/components/ui/select';
 import {
   Loader2,
-  User,
   AlertCircle,
   Plus,
   X } from
 'lucide-react';
 import { metadataService } from '@/services/metadata.service';
-import { oeuvreService } from '@/services/oeuvre.service';
 import type { TypeUser } from '@/types/models/type-user.types';
 import type { NouvelIntervenant } from '@/types/api/oeuvre-creation.types';import { useTranslation } from "react-i18next";
 import { rolesPourTypeOeuvre, libelleRole } from '@/utils/rolesOeuvre';
@@ -74,8 +72,6 @@ const IntervenantModal: React.FC<IntervenantModalProps> = ({
   // Autres états
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [checkingEmail, setCheckingEmail] = useState(false);
-  const [emailExists, setEmailExists] = useState<{exists: boolean;user?: any;} | null>(null);
   const [newSpecialite, setNewSpecialite] = useState('');
 
   const { t } = useTranslation();
@@ -126,7 +122,6 @@ const IntervenantModal: React.FC<IntervenantModalProps> = ({
         specialites: [],
         biographie: ''
       });
-      setEmailExists(null);
       setError(null);
       setFieldErrors({});
       setNewSpecialite('');
@@ -148,35 +143,8 @@ const IntervenantModal: React.FC<IntervenantModalProps> = ({
   // « Annuler », Échap ou clic hors de la fenêtre : rien à garder
   const fermer = () => { oublier(); onClose(); };
 
-  // Vérifier si l'email existe
-  useEffect(() => {
-    const checkEmail = async () => {
-      if (formData.email && formData.email.includes('@')) {
-        setCheckingEmail(true);
-        try {
-          const response = await oeuvreService.checkUserByEmail(formData.email);
-          setEmailExists(response);
-
-          // Pré-remplir si l'utilisateur existe
-          const utilisateur = response.user;
-          if (response.exists && utilisateur) {
-            setFormData((prev) => ({
-              ...prev,
-              nom: utilisateur.nom || prev.nom,
-              prenom: utilisateur.prenom || prev.prenom
-            }));
-          }
-        } catch (error) {
-          console.error('Erreur vérification email:', error);
-        } finally {
-          setCheckingEmail(false);
-        }
-      }
-    };
-
-    const debounceTimer = setTimeout(checkEmail, 500);
-    return () => clearTimeout(debounceTimer);
-  }, [formData.email]);
+  // (Plus de vérification de l'e-mail pendant la frappe : elle ne marchait pas, vidait le quota des
+  // actions sensibles et permettait de tester si une adresse a un compte ; analyse sécurité 2026-11-30)
 
   // Rôles pertinents selon le type d'œuvre
   const relevantTypes = rolesPourTypeOeuvre(typeOeuvreId, typesUsers);
@@ -322,19 +290,7 @@ const IntervenantModal: React.FC<IntervenantModalProps> = ({
                   value={formData.email || ''}
                   onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder={t("modals_intervenantmodal.placeholder_emailexemplecom")} />
-
-                {checkingEmail &&
-                <Loader2 className="absolute end-3 top-2.5 h-4 w-4 animate-spin" />
-                }
-                {emailExists?.exists && !checkingEmail &&
-                <User className="absolute end-3 top-2.5 h-4 w-4 text-green-500" />
-                }
               </div>
-              {emailExists?.exists &&
-              <p className="text-sm text-green-600">{t("modals_intervenantmodal.utilisateur_existant")}
-                {emailExists.user?.nom} {emailExists.user?.prenom}
-                </p>
-              }
             </div>
           </div>
 

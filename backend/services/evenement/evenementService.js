@@ -663,7 +663,13 @@ class EvenementService extends BaseService {
   /** Médias d'un événement, sans recharger toute sa fiche */
   async findMedias(id) {
     if (!this.models?.Media) return [];
-    return this.models.Media.findAll({ where: { id_evenement: id }, order: [['ordre', 'ASC'], ['id_media', 'ASC']], raw: true });
+    // Colonnes d'affichage seulement ; médias marqués non publics écartés (route publique)
+    const { PUBLIC_MEDIA_ATTRIBUTES } = require('../../constants/publicAttributes');
+    return this.models.Media.findAll({
+      where: { id_evenement: id, [require('sequelize').Op.or]: [{ visible_public: true }, { visible_public: null }] },
+      attributes: [...PUBLIC_MEDIA_ATTRIBUTES],
+      order: [['ordre', 'ASC'], ['id_media', 'ASC']], raw: true
+    });
   }
 
   /**

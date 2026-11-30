@@ -76,3 +76,23 @@ describe('errorMiddleware en production', () => {
     process.env.NODE_ENV = prev;
   });
 });
+
+describe('mot de passe oublié : même délai pour un compte existant et une adresse inconnue (2026-11-30)', () => {
+  const EmailVerificationService = require('../../services/emailVerificationService');
+  const emailService = require('../../services/emailService');
+
+  it('formulaire public : réponse avant la fin de l’envoi SMTP, e-mail envoyé ensuite', async () => {
+    let finir;
+    const envoi = jest.spyOn(emailService, 'sendPasswordResetEmail').mockImplementation(() => new Promise((r) => { finir = r; }));
+    const s = new EmailVerificationService({
+      User: { findOne: jest.fn().mockResolvedValue({ id_user: 1, email: 'a@b.dz', email_verifie: true }) },
+      EmailVerification: { hasActiveToken: jest.fn().mockResolvedValue(false), createVerificationToken: jest.fn().mockResolvedValue({ token: 't' }) }
+    });
+    // L'envoi ne finit jamais tant qu'on ne le libère pas : la réponse doit déjà être là
+    await expect(s.requestPasswordReset('a@b.dz', '1.1.1.1', { enArrierePlan: true })).resolves.toEqual({ expiresIn: '2 heures' });
+    await new Promise((r) => setImmediate(r));
+    expect(envoi).toHaveBeenCalledTimes(1);
+    finir({ success: true });
+    envoi.mockRestore();
+  });
+});

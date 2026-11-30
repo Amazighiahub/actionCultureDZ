@@ -15,6 +15,7 @@ import { LazyImage } from '@/components/shared';
 import { useLocalizedNumber } from '@/hooks/useLocalizedNumber';
 import { getLocalizedText } from '@/utils/getLocalizedText';
 import { artisanatPath } from '@/utils/slug';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 
 
 // Lien « étiré » : le titre porte le lien, son ::after couvre toute la carte (cliquable + crawlable)
@@ -64,12 +65,12 @@ interface ArtisanatCardProps {
 }
 
 const ArtisanatCard: React.FC<ArtisanatCardProps> = React.memo(({ artisanat }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatPrice, formatPriceRange } = useLocalizedNumber();
 
   // Extraire les données de l'artisanat (peut venir de Oeuvre ou directement)
   const rawTitre = artisanat.Oeuvre?.titre || artisanat.nom || artisanat.titre || 'Sans titre';
-  const titre = getLocalizedText(rawTitre) || 'Sans titre';
+  const titre = getLocalizedText(rawTitre, i18n.language) || t('common.unnamed', 'Sans titre');
   const imageUrl = artisanat.Oeuvre?.Media?.[0]?.url ||
                    artisanat.medias?.[0]?.url ||
                    artisanat.image_url ||
@@ -155,7 +156,7 @@ const ArtisanatCard: React.FC<ArtisanatCardProps> = React.memo(({ artisanat }) =
       <CardContent className="p-4">
         <h3 className="font-semibold line-clamp-2 mb-1 group-hover:text-primary transition-colors">
           <Link to={artisanatUrl} className={STRETCHED_LINK_CLASS}>
-            {titre}
+            <TexteLocalise valeur={rawTitre} repli={titre} />
           </Link>
         </h3>
 

@@ -200,6 +200,11 @@ module.exports = (sequelize) => {
       await user.update(maj);
       message = 'Email vérifié avec succès';
     } else if (type === 'email_change' && verification.metadata?.newEmail) {
+      // Adresse prise par un autre compte depuis la demande : refus clair (avant : erreur 500)
+      const prise = await this.sequelize.models.User.findOne({ where: { email: verification.metadata.newEmail }, attributes: ['id_user'] });
+      if (prise && Number(prise.id_user) !== Number(user.id_user)) {
+        return { success: false, error: 'Cette adresse est déjà utilisée par un autre compte' };
+      }
       // Changer l'email
       const oldEmail = user.email;
       await user.update({

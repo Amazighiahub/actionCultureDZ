@@ -22,6 +22,7 @@ import { statutAffiche, finEffective } from '@/utils/statutEvenement';
 import BoutonAgenda from '@/components/event/BoutonAgenda';
 import { texteEvenement } from '@/utils/textePartage';
 import { evenementPath } from '@/utils/slug';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 
 interface EventHeroProps {
   event: Evenement;
@@ -103,9 +104,7 @@ const EventHero: React.FC<EventHeroProps> = ({
             </div>
 
             {/* Titre */}
-            <h1 dir="auto" className="text-3xl md:text-4xl lg:text-5xl font-bold font-serif">
-              {td(event.nom_evenement)}
-            </h1>
+            <TexteLocalise as="h1" valeur={event.nom_evenement} className="text-3xl md:text-4xl lg:text-5xl font-bold font-serif" />
 
             {/* Infos principales */}
             <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
@@ -238,9 +237,7 @@ const EventHero: React.FC<EventHeroProps> = ({
               </div>
 
               {/* Titre */}
-              <h1 dir="auto" className="text-3xl md:text-4xl lg:text-5xl font-bold text-white font-serif">
-                {td(event.nom_evenement)}
-              </h1>
+              <TexteLocalise as="h1" valeur={event.nom_evenement} className="text-3xl md:text-4xl lg:text-5xl font-bold text-white font-serif" />
 
               {/* Infos principales */}
               <div className="flex flex-wrap items-center gap-4 text-white/90">

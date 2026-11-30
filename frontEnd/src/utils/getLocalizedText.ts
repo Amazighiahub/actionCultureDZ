@@ -12,19 +12,29 @@ export const ordreLangues = (lang: string): string[] => {
   return [lang, ...(autreTamazight ? [autreTamazight] : []), 'fr', 'ar', 'en', 'tz-ltn', 'tz-tfng'];
 };
 
-export const getLocalizedText = (value: unknown, lang: string = 'fr', fallback: string = ''): string => {
-  if (!value) return fallback;
-  if (typeof value === 'string') return value;
+/**
+ * Texte dans la langue demandée (ou de repli) ET la langue réellement trouvée : un titre arabe
+ * affiché sur une page française doit être annoncé en arabe (lang="ar") aux lecteurs d'écran
+ * (WCAG 3.1.2). `langue` : null pour un texte simple ou une clé inconnue (langue non sûre).
+ */
+export const texteLocaliseAvecLangue = (
+  value: unknown, lang: string = 'fr', fallback: string = ''
+): { texte: string; langue: string | null } => {
+  if (!value) return { texte: fallback, langue: null };
+  if (typeof value === 'string') return { texte: value, langue: null };
   if (typeof value === 'object' && value !== null) {
     const obj = value as Record<string, unknown>;
     for (const l of ordreLangues(lang)) {
-      if (typeof obj[l] === 'string' && (obj[l] as string).trim()) return obj[l] as string;
+      if (typeof obj[l] === 'string' && (obj[l] as string).trim()) return { texte: obj[l] as string, langue: l };
     }
-    const autre = Object.values(obj).find(v => typeof v === 'string' && v.trim());
-    return autre ? String(autre) : fallback;
+    const autre = Object.entries(obj).find(([, v]) => typeof v === 'string' && v.trim());
+    return autre ? { texte: String(autre[1]), langue: null } : { texte: fallback, langue: null };
   }
-  return String(value);
+  return { texte: String(value), langue: null };
 };
+
+export const getLocalizedText = (value: unknown, lang: string = 'fr', fallback: string = ''): string =>
+  texteLocaliseAvecLangue(value, lang, fallback).texte;
 
 /** Le texte est-il rempli dans au moins une langue (le tamazight compte comme les autres) ? */
 export const aDuTexte = (value: unknown): boolean => {

@@ -5217,7 +5217,10 @@
     "emailUpdated": "Email mis à jour",
     "newEmail": "Votre nouvel email :",
     "reconnect": "Se reconnecter",
-    "backToHome": "Retour à l'accueil"
+    "backToHome": "Retour à l'accueil",
+    "confirmerTitre": "Confirmer votre nouvelle adresse e-mail",
+    "confirmerTexte": "Cliquez pour remplacer l’adresse de votre compte. Vous serez déconnecté(e) de vos autres appareils.",
+    "confirmerBouton": "Confirmer mon nouvel e-mail"
   },
   "eventManagement": {
     "programmeManagement": "Gestion des programmes",

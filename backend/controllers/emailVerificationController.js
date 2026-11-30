@@ -71,7 +71,8 @@ class EmailVerificationController extends BaseController {
     try {
       const { email } = req.body;
 
-      const result = await this.emailVerificationService.requestPasswordReset(email, req.ip);
+      // Formulaire public : réponse immédiate, e-mail ensuite (même délai qu'une adresse inconnue)
+      const result = await this.emailVerificationService.requestPasswordReset(email, req.ip, { enArrierePlan: true });
 
       // Toujours renvoyer la meme reponse (empeche l'enumeration de comptes)
       res.json({

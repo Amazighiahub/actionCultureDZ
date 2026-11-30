@@ -5533,7 +5533,10 @@
     "emailUpdated": "Email updated",
     "newEmail": "Your new email:",
     "reconnect": "Sign in again",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "confirmerTitre": "Confirm your new e-mail address",
+    "confirmerTexte": "Click to replace your account address. You will be signed out of your other devices.",
+    "confirmerBouton": "Confirm my new e-mail"
   },
   "eventManagement": {
     "programmeManagement": "Program management",

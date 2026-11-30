@@ -3,7 +3,7 @@
  *
  * Scope :
  *   register, login, logout, refreshToken,
- *   checkEmail, verifyEmail, getTypes.
+ *   getTypes.
  *
  * Les cookies d'auth sont geres exclusivement via AuthCookieService.
  * La logique metier est deleguee a userService (DI container).
@@ -207,35 +207,6 @@ class AuthController extends BaseController {
   // ============================================================================
   // VERIFS EMAIL / METADATA INSCRIPTION
   // ============================================================================
-
-  async checkEmail(req, res) {
-    try {
-      const { email } = req.body;
-      if (!email) {
-        return res.status(400).json({
-          success: false,
-          error: req.t('auth.emailPasswordRequired')
-        });
-      }
-      const exists = await this.userService.checkEmailExists(email);
-      res.json({ success: true, available: !exists });
-    } catch (error) {
-      this._handleError(res, error);
-    }
-  }
-
-  async verifyEmail(req, res) {
-    try {
-      const result = await this.userService.verifyEmail(req.params.token);
-      res.json({
-        success: true,
-        message: req.t('email.verified'),
-        data: result
-      });
-    } catch (error) {
-      this._handleError(res, error);
-    }
-  }
 
   async getTypes(req, res) {
     const types = Object.entries(TYPE_USER_IDS).map(([key, value]) => ({

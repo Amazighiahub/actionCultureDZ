@@ -29,6 +29,7 @@ import { idFromSlug, professionnelPath, evenementPath, organisationPath, oeuvreP
 import { nomWilaya } from '@/components/gastronomie/PlatCard';
 import { styleCategorie } from '@/components/organisations/categoriesOrganisation';
 import DemandeResponsable from '@/components/organisations/DemandeResponsable';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 
 interface Vitrine {
   id_organisation: number;
@@ -183,7 +184,7 @@ const OrganisationVitrine: React.FC = () => {
               : <Icone className={`h-14 w-14 ${style.color}`} aria-hidden="true" />}
           </div>
           <div className="flex-1 space-y-3">
-            <h1 className="text-3xl font-bold font-serif">{nom}</h1>
+            <TexteLocalise as="h1" valeur={org.nom} repli={nom} className="text-3xl font-bold font-serif" />
             <div className="flex flex-wrap items-center gap-2">
               {type && <Badge className="gap-1"><Icone className="h-3.5 w-3.5" aria-hidden="true" />{type}</Badge>}
             </div>

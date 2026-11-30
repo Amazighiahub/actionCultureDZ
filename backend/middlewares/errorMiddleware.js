@@ -1,5 +1,6 @@
 const AppError = require('../utils/appError');
 const logger = require('../utils/logger');
+const { redactUrl } = require('../utils/maskPII');
 const { repondreSiConflit } = require('../utils/conflitSimultane');
 const { reponseErreurSequelize } = require('../utils/erreurSequelize');
 
@@ -39,7 +40,7 @@ const errorMiddleware = {
     if (res.headersSent) {
       logger.warn('errorHandler: headers already sent, skipping response', {
         error: error.message,
-        path: req.originalUrl,
+        path: redactUrl(req.originalUrl),
         method: req.method
       });
       return next(error);
@@ -57,7 +58,7 @@ const errorMiddleware = {
     // par un service (AppError.fromError, texte brut) : masquée en production comme toute 500
     if (error instanceof AppError) {
       const masquee = isProduction && error.statusCode === 500;
-      if (masquee) logger.error('Erreur serveur: %s | %s %s', error.message, req.method, req.originalUrl);
+      if (masquee) logger.error('Erreur serveur: %s | %s %s', error.message, req.method, redactUrl(req.originalUrl));
       else logger.warn('AppError: %o', { code: error.code, message: error.message, statusCode: error.statusCode });
       return res.status(error.statusCode).json({
         success: false,
@@ -111,7 +112,7 @@ const errorMiddleware = {
 
     // Toujours logger les erreurs 500 (pas seulement en dev)
     if (statusCode >= 500 && !(statusCode === 404 && isIgnoredPath)) {
-      logger.error('Erreur serveur: %s | %s %s | %s', error.message, req.method, req.originalUrl, error.stack?.split('\n')[1]?.trim() || '');
+      logger.error('Erreur serveur: %s | %s %s | %s', error.message, req.method, redactUrl(req.originalUrl), error.stack?.split('\n')[1]?.trim() || '');
     } else if (process.env.NODE_ENV === 'development') {
       logger.error('Erreur: %o', error);
     }

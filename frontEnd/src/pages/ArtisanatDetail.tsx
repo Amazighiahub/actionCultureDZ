@@ -38,6 +38,7 @@ import ContenuIntrouvable from '@/components/shared/ContenuIntrouvable';
 import SignalerContenu from '@/components/shared/SignalerContenu';
 
 import { initiales } from '@/utils/getLocalizedText';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 interface ArtisanatData {
   id_artisanat: number;
   id?: number;
@@ -371,7 +372,7 @@ const ArtisanatDetail: React.FC = () => {
                     </Badge>
                   )}
                 </div>
-                <h1 className="text-3xl font-bold">{td(Oeuvre?.titre || '')}</h1>
+                <TexteLocalise as="h1" valeur={Oeuvre?.titre || ''} className="text-3xl font-bold" />
               </div>
 
               {/* Prix : le minimum est la colonne « prix » (prix_min n'existe qu'au formulaire) */}

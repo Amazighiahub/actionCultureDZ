@@ -16,7 +16,8 @@ class ArticleBlockRepository extends BaseRepository {
    */
   _mediaInclude() {
     if (!this.models.Media) return [];
-    return [{ model: this.models.Media, as: 'media', required: false }];
+    const { PUBLIC_MEDIA_ATTRIBUTES } = require('../constants/publicAttributes');
+    return [{ model: this.models.Media, as: 'media', attributes: [...PUBLIC_MEDIA_ATTRIBUTES], required: false }];
   }
 
   /**

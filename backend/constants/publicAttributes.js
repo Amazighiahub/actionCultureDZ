@@ -49,7 +49,18 @@ const PROFESSIONAL_TYPE_IDS = Array.from(
   (_, i) => i + TYPE_USER_IDS.ECRIVAIN
 );
 
+/**
+ * Média montré au public : ce qu'il faut pour l'afficher, rien de plus. Sans cette liste, partaient
+ * aussi metadata (nom du fichier sur l'ordinateur de la personne, auteur de l'envoi, identifiant
+ * Cloudinary), taille et type du fichier (analyse sécurité 2026-11-30).
+ */
+const PUBLIC_MEDIA_ATTRIBUTES = Object.freeze([
+  'id_media', 'id_oeuvre', 'id_evenement', 'type_media', 'url', 'thumbnail_url', 'titre', 'description',
+  'alt_text', 'credit', 'ordre', 'is_Principale', 'duree', 'visible_public'
+]);
+
 module.exports = {
+  PUBLIC_MEDIA_ATTRIBUTES,
   PROFESSIONAL_TYPE_IDS,
   PUBLIC_USER_ATTRIBUTES,
   PUBLIC_ORGANIZER_ATTRIBUTES,
