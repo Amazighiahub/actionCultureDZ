@@ -885,9 +885,20 @@ class EvenementService extends BaseService {
   }
 
   async _optionsProfil(evenement) {
+    return this._optionsChamp(evenement, 'profil');
+  }
+
+  /** Choix d'une question du formulaire réellement posé (profil, résidence) */
+  async _optionsChamp(evenement, cle) {
     const config = configAvecProfil(await this._configInscription(evenement.id_type_evenement), tarificationDe(evenement));
-    const champ = listerChamps(config).find(c => c.cle === 'profil');
+    const champ = listerChamps(config).find(c => c.cle === cle);
     return (champ?.options || []).map(o => ({ valeur: o.valeur, label: o.label }));
+  }
+
+  /** Choix de « Vous résidez » (vide quand l'événement n'a pas de prix pour l'étranger) */
+  async getResidencesParticipants(evenementId, requesterId, isAdmin) {
+    const evenement = await this._assertEventOwnerOrAdmin(evenementId, requesterId, isAdmin);
+    return this._optionsChamp(evenement, 'residence');
   }
 
   /**
@@ -895,17 +906,37 @@ class EvenementService extends BaseService {
    * réponse « Vous êtes » remplacée, montant recalculé. Aucun message n'est envoyé.
    */
   async changerProfilParticipant(evenementId, userId, profil, requester) {
+    return this._changerReponseTarif(evenementId, userId, 'profil', profil, requester,
+      "Ce profil n'est pas un choix du formulaire",
+      'Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)');
+  }
+
+  /**
+   * L'organisateur corrige la résidence d'un participant (Algérie / étranger) : prix en dinars ou en
+   * euros recalculé. Ex. une personne importée sans réponse, ou qui s'est trompée.
+   */
+  async changerResidenceParticipant(evenementId, userId, residence, requester) {
+    return this._changerReponseTarif(evenementId, userId, 'residence', residence, requester,
+      'Cette résidence n’est pas un choix du formulaire',
+      'Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)');
+  }
+
+  /**
+   * Réponse qui fixe le prix (profil, résidence) corrigée par l'organisateur : choix vérifié,
+   * montant et devise recalculés, refusé après « Paiement reçu ». Aucun message n'est envoyé.
+   */
+  async _changerReponseTarif(evenementId, userId, cle, valeur, requester, horsChoix, dejaPaye) {
     const evenement = await this._assertEventOwnerOrAdmin(evenementId, requester.id, requester.isAdmin);
-    const options = await this._optionsProfil(evenement);
-    if (!options.some(o => o.valeur === profil)) throw this._validationError("Ce profil n'est pas un choix du formulaire");
+    const options = await this._optionsChamp(evenement, cle);
+    if (!options.some(o => o.valeur === valeur)) throw this._validationError(horsChoix);
     const inscription = await this.repository.getRegistration(evenementId, userId);
     if (!inscription) throw this._notFoundError(userId);
-    if (inscription.date_paiement) {
-      throw this._validationError('Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)');
-    }
+    if (inscription.date_paiement) throw this._validationError(dejaPaye);
     const actuelles = typeof inscription.reponses_inscription === 'string'
       ? JSON.parse(inscription.reponses_inscription) : (inscription.reponses_inscription || {});
-    const { profil_autre: _ancien, ...reponses } = { ...actuelles, profil };
+    let reponses = { ...actuelles, [cle]: valeur };
+    // Nouveau profil choisi : la précision de l'ancien « Autre » ne vaut plus
+    if (cle === 'profil') { const { profil_autre: _ancien, ...reste } = reponses; reponses = reste; }
     const { montant: montant_du, devise } = montantEtDevise(evenement, reponses);
     await inscription.update({ reponses_inscription: reponses, montant_du, devise });
     return inscription;

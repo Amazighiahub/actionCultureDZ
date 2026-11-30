@@ -782,6 +782,31 @@ class EvenementController extends BaseController {
     }
   }
 
+  /** Choix de « Vous résidez » (vide : pas de prix pour l'étranger) */
+  async getResidencesParticipants(req, res) {
+    try {
+      const data = await this.evenementService.getResidencesParticipants(parseInt(req.params.id), req.user.id_user, req.user.isAdmin);
+      res.json({ success: true, data });
+    } catch (error) {
+      this._handleError(res, error);
+    }
+  }
+
+  async changerResidenceParticipant(req, res) {
+    try {
+      if (typeof req.body?.residence !== 'string' || !req.body.residence.trim()) {
+        return res.status(400).json({ success: false, error: req.t('validation.invalidData') });
+      }
+      const data = await this.evenementService.changerResidenceParticipant(
+        parseInt(req.params.id), parseInt(req.params.userId), req.body.residence.trim().slice(0, 20),
+        { id: req.user.id_user, isAdmin: req.user.isAdmin }
+      );
+      res.json({ success: true, data });
+    } catch (error) {
+      this._handleError(res, error);
+    }
+  }
+
   async validateParticipation(req, res) {
     try {
       const { validated } = req.body;

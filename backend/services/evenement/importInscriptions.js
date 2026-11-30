@@ -79,8 +79,24 @@ const SYNONYMES = {
   frais: ['frais acceptes', 'frais'],
   engagement: ['engagement', 'consignes de securite'],
   competences: ['competences', 'competences que vous pouvez apporter'],
-  idees: ['idees d amenagement', 'idees']
+  idees: ['idees d amenagement', 'idees'],
+  residence: ['ou residez vous', 'vous residez', 'lieu de residence', 'pays de residence', 'residence', 'pays']
 };
+
+/**
+ * Réponse libre à « Vous résidez » (« Algérie », « Alger », « France », « à l'étranger »…) → choix du
+ * formulaire. Vide : rien. Une mention de l'Algérie (ou d'une wilaya écrite « DZ ») : en Algérie ;
+ * tout autre pays : à l'étranger.
+ */
+function residenceDe(valeur) {
+  // Arabe lu sur le texte d'origine (la normalisation des accents change les lettres arabes)
+  if (/جزائر|الجزاير/.test(String(valeur || ''))) return 'algerie';
+  const v = sansAccent(valeur);
+  if (!v) return null;
+  if (/\b(etranger|abroad|exterieur|hors algerie|diaspora)\b/.test(v)) return 'etranger';
+  if (/\b(algerie|algeria|alger|dz|dinars?)\b/.test(v)) return 'algerie';
+  return 'etranger';
+}
 
 /** Lit la première feuille : une ligne de titres, puis une inscription par ligne */
 async function lireClasseur(buffer) {
@@ -122,6 +138,11 @@ function associerColonnes(titres, champs) {
 }
 
 const optionProche = (champ, valeur) => {
+  // « Vous résidez » : réponse libre (pays) ramenée aux deux choix
+  if (champ.cle === 'residence') {
+    const r = residenceDe(valeur);
+    return r ? (champ.options || []).find(o => o.valeur === r) : undefined;
+  }
   const v = sansAccent(valeur);
   return (champ.options || []).find(o => sansAccent(o.valeur) === v || sansAccent(typeof o.label === 'string' ? o.label : o.label?.fr) === v);
 };
@@ -507,4 +528,4 @@ class ImportInscriptions {
   }
 }
 
-module.exports = { ImportInscriptions, lireClasseur, associerColonnes, convertirLigne, lireEmail, lireDate, INVITATION_HEURES };
+module.exports = { ImportInscriptions, lireClasseur, associerColonnes, convertirLigne, lireEmail, lireDate, residenceDe, INVITATION_HEURES };

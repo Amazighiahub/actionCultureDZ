@@ -190,3 +190,24 @@ test('compte inscrit, jamais activé (vérifié à la main par l’administratio
   expect(screen.getByText('Compte pas encore activé : e-mail non confirmé')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Renvoyer l’email' })).toBeEnabled();
 });
+
+test('résidence corrigée par l’organisateur (événement avec prix pour l’étranger)', async () => {
+  // Liste déroulante (Radix) : fonctions du navigateur absentes de jsdom
+  Object.assign(Element.prototype, {
+    hasPointerCapture: () => false, setPointerCapture: () => {}, releasePointerCapture: () => {}, scrollIntoView: () => {},
+  });
+  const user = userEvent.setup();
+  const p = participant(7, true, 'inscrit');
+  mockGet.mockImplementation(async (url: string) => {
+    if (url.endsWith('/participants/residences')) return { success: true, data: [{ valeur: 'algerie', label: { fr: 'En Algérie (prix en dinars)' } }, { valeur: 'etranger', label: { fr: 'À l’étranger (prix en euros)' } }] };
+    if (url.endsWith('/participants/profils')) return { success: true, data: [] };
+    if (url.includes('/participants')) return { success: true, data: [p] };
+    return { success: true, data: [] };
+  });
+  mockPut.mockResolvedValue({ success: true, data: {} });
+  render(<ParticipantsManager evenementId={2} evenementNom="Chantier" />);
+  const choix = await screen.findByRole('combobox', { name: /Résidence de/ });
+  await user.click(choix);
+  await user.click(await screen.findByRole('option', { name: /À l’étranger/ }));
+  await waitFor(() => expect(mockPut).toHaveBeenCalledWith('/evenements/2/participants/7/residence', { residence: 'etranger' }));
+});

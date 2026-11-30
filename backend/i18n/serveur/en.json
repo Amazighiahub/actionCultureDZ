@@ -685,5 +685,7 @@
   "Lien d’achat : adresse trop longue": "Purchase link: address too long",
   "Lien d’achat en double": "Duplicate purchase link",
   "Prix pour l’étranger : de 0,01 à 100000 €": "Price for abroad: from 0.01 to 100000 €",
-  "5 liens d’achat au plus": "5 purchase links at most"
+  "5 liens d’achat au plus": "5 purchase links at most",
+  "Cette résidence n’est pas un choix du formulaire": "This residence is not one of the form’s choices",
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)": "Payment already received: first untick “Payment received”, then change the residence (the amount will be recalculated)"
 }

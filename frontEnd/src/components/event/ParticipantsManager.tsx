@@ -230,6 +230,9 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
   /** Choix de « Vous êtes » : l'organisateur peut corriger le profil d'un participant (prix recalculé) */
   const [profils, setProfils] = useState<{ valeur: string; label?: string | Record<string, string> }[]>([]);
   const [profilEnCours, setProfilEnCours] = useState<number | null>(null);
+  // « Vous résidez » (Algérie / étranger) : choix vides quand l'événement n'a pas de prix pour l'étranger
+  const [residences, setResidences] = useState<{ valeur: string; label?: string | Record<string, string> }[]>([]);
+  const [residenceEnCours, setResidenceEnCours] = useState<number | null>(null);
   const [renvoiEnCours, setRenvoiEnCours] = useState<number | null>(null);
   // E-mail mal tapé dans le formulaire en ligne : corrigé ici, l'invitation repart à la bonne adresse
   const [emailACorriger, setEmailACorriger] = useState<{ id_user: number; email: string } | null>(null);
@@ -248,6 +251,9 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
     httpClient.get<{ valeur: string; label?: string | Record<string, string> }[]>(`/evenements/${evenementId}/participants/profils`)
       .then(res => setProfils(res.success && Array.isArray(res.data) ? res.data : []))
       .catch(() => setProfils([]));
+    httpClient.get<{ valeur: string; label?: string | Record<string, string> }[]>(`/evenements/${evenementId}/participants/residences`)
+      .then(res => setResidences(res.success && Array.isArray(res.data) ? res.data : []))
+      .catch(() => setResidences([]));
   }, [evenementId]);
 
   /** Email « Choisir mon mot de passe » renvoyé (nouveau lien de 8 jours) */
@@ -307,6 +313,26 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
         : undefined,
       variant: echecs || restants ? 'destructive' : undefined,
     });
+  };
+
+  /** Résidence corrigée par l'organisateur : prix en dinars ou en euros recalculé, aucun message envoyé */
+  const changerResidence = async (userId: number, residence: string) => {
+    setResidenceEnCours(userId);
+    let res;
+    try {
+      res = await httpClient.put(`/evenements/${evenementId}/participants/${userId}/residence`, { residence });
+    } catch (err) {
+      toast({ title: t('common.error', 'Erreur'), description: messageErreurServeur(err, t('pro.participants.actions.error', 'Une erreur est survenue')), variant: 'destructive' });
+      return;
+    } finally {
+      setResidenceEnCours(null);
+    }
+    if (res.success) {
+      toast({ title: t('pro.participants.residence.modifiee', 'Résidence modifiée'), description: t('pro.participants.profil.modifieDesc', 'Le prix a été recalculé. Aucun message n’a été envoyé.') });
+      await loadParticipants();
+    } else {
+      toast({ title: t('common.error', 'Erreur'), description: messageErreurServeur(res, t('pro.participants.actions.error', 'Une erreur est survenue')), variant: 'destructive' });
+    }
   };
 
   const changerProfil = async (userId: number, profil: string) => {
@@ -767,6 +793,32 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                               <SelectContent>
                                 {profils.map(pr => (
                                   <SelectItem key={pr.valeur} value={pr.valeur}>{getLocalizedText(pr.label, i18n.language, pr.valeur)}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        );
+                      })()}
+                      {residences.length > 0 && participant.statut_participation !== 'annule' && (() => {
+                        const actuelle = participant.reponses_inscription?.residence;
+                        const connue = typeof actuelle === 'string' && residences.some(r => r.valeur === actuelle);
+                        return (
+                          <div className="flex flex-wrap items-center gap-2 mt-2 text-sm">
+                            <span className="text-muted-foreground">{t('pro.participants.residence.label', 'Résidence :')}</span>
+                            <Select
+                              value={connue ? (actuelle as string) : ''}
+                              onValueChange={(v) => changerResidence(participant.id_user, v)}
+                              disabled={residenceEnCours === participant.id_user}
+                            >
+                              <SelectTrigger
+                                className="w-64 h-8"
+                                aria-label={t('pro.participants.residence.de', 'Résidence de {{nom}}', { nom: `${td(participant.User.prenom)} ${td(participant.User.nom)}`.trim() })}
+                              >
+                                <SelectValue placeholder={t('pro.participants.residence.nonIndiquee', 'Non indiquée (prix en dinars)')} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {residences.map(r => (
+                                  <SelectItem key={r.valeur} value={r.valeur}>{getLocalizedText(r.label, i18n.language, r.valeur)}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>

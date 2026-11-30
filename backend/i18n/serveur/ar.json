@@ -685,5 +685,7 @@
   "Lien d’achat : adresse trop longue": "رابط الشراء: العنوان طويل جدًا",
   "Lien d’achat en double": "رابط شراء مكرّر",
   "Prix pour l’étranger : de 0,01 à 100000 €": "السعر للخارج: من 0,01 إلى 100000 €",
-  "5 liens d’achat au plus": "5 روابط شراء على الأكثر"
+  "5 liens d’achat au plus": "5 روابط شراء على الأكثر",
+  "Cette résidence n’est pas un choix du formulaire": "مكان الإقامة هذا ليس من خيارات الاستمارة",
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)": "تم استلام الدفع: أزيلوا أولًا علامة « تم استلام الدفع »، ثم غيّروا مكان الإقامة (سيُعاد حساب المبلغ)"
 }

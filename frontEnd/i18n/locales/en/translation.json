@@ -4175,6 +4175,12 @@
         "nouvelle": "Correct e-mail address",
         "envoyer": "Correct and resend the invitation",
         "faite": "Address corrected"
+      },
+      "residence": {
+        "modifiee": "Residence changed",
+        "label": "Residence:",
+        "de": "Residence of {{nom}}",
+        "nonIndiquee": "Not given (price in dinars)"
       }
     }
   },

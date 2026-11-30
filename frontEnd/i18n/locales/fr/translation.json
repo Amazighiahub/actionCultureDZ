@@ -4180,6 +4180,12 @@
         "nouvelle": "Bonne adresse e-mail",
         "envoyer": "Corriger et renvoyer l’invitation",
         "faite": "Adresse corrigée"
+      },
+      "residence": {
+        "modifiee": "Résidence modifiée",
+        "label": "Résidence :",
+        "de": "Résidence de {{nom}}",
+        "nonIndiquee": "Non indiquée (prix en dinars)"
       }
     }
   },

@@ -100,3 +100,45 @@ describe('Corrections de l’analyse (2026-11-30)', () => {
     expect(inscription.update).not.toHaveBeenCalled();
   });
 });
+
+describe('Résidence : import et correction par l’organisateur', () => {
+  it('réponses libres du classeur ramenées à Algérie / étranger', () => {
+    const { residenceDe } = require('../../services/evenement/importInscriptions');
+    expect(residenceDe('Algérie')).toBe('algerie');
+    expect(residenceDe('En Algérie (prix en dinars)')).toBe('algerie');
+    expect(residenceDe('Alger')).toBe('algerie');
+    expect(residenceDe('الجزائر')).toBe('algerie');
+    expect(residenceDe('France')).toBe('etranger');
+    expect(residenceDe('À l’étranger')).toBe('etranger');
+    expect(residenceDe('Canada (Montréal)')).toBe('etranger');
+    expect(residenceDe('')).toBeNull();
+  });
+
+  const service = (inscription, tarification) => {
+    const EvenementService = require('../../services/evenement/evenementService');
+    const s = Object.create(EvenementService.prototype);
+    s._assertEventOwnerOrAdmin = jest.fn(async () => ({ id_evenement: 2, tarif: 2000, tarification }));
+    s._configInscription = jest.fn(async () => null);
+    s._validationError = (m) => Object.assign(new Error(m), { statusCode: 400 });
+    s._notFoundError = () => new Error('introuvable');
+    s.repository = { getRegistration: jest.fn(async () => inscription) };
+    return s;
+  };
+
+  it('l’organisateur passe une personne « à l’étranger » : montant en euros recalculé', async () => {
+    const inscription = { reponses_inscription: { profil: 'Étudiant' }, update: jest.fn() };
+    const s = service(inscription, { mode: 'profil', profils: [{ valeur: 'Étudiant', prix: 2000, prix_eur: 20 }] });
+    await s.changerResidenceParticipant(2, 50, 'etranger', { id: 37, isAdmin: false });
+    expect(inscription.update).toHaveBeenCalledWith({ reponses_inscription: { profil: 'Étudiant', residence: 'etranger' }, montant_du: 20, devise: 'EUR' });
+  });
+
+  it('pas de prix pour l’étranger, valeur hors choix ou déjà payé : refusé', async () => {
+    const sansEur = service({ reponses_inscription: {}, update: jest.fn() }, { mode: 'payant' });
+    await expect(sansEur.changerResidenceParticipant(2, 50, 'etranger', { id: 37 })).rejects.toMatchObject({ statusCode: 400 });
+    const t = { mode: 'payant', prix_eur: 30 };
+    await expect(service({ reponses_inscription: {}, update: jest.fn() }, t).changerResidenceParticipant(2, 50, 'mars', { id: 37 })).rejects.toMatchObject({ statusCode: 400 });
+    const paye = { date_paiement: new Date(), reponses_inscription: {}, update: jest.fn() };
+    await expect(service(paye, t).changerResidenceParticipant(2, 50, 'etranger', { id: 37 })).rejects.toMatchObject({ statusCode: 400 });
+    expect(paye.update).not.toHaveBeenCalled();
+  });
+});

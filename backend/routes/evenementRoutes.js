@@ -134,6 +134,12 @@ const initEvenementRoutes = (models, authMiddleware) => {
   router.put('/:id/participants/:userId/profil', authenticate, requireVerifiedEmail, validateId(), validateId('userId'),
     invalidateCache([req => `/evenements/${req.params.id}/participants`]),
     asyncHandler((req, res) => evenementController.changerProfilParticipant(req, res)));
+  // Résidence (Algérie / étranger) corrigée par l'organisateur : prix en dinars ou en euros recalculé
+  router.get('/:id/participants/residences', authenticate, validateId(),
+    asyncHandler((req, res) => evenementController.getResidencesParticipants(req, res)));
+  router.put('/:id/participants/:userId/residence', authenticate, requireVerifiedEmail, validateId(), validateId('userId'),
+    invalidateCache([req => `/evenements/${req.params.id}/participants`]),
+    asyncHandler((req, res) => evenementController.changerResidenceParticipant(req, res)));
 
   // Messages de l'organisateur à ses participants (changement de programme, PDF, WhatsApp, Drive…)
   router.get('/:id/participants/messages', authenticate, validateId(),
