@@ -256,7 +256,8 @@ describe('Evenement Routes Integration', () => {
 
       expect(res.body.success).toBe(true);
       expect(mockEvenementService.registerParticipant).toHaveBeenCalledWith(9, 1, {
-        nombre_personnes: undefined, commentaire: undefined, reponses: undefined
+        // Connexion locale du test : pays inconnu (null) ; jamais l'adresse IP elle-même
+        nombre_personnes: undefined, commentaire: undefined, reponses: undefined, connexion: null
       });
     });
 
@@ -267,7 +268,7 @@ describe('Evenement Routes Integration', () => {
       await request(app).post('/api/evenements/9/register').send({ nombre_personnes: 1, reponses }).expect(200);
 
       expect(mockEvenementService.registerParticipant).toHaveBeenCalledWith(9, 1, {
-        nombre_personnes: 1, commentaire: undefined, reponses
+        nombre_personnes: 1, commentaire: undefined, reponses, connexion: null
       });
     });
   });

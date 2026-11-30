@@ -802,8 +802,15 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                       {residences.length > 0 && participant.statut_participation !== 'annule' && (() => {
                         const actuelle = participant.reponses_inscription?.residence;
                         const connue = typeof actuelle === 'string' && residences.some(r => r.valeur === actuelle);
+                        // « En Algérie » choisi, mais inscription envoyée depuis l'étranger : à vérifier
+                        const aVerifier = actuelle === 'algerie' && participant.reponses_inscription?._connexion === 'etranger';
                         return (
                           <div className="flex flex-wrap items-center gap-2 mt-2 text-sm">
+                            {aVerifier && (
+                              <p className="w-full text-xs text-amber-700" role="note">
+                                {t('pro.participants.residence.aVerifier', 'A choisi « En Algérie », mais s’est inscrit(e) depuis une connexion à l’étranger (voyage, VPN… ou prix pour l’étranger à demander).')}
+                              </p>
+                            )}
                             <span className="text-muted-foreground">{t('pro.participants.residence.label', 'Résidence :')}</span>
                             <Select
                               value={connue ? (actuelle as string) : ''}

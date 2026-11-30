@@ -17,6 +17,14 @@ module.exports = (models, authMiddleware) => {
   const container = () => require('../services/serviceContainer');
 
   // Le professionnel : ses moyens de paiement
+  // Pays de connexion (en Algérie ou non) : pré-remplit « Vous résidez ». Seul le pays est répondu,
+  // calculé sur le serveur avec la liste publique d'AFRINIC ; l'adresse n'est ni gardée ni envoyée ailleurs
+  router.get('/pays', (req, res) => {
+    const { paysConnexion } = require('../utils/paysConnexion');
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ success: true, data: { pays: paysConnexion(req.ip) } });
+  });
+
   router.get('/mes-moyens', authenticate, requireValidatedProfessional, asyncHandler(async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     res.json({ success: true, data: await paiement.mesMoyens(models, req.user.id_user) });

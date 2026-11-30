@@ -142,3 +142,18 @@ describe('Résidence : import et correction par l’organisateur', () => {
     expect(paye.update).not.toHaveBeenCalled();
   });
 });
+
+describe('Pays de connexion (liste publique AFRINIC, sans service extérieur)', () => {
+  const { paysConnexion } = require('../../utils/paysConnexion');
+  it('adresses algériennes (IPv4, IPv4 dans IPv6, IPv6), étrangères, locales ou illisibles', () => {
+    expect(paysConnexion('41.96.5.4')).toBe('algerie');
+    expect(paysConnexion('::ffff:41.200.1.1')).toBe('algerie');
+    expect(paysConnexion('2001:4340:1::5')).toBe('algerie');
+    expect(paysConnexion('90.84.1.1')).toBe('etranger');
+    expect(paysConnexion('2a01:cb00::1')).toBe('etranger');
+    expect(paysConnexion('127.0.0.1')).toBeNull();
+    expect(paysConnexion('192.168.1.2')).toBeNull();
+    expect(paysConnexion('pas une adresse')).toBeNull();
+    expect(paysConnexion(undefined)).toBeNull();
+  });
+});

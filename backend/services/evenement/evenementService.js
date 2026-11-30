@@ -749,9 +749,17 @@ class EvenementService extends BaseService {
 
       // Invitation (import d'une liste) confirmée par la personne : ses réponses du classeur sont gardées
       // si elle n'en envoie pas de nouvelles (bouton « Confirmer » de la page de l'événement)
-      const reponses_inscription = existante && !data.reponses
+      let reponses_inscription = existante && !data.reponses
         ? existante.reponses_inscription
         : await this._reponsesInscription(evenement, data, transaction);
+      // Résidence déclarée : le pays de connexion est gardé à côté (« _connexion », jamais l'adresse IP),
+      // pour que l'organisateur voie un « en Algérie » envoyé depuis l'étranger
+      if (typeof reponses_inscription === 'string') {
+        try { reponses_inscription = JSON.parse(reponses_inscription); } catch { reponses_inscription = {}; }
+      }
+      if (reponses_inscription?.residence && (data.connexion === 'algerie' || data.connexion === 'etranger')) {
+        reponses_inscription = { ...reponses_inscription, _connexion: data.connexion };
+      }
 
       // Capacité en personnes : « 4 personnes » prend 4 places (avant : 1 inscription = 1 place)
       if (evenement.capacite_max) {

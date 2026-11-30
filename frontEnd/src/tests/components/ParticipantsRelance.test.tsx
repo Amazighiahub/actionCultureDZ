@@ -211,3 +211,16 @@ test('résidence corrigée par l’organisateur (événement avec prix pour l’
   await user.click(await screen.findByRole('option', { name: /À l’étranger/ }));
   await waitFor(() => expect(mockPut).toHaveBeenCalledWith('/evenements/2/participants/7/residence', { residence: 'etranger' }));
 });
+
+test('« En Algérie » choisi depuis une connexion à l’étranger : signalé à l’organisateur', async () => {
+  const p = { ...participant(8, true, 'inscrit'), reponses_inscription: { residence: 'algerie', _connexion: 'etranger' } };
+  const q = { ...participant(9, true, 'inscrit'), reponses_inscription: { residence: 'algerie', _connexion: 'algerie' } };
+  mockGet.mockImplementation(async (url: string) => {
+    if (url.endsWith('/participants/residences')) return { success: true, data: [{ valeur: 'algerie', label: { fr: 'En Algérie' } }, { valeur: 'etranger', label: { fr: 'À l’étranger' } }] };
+    if (url.endsWith('/participants/profils')) return { success: true, data: [] };
+    if (url.includes('/participants')) return { success: true, data: [p, q] };
+    return { success: true, data: [] };
+  });
+  render(<ParticipantsManager evenementId={2} evenementNom="Chantier" />);
+  expect(await screen.findAllByText(/connexion à l’étranger/)).toHaveLength(1);
+});

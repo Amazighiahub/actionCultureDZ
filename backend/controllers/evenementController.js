@@ -211,10 +211,13 @@ class EvenementController extends BaseController {
   async register(req, res) {
     try {
       const { nombre_personnes, commentaire, reponses } = req.body || {};
+      // Pays de connexion (« algerie » / « etranger », jamais l'adresse) : signalé à l'organisateur si
+      // la personne dit résider en Algérie en se connectant de l'étranger
+      const { paysConnexion } = require('../utils/paysConnexion');
       await this.evenementService.registerParticipant(
         parseInt(req.params.id),
         req.user.id_user,
-        { nombre_personnes, commentaire, reponses }
+        { nombre_personnes, commentaire, reponses, connexion: paysConnexion(req.ip) }
       );
       res.json({ success: true, message: req.t('event.registered') });
     } catch (error) {

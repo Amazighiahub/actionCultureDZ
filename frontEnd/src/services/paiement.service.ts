@@ -49,6 +49,13 @@ export const paiementService = {
   async enregistrerMoyens(moyens: MoyensPaiement | null, motDePasse?: string): Promise<ApiResponse<MoyensPaiement | null> & { code?: string }> {
     try { return await httpClient.put<MoyensPaiement | null>('/paiement/mes-moyens', { moyens, mot_de_passe: motDePasse || undefined }); } catch (e) { return erreur(e, 'Erreur'); }
   },
+  /** Pays de connexion, calculé par le serveur : pré-remplit « Vous résidez » (null : inconnu) */
+  async paysConnexion(): Promise<'algerie' | 'etranger' | null> {
+    try {
+      const r = await httpClient.get<{ pays: 'algerie' | 'etranger' | null }>('/paiement/pays');
+      return r?.success ? r.data?.pays ?? null : null;
+    } catch { return null; }
+  },
   async paiementEvenement(idEvenement: number): Promise<ApiResponse<PaiementInscription>> {
     try { return await httpClient.get<PaiementInscription>(`/paiement/evenements/${idEvenement}`); } catch (e) { return erreur(e, 'Erreur'); }
   },

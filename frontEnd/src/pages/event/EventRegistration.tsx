@@ -36,6 +36,7 @@ import {
   Mail, Phone, Palette, BookOpen, Music, Film, Heart
 } from 'lucide-react';
 import { oeuvreService } from '@/services/oeuvre.service';
+import { paiementService } from '@/services/paiement.service';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useFormatDate } from '@/hooks/useFormatDate';
@@ -189,6 +190,18 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
       return complete;
     });
   }, [isDialogOpen, formulaire, user]);
+
+  // « Vous résidez » pré-rempli selon le pays de connexion ; la personne peut changer sa réponse
+  useEffect(() => {
+    if (!isDialogOpen || !formulaire) return;
+    if (!listerChamps(formulaire).some(c => c.cle === RESIDENCE.cle)) return;
+    let actif = true;
+    paiementService.paysConnexion().then((pays) => {
+      if (!actif || !pays) return;
+      setReponses(prev => (prev[RESIDENCE.cle] ? prev : { ...prev, [RESIDENCE.cle]: pays }));
+    });
+    return () => { actif = false; };
+  }, [isDialogOpen, formulaire]);
 
   const loadInscriptionConfig = async () => {
     try {
