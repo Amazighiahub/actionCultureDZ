@@ -140,7 +140,8 @@ const CLES_ETRANGER = ['paypal_url', 'carte_url', 'virement_international'];
 function moyensPour(moyens, devise) {
   if (!moyens) return null;
   const retirer = devise === 'EUR' ? CLES_ALGERIE : CLES_ETRANGER;
-  const garde = Object.fromEntries(Object.entries(moyens).filter(([k]) => !retirer.includes(k)));
+  const garde = Object.fromEntries(Object.entries(moyens)
+    .filter(([k, v]) => CLES_PAIEMENT.includes(k) && !retirer.includes(k) && v !== undefined && v !== null));
   return aUnMoyen(garde, devise === 'EUR' ? 'EUR' : 'DZD') ? garde : null;
 }
 

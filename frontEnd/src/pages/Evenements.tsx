@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { tarificationDe } from '@/utils/tarifEvenement';
+import PrixEtranger from '@/components/event/PrixEtranger';
 import { useLocalizedNumber } from '@/hooks/useLocalizedNumber';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -165,13 +166,16 @@ const EventCard: React.FC<EventCardProps> = React.memo(({ event }) => {
 
         {/* Prix */}
         <div className="mt-4 flex items-center justify-between">
-          {tarificationDe(event).mode === 'profil' ? (
-            <span className="text-sm font-medium text-primary">{t('events.tarif.selonProfil', 'Tarif selon votre profil')}</span>
-          ) : !Number(event.tarif) ? (
-            <Badge variant="secondary">{t('events.free', 'Gratuit')}</Badge>
-          ) : (
-            <span className="font-semibold text-primary">{formatPrice(Number(event.tarif))}</span>
-          )}
+          <div className="flex flex-col">
+            {tarificationDe(event).mode === 'profil' ? (
+              <span className="text-sm font-medium text-primary">{t('events.tarif.selonProfil', 'Tarif selon votre profil')}</span>
+            ) : !Number(event.tarif) ? (
+              <Badge variant="secondary">{t('events.free', 'Gratuit')}</Badge>
+            ) : (
+              <span className="font-semibold text-primary">{formatPrice(Number(event.tarif))}</span>
+            )}
+            <PrixEtranger event={event} className="text-xs text-muted-foreground" />
+          </div>
           
           <Button asChild variant="ghost" size="sm" className="group-hover:bg-primary group-hover:text-primary-foreground">
             <Link

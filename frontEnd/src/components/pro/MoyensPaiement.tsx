@@ -108,16 +108,16 @@ const MoyensPaiement: React.FC = () => {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="mp-rip">{t('paiement.moyens.rip', 'RIP BaridiMob (20 chiffres)')}</Label>
-                <Input id="mp-rip" inputMode="numeric" value={moyens.baridimob_rip || ''} onChange={champ('baridimob_rip')} maxLength={30} placeholder="0079 9999 …" />
+                <Input id="mp-rip" dir="ltr" inputMode="numeric" value={moyens.baridimob_rip || ''} onChange={champ('baridimob_rip')} maxLength={30} placeholder="0079 9999 …" />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2 space-y-1.5">
                   <Label htmlFor="mp-ccp">{t('paiement.moyens.ccp', 'Numéro de CCP')}</Label>
-                  <Input id="mp-ccp" inputMode="numeric" value={moyens.ccp_numero || ''} onChange={champ('ccp_numero')} maxLength={14} />
+                  <Input id="mp-ccp" dir="ltr" inputMode="numeric" value={moyens.ccp_numero || ''} onChange={champ('ccp_numero')} maxLength={14} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="mp-cle">{t('paiement.moyens.cle', 'Clé')}</Label>
-                  <Input id="mp-cle" inputMode="numeric" value={moyens.ccp_cle || ''} onChange={champ('ccp_cle')} maxLength={2} />
+                  <Input id="mp-cle" dir="ltr" inputMode="numeric" value={moyens.ccp_cle || ''} onChange={champ('ccp_cle')} maxLength={2} />
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ const MoyensPaiement: React.FC = () => {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="mp-lien">{t('paiement.moyens.lien', 'Lien de paiement (facultatif)')}</Label>
-                  <Input id="mp-lien" type="url" value={moyens.lien_url || ''} onChange={champ('lien_url')} maxLength={500} placeholder="https://…" />
+                  <Input id="mp-lien" type="url" dir="ltr" value={moyens.lien_url || ''} onChange={champ('lien_url')} maxLength={500} placeholder="https://…" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="mp-lien-nom">{t('paiement.moyens.lienNom', 'Nom du lien')}</Label>
@@ -154,7 +154,7 @@ const MoyensPaiement: React.FC = () => {
               </fieldset>
               <div className="space-y-1.5">
                 <Label htmlFor="mp-consignes">{t('paiement.moyens.consignes', 'Consignes (facultatif)')}</Label>
-                <Textarea id="mp-consignes" value={moyens.consignes || ''} onChange={champ('consignes')} maxLength={500}
+                <Textarea id="mp-consignes" dir="auto" value={moyens.consignes || ''} onChange={champ('consignes')} maxLength={500}
                   placeholder={t('paiement.moyens.consignesExemple', 'Ex. : indiquez votre nom dans le motif du virement.')} />
               </div>
               {/* Commandes de livres, d'œuvres d'art et d'artisanat */}

@@ -864,7 +864,10 @@
       "prixEtrangerAConvenir": "No price for abroad for this profile: to be agreed with the organiser.",
       "prixEtranger": "Price for abroad (€, optional)",
       "prixEtrangerDe": "Price for abroad for “{{profil}}” (€, optional)",
-      "etrangerAide": "Optional price in €: if filled in, the form asks “Do you live in Algeria or abroad?” and people abroad pay this price."
+      "etrangerAide": "Optional price in €: if filled in, the form asks “Do you live in Algeria or abroad?” and people abroad pay this price.",
+      "desEtranger": "from {{prix}} from abroad",
+      "depuisEtranger": "{{prix}} from abroad",
+      "da": "DA"
     },
     "filters": {
       "period": "When?",

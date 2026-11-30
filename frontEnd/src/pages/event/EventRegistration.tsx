@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { montantEtDevise, prixAConvenir, tarificationDe, aPrixEtranger, PRESENCE_PARTIELLE, RESIDENCE } from '@/utils/tarifEvenement';
+import PrixEtranger from '@/components/event/PrixEtranger';
 import PaiementInscription from '@/components/event/PaiementInscription';
 import { finEffective } from '@/utils/statutEvenement';
 import { Link } from 'react-router-dom';
@@ -395,6 +396,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
             <div>
               <p className="text-lg font-semibold text-primary">{t('events.tarif.selonProfil', 'Tarif selon votre profil')}</p>
               <p className="text-sm text-muted-foreground">{t('events.tarif.prixALInscription', 'Votre prix s’affiche quand vous indiquez votre profil.')}</p>
+              <p><PrixEtranger event={event} /></p>
             </div>
           ) : tarification.mode === 'gratuit' ? (
             <div>
@@ -410,11 +412,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
               <p className="text-sm text-muted-foreground">
                 {t('event.registration.perPerson', 'par personne')}
               </p>
-              {prixEtranger && tarification.prix_eur != null && (
-                <p className="text-sm mt-1">
-                  {t('events.tarif.prixEtrangerInfo', 'Si vous résidez à l’étranger : {{prix}}', { prix: formatPrice(Number(tarification.prix_eur), 'EUR', false) })}
-                </p>
-              )}
+              <p className="mt-1"><PrixEtranger event={event} /></p>
             </div>
           )}
         </div>
@@ -910,7 +908,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                     <span className="text-primary">
                       {montant === null
                         ? '—'
-                        : montant === 0 ? t('events.free', 'Gratuit') : formatPrice(montant)}
+                        : montant === 0 ? t('events.free', 'Gratuit') : formatPrice(montant, devise)}
                     </span>
                   </div>
                 </div>

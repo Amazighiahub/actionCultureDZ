@@ -900,6 +900,9 @@ class EvenementService extends BaseService {
     if (!options.some(o => o.valeur === profil)) throw this._validationError("Ce profil n'est pas un choix du formulaire");
     const inscription = await this.repository.getRegistration(evenementId, userId);
     if (!inscription) throw this._notFoundError(userId);
+    if (inscription.date_paiement) {
+      throw this._validationError('Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)');
+    }
     const actuelles = typeof inscription.reponses_inscription === 'string'
       ? JSON.parse(inscription.reponses_inscription) : (inscription.reponses_inscription || {});
     const { profil_autre: _ancien, ...reponses } = { ...actuelles, profil };

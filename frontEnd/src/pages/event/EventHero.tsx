@@ -5,6 +5,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { tarificationDe } from '@/utils/tarifEvenement';
+import PrixEtranger from '@/components/event/PrixEtranger';
 import { useShare } from '@/hooks/useShare';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -157,6 +158,7 @@ const EventHero: React.FC<EventHeroProps> = ({
                   <span className={modeTarif === 'profil' ? 'font-semibold text-primary' : 'text-xl font-bold text-primary'}>
                     {modeTarif === 'profil' ? t('events.tarif.selonProfil', 'Tarif selon votre profil') : formatPrice(event.tarif)}
                   </span>
+                  <PrixEtranger event={event} className="text-sm text-primary/80" />
                 </div>
               )}
               <Button
@@ -293,6 +295,7 @@ const EventHero: React.FC<EventHeroProps> = ({
                     <span className={modeTarif === 'profil' ? 'font-semibold text-white' : 'text-xl font-bold text-white'}>
                       {modeTarif === 'profil' ? t('events.tarif.selonProfil', 'Tarif selon votre profil') : formatPrice(event.tarif)}
                     </span>
+                    <PrixEtranger event={event} className="text-sm text-white" />
                   </div>
                 )}
 

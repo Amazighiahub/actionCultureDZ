@@ -106,6 +106,14 @@ export function aPrixEtranger(t: Tarification): boolean {
   return false;
 }
 
+/** Plus petit prix pour l'étranger (€) : celui du prix unique, ou le plus bas des profils ; null s'il n'y en a pas */
+export function prixEtrangerMin(t: Tarification): number | null {
+  if (t.mode === 'payant') return sansPrix(t.prix_eur) ? null : Number(t.prix_eur);
+  if (t.mode !== 'profil') return null;
+  const connus = (t.profils || []).map(p => prixEurDuProfil(t.profils, p)).filter((x): x is number => x !== null);
+  return connus.length ? Math.min(...connus) : null;
+}
+
 /** Le profil choisi n'a pas de prix (« Autre ») : à convenir avec l'organisateur */
 export function prixAConvenir(evenement: EvenementTarife, reponses: Record<string, unknown> = {}): boolean {
   const t = tarificationDe(evenement);
@@ -131,6 +139,8 @@ export function montantEtDevise(
   if (t.mode === 'profil') {
     const profil = (t.profils || []).find(p => p.valeur === reponses.profil);
     if (!profil) return dzd;
+    // Profil gratuit (0 DA) : gratuit pour tout le monde (même règle que le serveur)
+    if (prixDuProfil(t.profils, profil) === 0) return { montant: 0, devise: 'DZD' };
     prix = prixEurDuProfil(t.profils, profil);
     if (prix !== null && t.partiel_pourcent && reponses[PRESENCE_PARTIELLE.cle] === PRESENCE_PARTIELLE.valeur) prix = prix * t.partiel_pourcent / 100;
   }

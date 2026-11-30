@@ -118,7 +118,7 @@ const TarifEvenementFields: React.FC<Props> = ({ valeur, onChange, profilsDuForm
                     onChange={(e) => majProfil(i, { valeur: e.target.value, label: { fr: e.target.value } })}
                   />
                 )}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Input
                     className="w-32"
                     type="number" min="0" max="10000000" step="1" inputMode="numeric"
@@ -127,7 +127,7 @@ const TarifEvenementFields: React.FC<Props> = ({ valeur, onChange, profilsDuForm
                     onChange={(e) => { if (prixValide(e.target.value)) majProfil(i, { prix: e.target.value }); }}
                     placeholder={p.valeur === PROFIL_AUTRE ? (prixPro !== null ? String(prixPro) : t('events.tarif.aConvenir', 'à convenir')) : '0'}
                   />
-                  <span className="text-sm text-muted-foreground">DA</span>
+                  <span className="text-sm text-muted-foreground">{t('events.tarif.da', 'DA')}</span>
                   <Input
                     className="w-24"
                     type="number" min="0" max="100000" step="0.01" inputMode="decimal"

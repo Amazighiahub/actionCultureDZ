@@ -5,6 +5,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { tarificationDe } from '@/utils/tarifEvenement';
+import PrixEtranger from '@/components/event/PrixEtranger';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -175,7 +176,10 @@ const EventInfo: React.FC<EventInfoProps> = ({ event }) => {
             <div>
               <p className="font-medium">{t('event.pricing', 'Tarification')}</p>
               {tarificationDe(event).mode === 'profil' ? (
-                <p className="font-semibold text-primary">{t('events.tarif.selonProfil', 'Tarif selon votre profil')}</p>
+                <>
+                  <p className="font-semibold text-primary">{t('events.tarif.selonProfil', 'Tarif selon votre profil')}</p>
+                  <p><PrixEtranger event={event} /></p>
+                </>
               ) : tarificationDe(event).mode === 'gratuit' ? (
                 <Badge className="bg-green-700 text-white mt-1">
                   {t('events.free', 'Gratuit')}
@@ -186,11 +190,7 @@ const EventInfo: React.FC<EventInfoProps> = ({ event }) => {
                     {formatPrice(event.tarif)}
                   </p>
                   {/* Prix pour l'étranger fixé par l'organisateur (pas une conversion) */}
-                  {tarificationDe(event).prix_eur != null && tarificationDe(event).prix_eur !== '' && (
-                    <p className="text-sm text-muted-foreground">
-                      {t('events.tarif.prixEtrangerInfo', 'Si vous résidez à l’étranger : {{prix}}', { prix: formatPrice(Number(tarificationDe(event).prix_eur), 'EUR', false) })}
-                    </p>
-                  )}
+                  <p><PrixEtranger event={event} /></p>
                 </>
               )}
             </div>

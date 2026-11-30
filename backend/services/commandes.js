@@ -17,7 +17,7 @@ const { Op } = require('sequelize');
 const AppError = require('../utils/appError');
 const { texteLisible } = require('../helpers/i18n');
 const { notifier } = require('../utils/notifierModeration');
-const { aUnMoyen, lireMoyens, CLES_PAIEMENT } = require('./paiementDirect');
+const { aUnMoyen, lireMoyens, moyensPour, CLES_PAIEMENT } = require('./paiementDirect');
 const { nomComplet, texte } = require('../utils/texte');
 const { TYPE_USER_IDS } = require('../constants/typeUserIds');
 
@@ -40,11 +40,17 @@ const COMPTE_SUPPRIME = 'deleted-user@invalid.local';
 const nombre = (v) => (v === null || v === undefined ? null : Number(v));
 const arrondi = (n) => Math.round(n * 100) / 100;
 
-/** Seulement de quoi payer (les frais d'envoi sont déjà dans la commande) */
-const paiementSeul = (moyens) => (moyens
-  ? Object.fromEntries(CLES_PAIEMENT.filter((k) => moyens[k] !== undefined && moyens[k] !== null).map((k) => [k, moyens[k]]))
-  : null);
-const memesCoordonnees = (a, b) => CLES_PAIEMENT.every((k) => (a?.[k] ?? null) === (b?.[k] ?? null));
+/**
+ * Seulement de quoi payer, dans la devise de la commande (les frais d'envoi sont déjà dans la
+ * commande) : une commande en dinars ne montre jamais PayPal ni la carte, et inversement.
+ */
+const paiementSeul = (moyens, devise = 'DZD') => moyensPour(moyens, devise);
+/** Comparaison sur les seules coordonnées de la devise : ajouter un PayPal n'alerte pas les commandes en DA */
+const memesCoordonnees = (a, b, devise = 'DZD') => {
+  const x = paiementSeul(a, devise) || {};
+  const y = paiementSeul(b, devise) || {};
+  return CLES_PAIEMENT.every((k) => (x[k] ?? null) === (y[k] ?? null));
+};
 
 /** Vendeur en règle : compte actif d'un professionnel */
 const vendeurEnRegle = (u) => !!u && u.statut === 'actif' && Number(u.id_type_user) !== TYPE_USER_IDS.VISITEUR;
@@ -103,7 +109,8 @@ async function offre(models, idOeuvre, { transaction = null } = {}) {
     vendeur: vendeur ? { id: vendeur.id_user, nom: nomComplet(vendeur) } : null,
   };
   if (!prix || prix <= 0) return { ...base, commandable: false, raison: 'sans_prix' };
-  if (!vendeurEnRegle(vendeur) || !aUnMoyen(moyens)) return { ...base, commandable: false, raison: 'sans_moyen' };
+  // Commandes en dinars : il faut un moyen de payer en dinars (un PayPal seul ne suffit pas)
+  if (!vendeurEnRegle(vendeur) || !aUnMoyen(moyens, 'DZD')) return { ...base, commandable: false, raison: 'sans_moyen' };
   if (stock === 0) return { ...base, commandable: false, raison: 'epuise' };
   // Œuvre d'art unique déjà payée par quelqu'un : vendue
   if (unique && models.Commande.count) {
@@ -257,14 +264,15 @@ function vue(c, par) {
 
   // Coordonnées de paiement : seulement à l'acheteur, tant qu'il doit payer, et si le vendeur est en règle
   if (estAcheteur && c.statut === 'en_attente') {
+    const devise = c.devise === 'EUR' ? 'EUR' : 'DZD';
     const actuelles = lireMoyens(c.Vendeur?.moyens_paiement);
-    const copie = lireMoyens(c.moyens_paiement) || paiementSeul(actuelles);
+    const copie = paiementSeul(lireMoyens(c.moyens_paiement) || actuelles, devise);
     if (c.Vendeur && !vendeurEnRegle(c.Vendeur)) {
       r.vendeur_indisponible = true;
-    } else if (aUnMoyen(copie)) {
+    } else if (copie) {
       r.moyens = copie;
-      // Le vendeur a changé ses coordonnées depuis la commande : à vérifier avec lui avant de payer
-      if (!memesCoordonnees(copie, paiementSeul(actuelles))) r.moyens_modifies = true;
+      // Le vendeur a changé ses coordonnées (de cette devise) depuis la commande : à vérifier avant de payer
+      if (!memesCoordonnees(copie, actuelles, devise)) r.moyens_modifies = true;
     }
   }
   return r;

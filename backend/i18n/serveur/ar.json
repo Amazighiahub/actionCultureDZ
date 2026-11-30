@@ -673,5 +673,6 @@
   "Adresse corrigée, mais l'email n'a pas pu être envoyé : réessayez avec « Renvoyer l'email »": "تم تصحيح العنوان، لكن تعذّر إرسال البريد: أعد المحاولة بـ « إعادة إرسال البريد »",
   "Cette adresse e-mail est déjà utilisée par un autre compte": "عنوان البريد الإلكتروني هذا مستعمل بالفعل في حساب آخر",
   "L’adresse de cette personne ne peut pas être corrigée ici : écrivez à l’équipe Tala DZ": "لا يمكن تصحيح عنوان هذا الشخص هنا: راسل فريق ثالا DZ",
-  "Cette adresse ne peut pas être utilisée : vérifiez-la, ou demandez à la personne de s’inscrire elle-même": "لا يمكن استعمال هذا العنوان: تحقّق منه، أو اطلب من الشخص أن يسجّل بنفسه"
+  "Cette adresse ne peut pas être utilisée : vérifiez-la, ou demandez à la personne de s’inscrire elle-même": "لا يمكن استعمال هذا العنوان: تحقّق منه، أو اطلب من الشخص أن يسجّل بنفسه",
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez le profil (le montant sera recalculé)": "تم استلام الدفع: أزيلوا أولًا علامة « تم استلام الدفع »، ثم غيّروا الصفة (سيُعاد حساب المبلغ)"
 }

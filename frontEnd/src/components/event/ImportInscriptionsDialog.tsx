@@ -29,6 +29,8 @@ interface LigneApercu {
   email: string;
   reponses: Record<string, unknown>;
   montant: number | null;
+  /** EUR : la ligne dit « à l'étranger » et l'événement a un prix pour l'étranger */
+  devise?: 'DZD' | 'EUR';
   remarques: string[];
   action: Action;
   /** Profil écrit dans le classeur, absent des choix du formulaire : à choisir */
@@ -184,7 +186,7 @@ const ImportInscriptionsDialog: React.FC<Props> = ({ evenementId, ouvert, onFerm
                         </div>
                         <p className="text-sm text-muted-foreground">
                           {[l.reponses.profil, l.reponses.profil_autre && `(${l.reponses.profil_autre})`, l.reponses.presence].filter(Boolean).join(' · ')}
-                          {l.montant !== null && l.montant !== undefined && ` · ${l.montant === 0 ? t('events.free', 'Gratuit') : formatPrice(l.montant)}`}
+                          {l.montant !== null && l.montant !== undefined && ` · ${l.montant === 0 ? t('events.free', 'Gratuit') : formatPrice(l.montant, l.devise === 'EUR' ? 'EUR' : undefined)}`}
                         </p>
                         {l.profil_inconnu && importable && (
                           <div className="flex flex-wrap items-center gap-2 text-sm">

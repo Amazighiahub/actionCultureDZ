@@ -74,3 +74,29 @@ describe('Moyens de paiement pour l’étranger', () => {
     expect(aUnMoyen({ paypal_url: 'https://paypal.me/x' }, 'DZD')).toBe(false);
   });
 });
+
+describe('Corrections de l’analyse (2026-11-30)', () => {
+  it('profil gratuit en dinars : gratuit aussi depuis l’étranger (pas « à convenir en euros »)', () => {
+    const r = lireTarification({ mode: 'profil', profils: [{ valeur: 'Étudiant', prix: 0 }, { valeur: 'Professionnel', prix: 5000, prix_eur: 50 }] });
+    const ev = { tarif: r.tarif, tarification: r.tarification };
+    expect(montantEtDevise(ev, { profil: 'Étudiant', residence: 'etranger' })).toEqual({ montant: 0, devise: 'DZD' });
+    expect(montantEtDevise(ev, { profil: 'Professionnel', residence: 'etranger' })).toEqual({ montant: 50, devise: 'EUR' });
+  });
+
+  it('les frais d’envoi ne sortent pas avec les coordonnées', () => {
+    expect(moyensPour({ ccp_numero: '123456', ccp_cle: '12', envoi_algerie: 500, main_propre: true }, 'DZD')).toEqual({ ccp_numero: '123456', ccp_cle: '12' });
+  });
+
+  it('profil changé après « Paiement reçu » : refusé, le montant ne change pas en silence', async () => {
+    const EvenementService = require('../../services/evenement/evenementService');
+    const s = Object.create(EvenementService.prototype);
+    const inscription = { date_paiement: new Date(), reponses_inscription: { profil: 'Étudiant' }, update: jest.fn() };
+    s._assertEventOwnerOrAdmin = jest.fn(async () => ({ id_evenement: 2, tarif: 2000, tarification: { mode: 'profil', profils: [{ valeur: 'Étudiant', prix: 2000 }, { valeur: 'Retraité', prix: 3000 }] } }));
+    s._optionsProfil = jest.fn(async () => [{ valeur: 'Étudiant' }, { valeur: 'Retraité' }]);
+    s._validationError = (m) => Object.assign(new Error(m), { statusCode: 400 });
+    s._notFoundError = () => new Error('introuvable');
+    s.repository = { getRegistration: jest.fn(async () => inscription) };
+    await expect(s.changerProfilParticipant(2, 50, 'Retraité', { id: 37, isAdmin: false })).rejects.toMatchObject({ statusCode: 400 });
+    expect(inscription.update).not.toHaveBeenCalled();
+  });
+});

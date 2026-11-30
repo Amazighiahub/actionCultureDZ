@@ -163,7 +163,7 @@ const aQuestion = (config, cle) =>
 /** Question « Vous résidez » (prix en dinars ou en euros) */
 const CHAMP_RESIDENCE = {
   cle: RESIDENCE.cle, type: 'choix', requis: true,
-  label: { fr: 'Vous résidez', ar: 'مكان إقامتكم', en: 'You live' },
+  label: { fr: 'Où résidez-vous ?', ar: 'أين تقيمون؟', en: 'Where do you live?' },
   options: [
     { valeur: RESIDENCE.algerie, label: { fr: 'En Algérie (prix en dinars)', ar: 'في الجزائر (السعر بالدينار)', en: 'In Algeria (price in dinars)' } },
     { valeur: RESIDENCE.etranger, label: { fr: 'À l’étranger (prix en euros)', ar: 'خارج الجزائر (السعر باليورو)', en: 'Abroad (price in euros)' } }
@@ -186,7 +186,11 @@ function configAvecProfil(config, tarification) {
   }
   if (aPrixEtranger(tarification) && !aQuestion(config, RESIDENCE.cle)) champs.push(CHAMP_RESIDENCE);
   if (!champs.length) return config || null;
-  const section = { titre: { fr: 'Votre profil', ar: 'صفتكم', en: 'Your profile' }, champs };
+  // Seule la résidence est demandée (prix unique) : titre à part, « Votre profil » serait trompeur
+  const titre = champs.some(c => c.cle === 'profil')
+    ? { fr: 'Votre profil', ar: 'صفتكم', en: 'Your profile' }
+    : { fr: 'Votre lieu de résidence', ar: 'مكان الإقامة', en: 'Where you live' };
+  const section = { titre, champs };
   if (!config || !Array.isArray(config.sections) || !config.sections.length) {
     // Le formulaire de base (nombre de personnes, commentaire) reste posé à côté
     return { version: 1, remplace_formulaire_base: false, sections: [section] };
@@ -227,6 +231,8 @@ function montantEtDevise(evenement, reponses = {}) {
   if (t.mode === 'profil') {
     const profil = (t.profils || []).find(p => p.valeur === reponses?.profil);
     if (!profil) return dzd;
+    // Profil gratuit (0 DA) : gratuit pour tout le monde, pas « à convenir en euros »
+    if (prixDuProfil(t.profils, profil) === 0) return { montant: 0, devise: 'DZD' };
     prix = prixEurDuProfil(t.profils, profil);
     if (prix !== null && t.partiel_pourcent && reponses?.[PRESENCE.cle] === PRESENCE.valeur) prix = prix * t.partiel_pourcent / 100;
   }

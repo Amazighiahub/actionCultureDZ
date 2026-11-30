@@ -326,3 +326,23 @@ describe('après la troisième relecture', () => {
     expect(b.notifications.sendToUser).toHaveBeenCalledWith(8, expect.objectContaining({ titre: 'Commande annulée' }));
   });
 });
+
+describe('commandes en dinars : jamais les moyens de paiement de l’étranger', () => {
+  it('vendeur avec seulement PayPal : pas commandable (rien pour payer en dinars)', async () => {
+    const o = await commandes.offre(base({ moyens: { paypal_url: 'https://paypal.me/exemple', envoi_algerie: 500 } }).models, 5);
+    expect(o.raison).toBe('sans_moyen');
+  });
+
+  it('commande en DA : l’acheteur ne voit ni PayPal ni carte ; ajouter un PayPal n’alerte pas « coordonnées modifiées »', async () => {
+    const b = base({ moyens: { ...MOYENS, paypal_url: 'https://paypal.me/exemple', carte_url: 'https://buy.stripe.com/x' } });
+    await commandes.commander(b.models, b.notifications, 8, demande());
+    expect(b.lignes[0].moyens_paiement).not.toHaveProperty('paypal_url');
+    let v = await commandes.detail(b.models, 1, { id: 8, isAdmin: false });
+    expect(v.moyens).toMatchObject({ baridimob_rip: MOYENS.baridimob_rip });
+    expect(v.moyens).not.toHaveProperty('paypal_url');
+    expect(v.moyens).not.toHaveProperty('envoi_algerie');
+    b.users[7].moyens_paiement = { ...b.users[7].moyens_paiement, paypal_url: 'https://paypal.me/autre' };
+    v = await commandes.detail(b.models, 1, { id: 8, isAdmin: false });
+    expect(v.moyens_modifies).toBeUndefined();
+  });
+});

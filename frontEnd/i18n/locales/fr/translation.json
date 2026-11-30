@@ -913,7 +913,10 @@
       "prixEtrangerAConvenir": "Pas de prix pour l’étranger pour ce profil : à convenir avec l’organisateur.",
       "prixEtranger": "Prix pour l’étranger (€, facultatif)",
       "prixEtrangerDe": "Prix pour l’étranger pour « {{profil}} » (€, facultatif)",
-      "etrangerAide": "Prix en € facultatif : s’il est rempli, le formulaire demande « Vous résidez en Algérie ou à l’étranger ? » et la personne de l’étranger paie ce prix."
+      "etrangerAide": "Prix en € facultatif : s’il est rempli, le formulaire demande « Vous résidez en Algérie ou à l’étranger ? » et la personne de l’étranger paie ce prix.",
+      "desEtranger": "dès {{prix}} depuis l’étranger",
+      "depuisEtranger": "{{prix}} depuis l’étranger",
+      "da": "DA"
     },
     "filters": {
       "period": "Quand ?",
