@@ -78,6 +78,13 @@ const OrganisationVitrine: React.FC = () => {
     if (redirection) navigate(`/organisations/${redirection}`, { replace: true });
   }, [redirection, navigate]);
 
+  // Une seule adresse par organisation : /organisations/12 → /organisations/12-editions-casbah
+  // (même adresse que le plan du site et le JSON-LD ; analyse V12, R8)
+  const cheminCanonique = org && !redirection && org.id_organisation ? organisationPath(org.id_organisation, org.nom) : null;
+  useEffect(() => {
+    if (cheminCanonique && param && `/organisations/${param}` !== cheminCanonique) navigate(cheminCanonique, { replace: true });
+  }, [cheminCanonique, param, navigate]);
+
   const retour = (
     <Button asChild variant="ghost" size="sm" className="mb-4 -ms-2">
       <Link to="/organisations"><ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" aria-hidden="true" />{t('organisations.title', 'Organisations culturelles')}</Link>
@@ -138,6 +145,7 @@ const OrganisationVitrine: React.FC = () => {
         title={nom}
         description={description.replace(/\s+/g, ' ').slice(0, 160) || `${nom} — ${type}`}
         image={org.logo_url || undefined}
+        url={pageUrl}
         type="website"
         jsonLd={{
           '@context': 'https://schema.org',

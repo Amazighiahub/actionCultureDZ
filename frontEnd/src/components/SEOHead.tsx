@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
 import { evenementPath, oeuvrePath, lieuPath, artisanatPath, servicePath } from '@/utils/slug';
 import { getLocalizedText } from '@/utils/getLocalizedText';
+import { tarificationDe, prixEtrangerMin } from '@/utils/tarifEvenement';
 
 const SITE_NAME = 'Tala DZ';
 // Domaine de production fixe : un canonical ou une URL JSON-LD ne doit jamais pointer
@@ -199,6 +200,18 @@ const EVENT_STATUS: Record<string, string> = {
   reporte: 'https://schema.org/EventPostponed',
 };
 
+/** Offres (prix) d'un événement : gratuit = 0 ; prix en DA, et prix pour l'étranger en € s'il existe */
+function offresEvenement(event: any, url: string): Record<string, any>[] | undefined {
+  const t = tarificationDe(event);
+  const base = { '@type': 'Offer', url, availability: 'https://schema.org/InStock' };
+  if (t.mode === 'gratuit') return [{ ...base, price: 0, priceCurrency: 'DZD' }];
+  const offres: Record<string, any>[] = [];
+  if (Number(event.tarif) > 0) offres.push({ ...base, price: Number(event.tarif), priceCurrency: 'DZD' });
+  const eur = prixEtrangerMin(t);
+  if (eur !== null && eur > 0) offres.push({ ...base, price: eur, priceCurrency: 'EUR' });
+  return offres.length ? offres : undefined;
+}
+
 export function buildEvenementJsonLd(event: any): Record<string, any> {
   const online = !event.Lieu && !!event.en_ligne;
   return {
@@ -230,6 +243,7 @@ export function buildEvenementJsonLd(event: any): Record<string, any> {
     } : undefined,
     image: absoluteImage(event.image_url || event.couverture_url),
     url: `${SITE_URL}${evenementPath(event.id_evenement, event.nom_evenement)}`,
+    offers: offresEvenement(event, `${SITE_URL}${evenementPath(event.id_evenement, event.nom_evenement)}`),
   };
 }
 
@@ -269,9 +283,13 @@ export function buildPatrimoineJsonLd(site: any, { description }: { description?
 }
 
 export function buildArtisanatJsonLd(artisanat: any): Record<string, any> {
+  const prix = Number(artisanat.prix ?? artisanat.prix_min);
+  const prixEur = Number(artisanat.Oeuvre?.prix_eur);
+  const url = `${SITE_URL}${artisanatPath(artisanat.id_artisanat, artisanat.nom || artisanat.titre || artisanat.Oeuvre?.titre)}`;
   return {
     '@context': 'https://schema.org',
-    '@type': 'Product',
+    // Sans prix, une fiche « Product » est une erreur pour Google : simple création
+    '@type': prix > 0 ? 'Product' : 'CreativeWork',
     name: text(artisanat.nom) || text(artisanat.titre),
     description: text(artisanat.description).substring(0, 300),
     category: text(artisanat.type_artisanat) || text(artisanat.categorie),
@@ -281,12 +299,10 @@ export function buildArtisanatJsonLd(artisanat: any): Record<string, any> {
       '@type': 'Person',
       name: `${text(artisanat.artisan.prenom)} ${text(artisanat.artisan.nom)}`.trim(),
     } : undefined,
-    offers: artisanat.prix ? {
-      '@type': 'Offer',
-      price: artisanat.prix,
-      priceCurrency: 'DZD',
-      availability: 'https://schema.org/InStock',
-    } : undefined,
+    offers: prix > 0 ? [
+      { '@type': 'Offer', price: prix, priceCurrency: 'DZD', url, availability: Number(artisanat.en_stock) === 0 && !artisanat.sur_commande ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
+      ...(prixEur > 0 ? [{ '@type': 'Offer', price: prixEur, priceCurrency: 'EUR', url }] : []),
+    ] : undefined,
   };
 }
 
@@ -387,7 +403,8 @@ export function buildWebsiteJsonLd(): Record<string, any> {
     description: DEFAULT_DESCRIPTION,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${SITE_URL}/oeuvres?q={search_term_string}`,
+      // La vraie recherche du site (toutes rubriques)
+      target: `${SITE_URL}/recherche?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
     inLanguage: ['fr', 'ar', 'en', 'ber'],

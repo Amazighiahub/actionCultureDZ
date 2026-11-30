@@ -104,6 +104,8 @@ const initSitemapRoutes = (models) => {
       // Section Tamazight et données ouvertes (2026-11-20)
       urls += urlBlock('/tamazight', 'weekly', '0.8');
       urls += urlBlock('/donnees-ouvertes', 'monthly', '0.6');
+      // Liste des wilayas (les pages de chaque wilaya suivent ; analyse V12, R11)
+      urls += urlBlock('/wilayas', 'weekly', '0.7');
       // Pages de wilaya : seulement celles qui ont au moins un site publié (pas de pages vides)
       if (models.Lieu) {
         const wilayasAvecSites = await safeQuery('wilayas', () => models.Lieu.sequelize.query(

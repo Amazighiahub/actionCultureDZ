@@ -195,3 +195,84 @@ describe('GET /api/og/patrimoine et /api/og/wilayas', () => {
     expect(res.text).toContain('<link rel="canonical" href="https://taladz.com/wilayas/5-batna">');
   });
 });
+
+describe('JSON-LD pour Google (analyse V12, R6 R7 R13 R14)', () => {
+  const jsonLd = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+
+  it('événement reporté, en ligne, payant en DA et en € : statut, mode et offres', async () => {
+    const m = models({
+      Evenement: { findByPk: jest.fn(async () => ({
+        statut: 'reporte', nom_evenement: 'Atelier', description: 'x', date_debut: '2026-12-01T09:00:00Z',
+        url_virtuel: 'https://meet.example.com/abc', tarif: 2000, tarification: { mode: 'payant', prix_eur: 30 }, Medias: [],
+      })) },
+    });
+    const d = jsonLd((await request(app(m)).get('/api/og/evenements/5')).text);
+    expect(d.eventStatus).toBe('https://schema.org/EventPostponed');
+    expect(d.eventAttendanceMode).toBe('https://schema.org/OnlineEventAttendanceMode');
+    expect(d.location['@type']).toBe('VirtualLocation');
+    expect(d.offers.map((o) => [o.price, o.priceCurrency])).toEqual([[2000, 'DZD'], [30, 'EUR']]);
+  });
+
+  it('événement gratuit : offre à 0', async () => {
+    const m = models({ Evenement: { findByPk: jest.fn(async () => ({ statut: 'planifie', nom_evenement: 'Visite', tarif: 0, tarification: { mode: 'gratuit' }, Medias: [] })) } });
+    const d = jsonLd((await request(app(m)).get('/api/og/evenements/6')).text);
+    expect(d.offers).toEqual([expect.objectContaining({ price: 0, priceCurrency: 'DZD' })]);
+  });
+
+  it('artisanat sans prix : CreativeWork (pas de Product sans offre) ; avec prix : Product + offres', async () => {
+    const oeuvre = { statut: 'publie', titre: 'Tapis', description: 'x', saisi_par: null, Media: [], prix_eur: 45 };
+    const sansPrix = models({ Artisanat: { findByPk: jest.fn(async () => ({ prix: null, Oeuvre: oeuvre })) } });
+    expect(jsonLd((await request(app(sansPrix)).get('/api/og/artisanat/2')).text)['@type']).toBe('CreativeWork');
+    const avecPrix = models({ Artisanat: { findByPk: jest.fn(async () => ({ prix: 9000, en_stock: 3, Oeuvre: oeuvre })) } });
+    const d = jsonLd((await request(app(avecPrix)).get('/api/og/artisanat/2')).text);
+    expect(d['@type']).toBe('Product');
+    expect(d.offers.map((o) => o.priceCurrency)).toEqual(['DZD', 'EUR']);
+  });
+
+  it('œuvre de type artisanat : décrite à son adresse /artisanat/… (pas en double sous /oeuvres/…)', async () => {
+    const m = models({
+      Oeuvre: { findByPk: jest.fn(async () => ({ id_oeuvre: 40, statut: 'publie', id_type_oeuvre: 7, titre: 'Tapis', Media: [] })) },
+      Artisanat: {
+        findOne: jest.fn(async () => ({ id_artisanat: 8 })),
+        findByPk: jest.fn(async () => ({ prix: null, Oeuvre: { statut: 'publie', titre: 'Tapis', description: 'x', Media: [] } })),
+      },
+    });
+    const res = await request(app(m)).get('/api/og/oeuvres/40');
+    expect(res.text).toContain('<link rel="canonical" href="https://taladz.com/artisanat/8-tapis">');
+  });
+
+  it('erreur passagère : 503 non indexé (et non une page 200 indexable)', async () => {
+    const m = models({ Evenement: { findByPk: jest.fn(async () => { throw new Error('base indisponible'); }) } });
+    const res = await request(app(m)).get('/api/og/evenements/7');
+    expect(res.status).toBe(503);
+    expect(res.text).toContain('noindex');
+  });
+});
+
+describe('Pages de liste pour les robots (analyse V12, R4)', () => {
+  it('rubrique : titre propre, liens vers les fiches publiques, CollectionPage', async () => {
+    const m = models({
+      Evenement: {
+        findByPk: jest.fn(async () => null),
+        findAll: jest.fn(async () => [{ id_evenement: 3, nom_evenement: 'Festival de Djanet', date_debut: '2026-12-01T10:00:00Z' }]),
+      },
+    });
+    const res = await request(app(m)).get('/api/og/liste/evenements');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<title>Événements culturels en Algérie | Tala DZ</title>');
+    expect(res.text).toContain('href="https://taladz.com/evenements/3-festival-de-djanet"');
+    expect(res.text).toContain('<link rel="canonical" href="https://taladz.com/evenements">');
+    expect(res.text).toContain('"@type":"CollectionPage"');
+    // Seulement les statuts publics sont demandés à la base
+    expect(m.Evenement.findAll.mock.calls[0][0].where.statut).not.toContain('brouillon');
+  });
+
+  it('rubrique inconnue : 404 non indexée ; base en panne : page sans liens, pas d’erreur', async () => {
+    const inconnue = await request(app(models())).get('/api/og/liste/inconnue');
+    expect(inconnue.status).toBe(404);
+    const panne = models({ Lieu: { findByPk: jest.fn(), findAll: jest.fn(async () => { throw new Error('panne'); }) } });
+    const res = await request(app(panne)).get('/api/og/liste/patrimoine');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Patrimoine de l’Algérie');
+  });
+});

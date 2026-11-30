@@ -110,6 +110,8 @@ const FicheWilaya: React.FC<{ id: number }> = ({ id }) => {
   if (isError || !data) {
     return (
       <div className="text-center py-16">
+        {/* Wilaya inexistante : pas une page à indexer (analyse V12, R13) */}
+        <SEOHead title={t('wilaya.introuvable', 'Cette wilaya est introuvable.')} noindex />
         <p className="mb-4">{t('wilaya.introuvable', 'Cette wilaya est introuvable.')}</p>
         <Link to="/wilayas" className="text-primary hover:underline">{t('wilaya.toutes', 'Les wilayas')}</Link>
       </div>

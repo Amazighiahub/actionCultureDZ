@@ -166,6 +166,28 @@ const initOgRoutes = (models) => {
     return u && u.profil_public !== false ? u : null;
   }, null);
 
+  /**
+   * Offres (schema.org) d'un événement : gratuit = prix 0 ; payant = prix en DA, et prix pour
+   * l'étranger en € s'il existe ; selon le profil = le plus bas des prix (lowPrice).
+   */
+  const offresEvenement = (ev, url) => {
+    const { tarificationDe } = require('../services/evenement/tarification');
+    const t = tarificationDe(ev);
+    const base = { '@type': 'Offer', url, availability: 'https://schema.org/InStock' };
+    if (t.mode === 'gratuit') return [{ ...base, price: 0, priceCurrency: 'DZD' }];
+    const offres = [];
+    if (Number(ev.tarif) > 0) offres.push({ ...base, price: Number(ev.tarif), priceCurrency: 'DZD' });
+    const eur = t.mode === 'payant'
+      ? Number(t.prix_eur)
+      : Math.min(...(t.profils || []).map(p => Number(p.prix_eur)).filter(n => n > 0));
+    if (Number.isFinite(eur) && eur > 0) offres.push({ ...base, price: eur, priceCurrency: 'EUR' });
+    return offres.length ? offres : undefined;
+  };
+  const STATUT_EVENEMENT = {
+    annule: 'https://schema.org/EventCancelled',
+    reporte: 'https://schema.org/EventPostponed',
+  };
+
   // Chargement de chaque type de contenu (uniquement s'il est public)
   const loaders = {
     async evenements(id) {
@@ -202,15 +224,19 @@ const initOgRoutes = (models) => {
           description: summary(ev.description, 500),
           startDate: iso(ev.date_debut),
           endDate: iso(ev.date_fin),
-          eventStatus: ev.statut === 'annule' ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
-          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          eventStatus: STATUT_EVENEMENT[ev.statut] || 'https://schema.org/EventScheduled',
+          // En ligne (lien de réunion sans lieu), sur place, ou les deux
+          eventAttendanceMode: ev.url_virtuel
+            ? (lieu ? 'https://schema.org/MixedEventAttendanceMode' : 'https://schema.org/OnlineEventAttendanceMode')
+            : 'https://schema.org/OfflineEventAttendanceMode',
           image: imageAbsolue(image),
           url: `${SITE_URL}${path}`,
           location: lieu ? {
             '@type': 'Place', name: text(lieu.nom),
             address: { '@type': 'PostalAddress', streetAddress: text(lieu.adresse), addressCountry: 'DZ' },
             geo: lieu.latitude && lieu.longitude ? { '@type': 'GeoCoordinates', latitude: Number(lieu.latitude), longitude: Number(lieu.longitude) } : undefined,
-          } : undefined,
+          } : ev.url_virtuel ? { '@type': 'VirtualLocation', url: `${SITE_URL}${path}` } : undefined,
+          offers: offresEvenement(ev, `${SITE_URL}${path}`),
           organizer: orga ? { '@type': 'Person', name: nomComplet(orga), url: `${SITE_URL}${professionnelPath(orga.id_user, orga.prenom, orga.nom)}` } : undefined,
         },
       };
@@ -220,6 +246,11 @@ const initOgRoutes = (models) => {
         include: [{ model: models.Media, attributes: ['url', 'type_media', 'is_Principale', 'ordre'], required: false }],
       });
       if (!o || o.statut !== 'publie') return null;
+      // Objet d'artisanat : décrit à sa seule adresse /artisanat/… (avant : en double sous /oeuvres/…)
+      if (o.id_type_oeuvre === 7 && models.Artisanat?.findOne) {
+        const a = await sansEchec(() => models.Artisanat.findOne({ where: { id_oeuvre: o.id_oeuvre }, attributes: ['id_artisanat'] }), null);
+        if (a) return loaders.artisanat(a.id_artisanat);
+      }
       // Auteur crédité (contributeur principal), pas la personne qui a saisi la fiche (2026-11-27 :
       // Nedjma était attribué à la personne qui l'avait saisi, et non à Kateb Yacine)
       const credite = (await sansEchec(() => auteursDesOeuvres(models, [o.id_oeuvre]), new Map())).get(Number(o.id_oeuvre));
@@ -259,6 +290,10 @@ const initOgRoutes = (models) => {
           numberOfPages: livre?.nb_pages || undefined,
           author: nomAuteur ? { '@type': 'Person', name: nomAuteur, url: urlAuteur } : undefined,
           inLanguage: langueOeuvre,
+          offers: !article && Number(o.prix) > 0 ? [
+            { '@type': 'Offer', price: Number(o.prix), priceCurrency: 'DZD', url: `${SITE_URL}${cheminOeuvre(o)}` },
+            ...(Number(o.prix_eur) > 0 ? [{ '@type': 'Offer', price: Number(o.prix_eur), priceCurrency: 'EUR', url: `${SITE_URL}${cheminOeuvre(o)}` }] : []),
+          ] : undefined,
         },
       };
     },
@@ -375,13 +410,19 @@ const initOgRoutes = (models) => {
         ].join('\n'),
         jsonLd: {
           '@context': 'https://schema.org',
-          '@type': 'Product',
+          // Sans prix, une fiche « Product » est une erreur pour Google : simple création
+          '@type': Number(a.prix) > 0 ? 'Product' : 'CreativeWork',
           name: text(a.Oeuvre.titre),
           description: summary(a.Oeuvre.description, 500),
           image: imageAbsolue(image),
           url: `${SITE_URL}${artisanatPath(id, a.Oeuvre.titre)}`,
-          brand: artisan ? { '@type': 'Brand', name: nomComplet(artisan) } : undefined,
-          offers: a.prix ? { '@type': 'Offer', price: Number(a.prix), priceCurrency: 'DZD', url: `${SITE_URL}${artisanatPath(id, a.Oeuvre.titre)}` } : undefined,
+          ...(Number(a.prix) > 0 ? {
+            brand: artisan ? { '@type': 'Brand', name: nomComplet(artisan) } : undefined,
+            offers: [
+              { '@type': 'Offer', price: Number(a.prix), priceCurrency: 'DZD', url: `${SITE_URL}${artisanatPath(id, a.Oeuvre.titre)}`, availability: Number(a.en_stock) === 0 && !a.sur_commande ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' },
+              ...(Number(a.Oeuvre.prix_eur) > 0 ? [{ '@type': 'Offer', price: Number(a.Oeuvre.prix_eur), priceCurrency: 'EUR', url: `${SITE_URL}${artisanatPath(id, a.Oeuvre.titre)}` }] : []),
+            ],
+          } : { creator: artisan ? { '@type': 'Person', name: nomComplet(artisan), url: urlArtisan } : undefined }),
         },
       };
     },
@@ -488,6 +529,95 @@ const initOgRoutes = (models) => {
   };
   loaders.articles = loaders.oeuvres;
 
+  /*
+   * Pages de liste (rubriques) pour les robots qui ne lisent pas le JavaScript (Bing, assistants) :
+   * titre, description et les dernières fiches publiques en liens (analyse V12, R4). Avant, ces
+   * adresses leur arrivaient vides, toutes avec le même titre.
+   */
+  const LISTE_MAX = 50;
+  const { EVENEMENT_PUBLIC } = require('../constants/statuts');
+  const rubriques = {
+    evenements: {
+      titre: 'Événements culturels en Algérie',
+      description: 'Festivals, expositions, concerts, rencontres et ateliers en Algérie : dates, lieux et inscription.',
+      liste: async () => (await models.Evenement.findAll({
+        where: { statut: EVENEMENT_PUBLIC }, attributes: ['id_evenement', 'nom_evenement', 'date_debut'],
+        order: [['date_debut', 'DESC']], limit: LISTE_MAX,
+      })).map((e) => ({ url: `${SITE_URL}${evenementPath(e.id_evenement, e.nom_evenement)}`, texte: text(e.nom_evenement), detail: dateFr(e.date_debut) })),
+    },
+    oeuvres: {
+      titre: 'Œuvres : livres, films, musique et arts d’Algérie',
+      description: 'Livres, films, albums, articles et œuvres d’art d’auteurs et d’artistes algériens.',
+      liste: async () => (await models.Oeuvre.findAll({
+        where: { statut: 'publie', id_type_oeuvre: { [Op.ne]: 7 } }, attributes: ['id_oeuvre', 'titre', 'id_type_oeuvre'],
+        order: [['date_creation', 'DESC']], limit: LISTE_MAX,
+      })).map((o) => ({ url: `${SITE_URL}${cheminOeuvre(o)}`, texte: text(o.titre) })),
+    },
+    artisanat: {
+      titre: 'Artisanat algérien',
+      description: 'Tapis, poterie, bijoux, vannerie et autres créations d’artisans algériens.',
+      liste: async () => (await models.Artisanat.findAll({
+        attributes: ['id_artisanat'],
+        include: [{ model: models.Oeuvre, attributes: ['titre'], where: { statut: 'publie' }, required: true }],
+        order: [['id_artisanat', 'DESC']], limit: LISTE_MAX,
+      })).map((a) => ({ url: `${SITE_URL}${artisanatPath(a.id_artisanat, a.Oeuvre?.titre)}`, texte: text(a.Oeuvre?.titre) })),
+    },
+    patrimoine: {
+      titre: 'Patrimoine de l’Algérie',
+      description: 'Sites historiques, monuments, ksour, musées et lieux de mémoire de l’Algérie.',
+      liste: async () => (await models.Lieu.findAll({
+        where: { statut: 'publie' }, attributes: ['id_lieu', 'nom'], order: [['id_lieu', 'DESC']], limit: LISTE_MAX,
+      })).map((l) => ({ url: `${SITE_URL}${lieuPath(l.id_lieu, l.nom)}`, texte: text(l.nom) })),
+    },
+    professionnels: {
+      titre: 'Professionnels de la culture en Algérie',
+      description: 'Écrivains, artistes, artisans, guides et acteurs culturels algériens.',
+      liste: async () => (await models.User.findAll({
+        where: { statut: 'actif', id_type_user: PROFESSIONAL_TYPE_IDS, profil_public: true },
+        attributes: ['id_user', 'nom', 'prenom'], order: [['id_user', 'DESC']], limit: LISTE_MAX,
+      })).map((u) => ({ url: `${SITE_URL}${professionnelPath(u.id_user, u.prenom, u.nom)}`, texte: nomComplet(u) })),
+    },
+    organisations: {
+      titre: 'Organisations culturelles algériennes',
+      description: 'Associations, maisons d’édition, galeries et institutions culturelles en Algérie.',
+      liste: async () => (await models.Organisation.findAll({
+        where: { statut: 'valide' }, attributes: ['id_organisation', 'nom'], order: [['id_organisation', 'DESC']], limit: LISTE_MAX,
+      })).map((o) => ({ url: `${SITE_URL}${organisationPath(o.id_organisation, o.nom)}`, texte: text(o.nom) })),
+    },
+    wilayas: {
+      titre: 'La culture des 58 wilayas d’Algérie',
+      description: 'Écrivains, artisans, œuvres, événements et lieux de chaque wilaya d’Algérie.',
+      liste: async () => (await models.Wilaya.findAll({ attributes: ['id_wilaya', 'nom', 'wilaya_name_ascii'], order: [['id_wilaya', 'ASC']] }))
+        .map((w) => ({ url: `${SITE_URL}${wilayaPath(w.id_wilaya, w.wilaya_name_ascii || w.nom)}`, texte: w.wilaya_name_ascii || text(w.nom) })),
+    },
+    tamazight: {
+      titre: 'Tamazight : textes et voix',
+      description: 'Textes en tamazight écrits par des personnes, leurs traductions et des enregistrements de voix.',
+      liste: async () => (await models.Oeuvre.findAll({
+        where: { statut: 'publie', id_langue: [1, 2] }, attributes: ['id_oeuvre', 'titre', 'id_type_oeuvre'],
+        order: [['date_creation', 'DESC']], limit: LISTE_MAX,
+      })).map((o) => ({ url: `${SITE_URL}${cheminOeuvre(o)}`, texte: text(o.titre) })),
+    },
+  };
+
+  router.get('/liste/:rubrique', async (req, res) => {
+    const r = rubriques[req.params.rubrique];
+    res.set('Content-Type', 'text/html; charset=utf-8');
+    if (!r) return res.status(404).send(buildOgHtml({ path: '/', notFound: true }));
+    const path = `/${req.params.rubrique}`;
+    const liens = (await sansEchec(r.liste, [])).filter((l) => l.texte);
+    res.set('Cache-Control', 'public, max-age=600');
+    return res.send(buildOgHtml({
+      title: r.titre, description: r.description, path, type: 'website',
+      corps: `<p>${escapeHtml(r.description)}</p>\n${sectionLiens(r.titre, liens)}`,
+      jsonLd: {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', name: r.titre, description: r.description,
+        url: `${SITE_URL}${path}`,
+        mainEntity: { '@type': 'ItemList', numberOfItems: liens.length, itemListElement: liens.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: l.url, name: l.texte })) },
+      },
+    }));
+  });
+
   router.get('/:type/:id(\\d+)', async (req, res) => {
     const { type, id } = req.params;
     const path = `/${type}/${id}`;
@@ -504,8 +634,9 @@ const initOgRoutes = (models) => {
       return res.send(buildOgHtml({ path, ...data }));
     } catch (err) {
       logger.warn(`Aperçu ${path} : ${err.message}`);
-      // En cas d'erreur, aperçu générique plutôt qu'une page d'erreur
-      return res.status(200).send(buildOgHtml({ path }));
+      // Erreur passagère : « revenez plus tard », non indexée (avant : page générique en 200, indexable)
+      res.set('Retry-After', '600');
+      return res.status(503).send(buildOgHtml({ path, notFound: true }));
     }
   });
 
