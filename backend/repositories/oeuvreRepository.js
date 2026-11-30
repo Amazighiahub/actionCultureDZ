@@ -212,9 +212,14 @@ class OeuvreRepository extends BaseRepository {
    * Split en 2 requêtes parallèles pour réduire le produit cartésien SQL
    */
   async findWithFullDetails(oeuvreId) {
-    // Groupe 1 : données essentielles (Saiseur, TypeOeuvre, Langue, Media, Tags, Categories, Users)
-    const coreIncludes = [
-      ...this.getDefaultIncludes(),
+    /*
+     * Une liste par requête, toutes en parallèle (analyse V12, P2) : jointes ensemble, médias ×
+     * mots-clés × contributeurs × catégories × éditeurs donnaient jusqu'à des milliers de lignes
+     * pour une seule fiche (10 × 8 × 5 × 3 × 2 = 2 400), dédoublonnées ensuite en mémoire.
+     * Médias (hasMany) : `separate` ; listes par table de liaison : une petite requête chacune.
+     */
+    const defauts = this.getDefaultIncludes().map((inc) => (inc.model === this.models.Media ? { ...inc, separate: true } : inc));
+    const listes = [
       {
         model: this.models.TagMotCle,
         as: 'Tags',
@@ -230,7 +235,7 @@ class OeuvreRepository extends BaseRepository {
     ];
 
     if (this.models.Categorie) {
-      coreIncludes.push({
+      listes.push({
         model: this.models.Categorie,
         attributes: ['id_categorie', 'nom', 'description'],
         through: { attributes: [] }
@@ -238,7 +243,7 @@ class OeuvreRepository extends BaseRepository {
     }
 
     if (this.models.Editeur) {
-      coreIncludes.push({
+      listes.push({
         model: this.models.Editeur,
         attributes: ['id_editeur', 'nom', 'description', 'id_organisation'],
         through: { attributes: ['role_editeur', 'date_edition'] },
@@ -277,15 +282,25 @@ class OeuvreRepository extends BaseRepository {
       secondaryPromises.push(Promise.resolve([]));
     }
 
-    // Lancer les 2 groupes en parallèle
-    const [oeuvre, intervenants] = await Promise.all([
-      this.findById(oeuvreId, { include: coreIncludes }),
-      ...secondaryPromises
+    // Fiche + chaque liste + intervenants, en parallèle
+    const lireListe = (include) => this.model.findByPk(oeuvreId, { attributes: ['id_oeuvre'], include: [include] });
+    const [oeuvre, intervenants, ...parListe] = await Promise.all([
+      this.findById(oeuvreId, { include: defauts }),
+      ...secondaryPromises,
+      ...listes.map(lireListe)
     ]);
 
     if (!oeuvre) return null;
 
     const result = oeuvre.get ? oeuvre.get({ plain: true }) : { ...oeuvre };
+    // Chaque liste reprend sa place dans la fiche (Tags, Users, Categories, Editeurs…)
+    for (const ligne of parListe) {
+      const plain = ligne?.get ? ligne.get({ plain: true }) : ligne;
+      if (!plain) continue;
+      for (const [cle, valeur] of Object.entries(plain)) {
+        if (cle !== 'id_oeuvre') result[cle] = valeur;
+      }
+    }
 
     // TypeUser sur la liaison oeuvre_user (le front lit OeuvreUser.TypeUser)
     if (Array.isArray(result.Users) && result.Users.length && this.models.TypeUser) {

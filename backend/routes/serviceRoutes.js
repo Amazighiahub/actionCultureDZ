@@ -4,7 +4,7 @@
  */
 
 const express = require('express');
-const { publicHttpCache } = require('../middlewares/cacheMiddleware');
+const { publicHttpCache, conditionalCache } = require('../middlewares/cacheMiddleware');
 const { param, body } = require('express-validator');
 const serviceController = require('../controllers/serviceController');
 const { handleValidationErrors, validateId, validateStringLengths, validateGPS } = require('../middlewares/validationMiddleware');
@@ -24,7 +24,8 @@ const initServiceRoutes = (models, authMiddleware) => {
   router.get('/search', asyncHandler((req, res) => serviceController.search(req, res)));
   // Page « Services aux visiteurs » : services validés, filtres type / wilaya / texte
   // Même réponse pour tous : gardée 3 minutes, comme les listes publiques (audit V11 BDD-7)
-  router.get('/annuaire', publicHttpCache(180), asyncHandler((req, res) => serviceController.annuaire(req, res)));
+  // Cache serveur 3 min : jusqu'à 500 services relus avec leurs lieux à chaque filtre (analyse V12, P5)
+  router.get('/annuaire', conditionalCache(180), publicHttpCache(180), asyncHandler((req, res) => serviceController.annuaire(req, res)));
   router.get('/lieu/:lieuId', asyncHandler((req, res) => serviceController.getByLieu(req, res)));
 
   // ============================================================================

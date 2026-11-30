@@ -213,7 +213,7 @@ const AdminServicesTab: React.FC = () => {
                   <div className="flex items-start gap-4">
                     <div className="w-16 h-16 shrink-0 rounded-lg bg-muted flex items-center justify-center overflow-hidden">
                       {service.photo_url
-                        ? <img src={getAssetUrl(service.photo_url)} alt="" className="w-full h-full object-cover" loading="lazy" />
+                        ? <img src={getAssetUrl(service.photo_url, { width: 200 })} alt="" className="w-full h-full object-cover" loading="lazy" />
                         : <Package className="h-8 w-8 text-muted-foreground" aria-hidden="true" />}
                     </div>
 

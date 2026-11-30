@@ -175,7 +175,7 @@ const PhotosEvenementGestion: React.FC<Props> = ({ evenementId, programmes = [],
             {affichees.map((p) => (
               <li key={p.id_media}>
                 <div className="relative">
-                  <img src={getAssetUrl(p.url)} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
+                  <img src={getAssetUrl(p.url, { width: 300 })} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
                   <Button type="button" size="icon" variant="secondary" className="absolute end-1 top-1 h-8 w-8"
                     onClick={() => setARetirer(p.id_media)} aria-label={t('event.photos.retirer', 'Retirer la photo')}>
                     <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />

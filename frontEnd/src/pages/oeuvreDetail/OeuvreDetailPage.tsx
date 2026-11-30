@@ -514,7 +514,7 @@ const OeuvreDetailPage: React.FC = () => {
                           }}
                         >
                           <img loading="lazy" decoding="async"
-                            src={getAssetUrl(media.url)}
+                            src={getAssetUrl(media.url, { width: 160 })}
                             alt={media.titre || `Image ${idx + 1}`}
                             className="w-full h-full object-cover"
                           />
@@ -752,7 +752,7 @@ const OeuvreDetailPage: React.FC = () => {
                             <div className="w-24 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                               {oeuvreAuteur.Media && oeuvreAuteur.Media.length > 0 ? (
                                 <img loading="lazy" decoding="async"
-                                  src={oeuvreAuteur.Media[0]?.url || ''}
+                                  src={getAssetUrl(oeuvreAuteur.Media[0]?.url, { width: 200 })}
                                   alt={getLocalizedText(oeuvreAuteur.titre, lang)}
                                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                                 />

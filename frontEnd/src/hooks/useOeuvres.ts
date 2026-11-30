@@ -43,9 +43,11 @@ export interface UseOeuvresReturn {
 
 const PAGE_SIZE = 50;
 
-// Une page d'œuvres (sans artisanat) et l'indication d'une page suivante
-const fetchOeuvresPage = async (pageNumber: number) => {
-  const result = await oeuvreService.getOeuvres({ limit: PAGE_SIZE, page: pageNumber, statut: 'publie' });
+// Une page d'œuvres (sans artisanat) et l'indication d'une page suivante. Type choisi : filtré par le
+// serveur (avant : 50 œuvres chargées puis filtrées ici, un type rare n'apparaissait pas ; analyse V12, P3)
+const fetchOeuvresPage = async (pageNumber: number, type?: string) => {
+  const parType = type && type !== 'tous' && /^\d+$/.test(type) ? { type: Number(type) } : {};
+  const result = await oeuvreService.getOeuvres({ limit: PAGE_SIZE, page: pageNumber, statut: 'publie', ...parType });
   if (!result.success || !result.data) {
     throw new Error(messageErreurServeur(result, i18n.t('toasts.loadOeuvresFailed', 'Impossible de charger les œuvres')));
   }
@@ -111,7 +113,7 @@ export function useOeuvres(): UseOeuvresReturn {
     setLoadingMore(true);
     try {
       const next = page + 1;
-      const { items, more } = await fetchOeuvresPage(next);
+      const { items, more } = await fetchOeuvresPage(next, selectedType);
       setOeuvres((prev) => {
         const seen = new Set(prev.map((o) => o.id_oeuvre));
         return [...prev, ...items.filter((o) => !seen.has(o.id_oeuvre))];
@@ -124,7 +126,7 @@ export function useOeuvres(): UseOeuvresReturn {
     } finally {
       setLoadingMore(false);
     }
-  }, [page, hasMore, loadingMore]);
+  }, [page, hasMore, loadingMore, selectedType]);
 
   // Charger les œuvres (sans artisanat)
   const loadOeuvres = useCallback(async () => {
@@ -132,13 +134,13 @@ export function useOeuvres(): UseOeuvresReturn {
       setLoading(true);
       setError(null);
 
-      const { items: oeuvresData, more } = await fetchOeuvresPage(1);
+      const { items: oeuvresData, more } = await fetchOeuvresPage(1, selectedType);
       setPage(1);
       setHasMore(more);
       setOeuvres(oeuvresData);
 
-      // Sauvegarder en localStorage
-      try {
+      // Sauvegarder en localStorage (liste complète seulement : pas une liste filtrée par type)
+      if (selectedType === 'tous') try {
         localStorage.setItem(`oeuvres_backup:${i18n.language}`, JSON.stringify(oeuvresData));
         localStorage.setItem(`oeuvres_backup_time:${i18n.language}`, Date.now().toString());
       } catch (e) {
@@ -177,7 +179,7 @@ export function useOeuvres(): UseOeuvresReturn {
     } finally {
       setLoading(false);
     }
-  }, [typesOeuvres]);
+  }, [typesOeuvres, selectedType]);
 
   // Filtrer les œuvres
   const filteredOeuvres = useMemo(() => {

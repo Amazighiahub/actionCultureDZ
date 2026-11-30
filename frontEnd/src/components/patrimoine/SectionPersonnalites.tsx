@@ -29,6 +29,7 @@ import {
 import type { TexteMultilingue, TranslatableValue } from '@/types/common/multilingual.types';
 import { messageErreurServeur } from '@/utils/erreurServeur';
 import { SaisieConserveeAvis, useSaisieConservee } from '@/hooks/useSaisieConservee';
+import { getAssetUrl } from '@/helpers/assetUrl';
 
 interface SectionPersonnalitesProps {
   icon: React.ReactNode;
@@ -376,7 +377,7 @@ const SectionPersonnalites: React.FC<SectionPersonnalitesProps> = ({
                       <button type="button" onClick={() => setDetail(lien)} className="flex flex-1 min-w-0 items-start gap-3 text-start rounded-md hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={t('personnalites.voirFiche', 'Voir la fiche de {{nom}}', { nom: nomComplet })}>
                       {inv?.photo_url ? (
-                        <img loading="lazy" decoding="async" src={inv.photo_url} alt={nomComplet} className="h-10 w-10 rounded-full object-cover flex-shrink-0" />
+                        <img loading="lazy" decoding="async" src={getAssetUrl(inv.photo_url, { width: 80 })} alt={nomComplet} className="h-10 w-10 rounded-full object-cover flex-shrink-0" />
                       ) : (
                         <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
                           <User className="h-5 w-5 text-muted-foreground" />
@@ -493,7 +494,7 @@ const SectionPersonnalites: React.FC<SectionPersonnalitesProps> = ({
                           className="w-full text-start px-3 py-2 hover:bg-muted transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {inv.photo_url ? (
-                            <img loading="lazy" decoding="async" src={inv.photo_url} alt={nom} className="h-8 w-8 rounded-full object-cover" />
+                            <img loading="lazy" decoding="async" src={getAssetUrl(inv.photo_url, { width: 64 })} alt={nom} className="h-8 w-8 rounded-full object-cover" />
                           ) : (
                             <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
                               <User className="h-4 w-4 text-muted-foreground" />
@@ -528,7 +529,7 @@ const SectionPersonnalites: React.FC<SectionPersonnalitesProps> = ({
               <>
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
                   {(nouvelle?.photo_url || selected?.photo_url) ? (
-                    <img loading="lazy" decoding="async" src={nouvelle?.photo_url || selected?.photo_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                    <img loading="lazy" decoding="async" src={getAssetUrl(nouvelle?.photo_url || selected?.photo_url, { width: 80 })} alt="" className="h-10 w-10 rounded-full object-cover" />
                   ) : (
                     <div className="h-10 w-10 rounded-full bg-background flex items-center justify-center">
                       <User className="h-5 w-5 text-muted-foreground" />

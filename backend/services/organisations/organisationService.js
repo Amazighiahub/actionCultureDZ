@@ -151,9 +151,15 @@ class OrganisationService extends BaseService {
       filtres.idsTypes = types.filter(t => categorieDuType(t.code) === categorie).map(t => t.id_type_organisation);
       filtres.avecSansType = categorie === 'autres';
     }
-    const lignes = (await this.repository.findAnnuaire(filtres)).map(o => o.get({ plain: true }));
+    let lignes = (await this.repository.findAnnuaire(filtres)).map(o => o.get({ plain: true }));
+    // Texte cherché appliqué avant les comptes : seules les organisations gardées sont comptées
+    // (avant : toutes comptées à chaque recherche, puis presque toutes écartées ; analyse V12, P4)
+    const recherche = sansAccent(q).trim();
+    if (recherche) {
+      lignes = lignes.filter(o => textes(o.nom).includes(recherche) || textes(o.description).includes(recherche));
+    }
     const compteurs = await this.repository.compteurs(lignes.map(o => o.id_organisation));
-    let organisations = lignes.map(o => ({
+    const organisations = lignes.map(o => ({
       ...o,
       categorie: categorieDuType(o.TypeOrganisation?.code),
       ...compteurs.get(o.id_organisation)
@@ -177,10 +183,6 @@ class OrganisationService extends BaseService {
         .sort((a, b) => String(a.wilaya_name_ascii || '').localeCompare(String(b.wilaya_name_ascii || '')));
     }
 
-    const recherche = sansAccent(q).trim();
-    if (recherche) {
-      organisations = organisations.filter(o => textes(o.nom).includes(recherche) || textes(o.description).includes(recherche));
-    }
     return { organisations, categories, wilayas };
   }
 

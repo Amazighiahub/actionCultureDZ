@@ -232,7 +232,7 @@ const ServiceAvis: React.FC<{ serviceId: number; proprietaireId?: number | null 
                     <li key={ph.id_photo}>
                       <button type="button" onClick={() => setAgrandie(ph.url)} className="block overflow-hidden rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                         aria-label={t('servicesVisiteurs.avis.photos.agrandir', 'Agrandir la photo {{n}}', { n: i + 1 })}>
-                        <img src={getAssetUrl(ph.url)} alt="" loading="lazy" className="h-20 w-20 object-cover" />
+                        <img src={getAssetUrl(ph.url, { width: 160 })} alt="" loading="lazy" className="h-20 w-20 object-cover" />
                       </button>
                     </li>
                   ))}

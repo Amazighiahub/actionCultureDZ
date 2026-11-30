@@ -585,7 +585,7 @@ const initOgRoutes = (models) => {
       })).map((o) => ({ url: `${SITE_URL}${organisationPath(o.id_organisation, o.nom)}`, texte: text(o.nom) })),
     },
     wilayas: {
-      titre: 'La culture des 58 wilayas d’Algérie',
+      titre: 'La culture des wilayas d’Algérie',
       description: 'Écrivains, artisans, œuvres, événements et lieux de chaque wilaya d’Algérie.',
       liste: async () => (await models.Wilaya.findAll({ attributes: ['id_wilaya', 'nom', 'wilaya_name_ascii'], order: [['id_wilaya', 'ASC']] }))
         .map((w) => ({ url: `${SITE_URL}${wilayaPath(w.id_wilaya, w.wilaya_name_ascii || w.nom)}`, texte: w.wilaya_name_ascii || text(w.nom) })),

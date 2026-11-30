@@ -24,6 +24,7 @@ import { getLocalizedText } from '@/utils/getLocalizedText';
 import { nomWilaya } from '@/components/gastronomie/PlatCard';
 import { evenementPath, lieuPath, oeuvrePath, organisationPath, professionnelPath, sansAccent, wilayaPath } from '@/utils/slug';
 import { localeDeLangue } from '@/utils/localeLangue';
+import { getAssetUrl } from '@/helpers/assetUrl';
 
 const PAR_GROUPE = 6;
 
@@ -198,7 +199,7 @@ export default function Recherche() {
                       {g.resultats.map((r) => (
                         <Link key={r.cle} to={r.lien} className="flex items-center gap-3 p-3 min-h-[56px] hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                           {r.image ? (
-                            <img src={r.image} alt="" loading="lazy" className="h-10 w-10 rounded object-cover shrink-0" />
+                            <img src={getAssetUrl(r.image, { width: 80 })} alt="" loading="lazy" className="h-10 w-10 rounded object-cover shrink-0" />
                           ) : (
                             <span className="h-10 w-10 rounded bg-muted flex items-center justify-center shrink-0" aria-hidden="true">
                               <g.icone className="h-5 w-5 text-muted-foreground" />

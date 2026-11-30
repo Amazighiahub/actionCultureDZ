@@ -586,7 +586,7 @@ const ArtisanatDetail: React.FC = () => {
                     <div className="aspect-square bg-muted rounded-lg overflow-hidden">
                       {oeuvre.Oeuvre?.Media?.[0] ? (
                         <img loading="lazy" decoding="async"
-                          src={getAssetUrl(oeuvre.Oeuvre.Media[0].url)}
+                          src={getAssetUrl(oeuvre.Oeuvre.Media[0].url, { width: 400 })}
                           alt={td(oeuvre.Oeuvre.titre)}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                         />
