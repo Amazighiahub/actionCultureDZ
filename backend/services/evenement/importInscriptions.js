@@ -324,18 +324,21 @@ class ImportInscriptions {
     // Part « envois groupés » du jour : au-delà, l'inscription est créée et l'invitation reste à relancer
     let budget = inviter ? await budgetEnvoiGroupe() : 0;
     let aRelancer = 0;
+    // Mot de passe des comptes créés : aléatoire, jamais connu de personne (remplacé via l'invitation).
+    // Chiffré une seule fois par import : bcrypt prend ~0,1 s, soit près d'une minute pour 500 lignes.
+    let mdpInutilisable = null;
     for (const l of aFaire) {
       try {
         let user = await this.models.User.findOne({ where: { email: l.email } });
         let nouveau = false;
         if (!user) {
-          const mdp = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10); // inutilisable : remplacé via l'invitation
+          mdpInutilisable = mdpInutilisable || await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
           // Hooks désactivés : les conditions d'utilisation seront acceptées avec le mot de passe
           user = await this.models.User.create({
             nom: { fr: l.nom || l.email.split('@')[0] },
             prenom: { fr: '' },
             email: l.email,
-            password: mdp,
+            password: mdpInutilisable,
             telephone: typeof l.reponses.tel === 'string' ? l.reponses.tel.slice(0, 20) : null,
             id_type_user: TYPE_USER_IDS.VISITEUR,
             statut: 'actif',

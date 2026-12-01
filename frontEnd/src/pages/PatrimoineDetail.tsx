@@ -2,6 +2,7 @@ import { lienPropositionLieu } from '@/hooks/usePeutEnrichirLieu';
 import LireAVoixHaute, { textesParLangue } from '@/components/shared/LireAVoixHaute';
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useShare } from '@/hooks/useShare';
 import { texteAvecLieu } from '@/utils/textePartage';
@@ -219,28 +220,42 @@ const PatrimoineDetail = () => {
 
   // Charger les détails du site (de nouveau quand la langue change : noms et textes sont
   // traduits par le serveur ; avant, la fiche restait dans l'ancienne langue)
+  // Fiche déjà vue (retour en arrière, autre langue revenue) : affichée tout de suite depuis la mémoire,
+  // puis rechargée en arrière-plan ; une modification récente apparaît donc quand même
+  const queryClient = useQueryClient();
   const loadSiteDetail = React.useCallback(async () => {
     if (!id) return;
+    const cle = ['patrimoine', 'fiche', idFromSlug(id) ?? 0, i18n.language || 'fr'];
+    const enMemoire = queryClient.getQueryData<SitePatrimoineDetail>(cle);
     // Les volets se replacent comme à l'affichage de la fiche (le chargement les remplace par l'attente)
     accordeonInitial.current = null;
     setVoletsOuverts(null);
-    setLoading(true);
     setError(null);
+    if (enMemoire) {
+      setSite(enMemoire);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
       const response = await patrimoineService.getSiteDetail(idFromSlug(id) ?? 0);
       if (response.success && response.data) {
-        setSite(response.data as unknown as SitePatrimoineDetail);
+        const frais = response.data as unknown as SitePatrimoineDetail;
+        queryClient.setQueryData(cle, frais);
+        setSite(frais);
       } else {
+        queryClient.removeQueries({ queryKey: cle });
         setError(response);
       }
     } catch (err) {
       // Avant : toute erreur, même un lieu retiré (404), devenait « Erreur de connexion au serveur »
       console.error('Erreur chargement site:', err);
-      setError(err);
+      // Fiche déjà affichée depuis la mémoire : on la garde plutôt que de montrer une erreur réseau
+      if (!enMemoire) setError(err);
     } finally {
       setLoading(false);
     }
-  }, [id, t]);
+  }, [id, i18n.language, queryClient]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -462,7 +477,10 @@ const PatrimoineDetail = () => {
               lieuId={site.id_lieu}
               onRestaure={async () => {
                 const res = await patrimoineService.getSiteDetail(site.id_lieu);
-                if (res.success && res.data) setSite(res.data as unknown as SitePatrimoineDetail);
+                if (res.success && res.data) {
+                  queryClient.setQueryData(['patrimoine', 'fiche', site.id_lieu, i18n.language || 'fr'], res.data);
+                  setSite(res.data as unknown as SitePatrimoineDetail);
+                }
               }}
             />
             </React.Suspense>

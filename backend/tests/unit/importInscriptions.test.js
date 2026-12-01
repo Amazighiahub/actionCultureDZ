@@ -130,6 +130,11 @@ describe('Import', () => {
     expect(bilan).toEqual({ inscrits: 3, invitations: 3, erreurs: [] });
     expect(m.crees[0].data).toMatchObject({ email: 'lydia.amrani@exemple.dz', id_type_user: 1, statut: 'actif', email_verifie: false, accepte_conditions: false, profil_public: false, nom: { fr: 'Amrani Lydia' } });
     expect(m.crees[0].options).toEqual({ hooks: false });
+    // Optimisation (2026-12-01) : mot de passe aléatoire chiffré une seule fois par import (bcrypt est lent)
+    const mdps = m.crees.map((c) => c.data.password);
+    expect(mdps.length).toBeGreaterThan(1);
+    expect(new Set(mdps).size).toBe(1);
+    expect(mdps[0]).toMatch(/^\$2[aby]\$10\$/);
     expect(m.inscriptions[0]).toMatchObject({ id_evenement: 2, statut_participation: 'invitation', montant_du: 2000 });
     expect(m.EmailVerification.createVerificationToken).toHaveBeenCalledWith(101, 'password_reset', { invitation: true }, null, 192);
     expect(emailService.sendInvitationInscription).toHaveBeenCalledTimes(3);
