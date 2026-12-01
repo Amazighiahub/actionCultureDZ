@@ -2,7 +2,7 @@
 // Compatible avec: createAuthMiddleware(models) OU createAuthMiddleware(User)
 const logger = require('../utils/logger');
 const { getClient: getRedisClient } = require('../utils/redisClient');
-const { USER_SESSION_PREFIX, invalidateUserSession } = require('../utils/sessionCache');
+const { USER_SESSION_PREFIX, invalidateUserSession, cleSessionCoupee } = require('../utils/sessionCache');
 const { TYPE_USER_IDS } = require('../constants/typeUserIds');
 const { ROLES, normaliserRole, roleDemande, aUnDesRoles, estRole } = require('../constants/roles');
 
@@ -117,6 +117,12 @@ module.exports = (modelsOrUser) => {
       if (jti) {
         const legacy = await redis.get(buildBlacklistKey({ token }));
         if (legacy) return { blacklisted: true, failure: false };
+      }
+      // Connexion fermée depuis (autre appareil déconnecté, jeton volé détecté…) : jeton refusé tout de
+      // suite, et non plus jusqu'à son expiration (1 h)
+      const sid = decoded && decoded.sid;
+      if (sid !== undefined && sid !== null && await redis.get(cleSessionCoupee(sid))) {
+        return { blacklisted: true, failure: false };
       }
       return { blacklisted: false, failure: false };
     } catch (e) {

@@ -30,7 +30,8 @@ describe('jeton de réinitialisation', () => {
     expect(FORMAT_JETON.test(jeton)).toBe(true);
     await m.verifyToken(jeton, 'password_reset');
     expect(m.findOne).toHaveBeenCalledTimes(1);
-    expect(m.findOne.mock.calls[0][0].where.token).toBe(jeton);
+    // La base n'a que l'empreinte du jeton (sécurité 6, 2026-12-01)
+    expect(m.findOne.mock.calls[0][0].where.token).toBe(crypto.createHash('sha256').update(jeton).digest('hex'));
   });
 });
 

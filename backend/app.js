@@ -346,6 +346,14 @@ class App {
         console.log('✅ Modèles synchronisés');
       }
       
+      // Liens e-mail écrits en clair par l'ancien code pendant la mise en ligne : convertis avant de répondre
+      try {
+        const n = await db.EmailVerification?.rattraperJetonsEnClair?.();
+        if (n) console.log(`🔐 ${n} lien(s) e-mail converti(s) en empreinte`);
+      } catch (err) {
+        console.warn('⚠️ Conversion des liens e-mail en empreinte impossible :', err.message);
+      }
+
       // Étape 5 : Insérer les données par défaut si nécessaire
       if (process.env.DB_SEED === 'true' && db.insertDefaultData) {
         console.log('🌱 Insertion des données par défaut...');

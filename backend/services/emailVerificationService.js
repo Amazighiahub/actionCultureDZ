@@ -193,11 +193,20 @@ class EmailVerificationService {
       else await renvoyer();
       return { expiresIn: '2 heures' };
     }
+    // Lien valable mais non renvoyable (créé avant le passage aux empreintes, ou secret du serveur changé) :
+    // un nouveau lien remplace l'ancien, mais pas plus d'une fois toutes les 15 minutes (sinon n'importe qui,
+    // en tapant l'adresse, annulerait à volonté le lien que la personne vient de recevoir)
+    if (hasActive) {
+      const { premiereFoisPendant } = require('./quotaEmail');
+      if (!(await premiereFoisPendant(`reinit-renvoi:${user.id_user}`, 15 * 60))) return { expiresIn: '2 heures' };
+    }
 
+    // Compte jamais activé : lien renvoyable tel quel (copie chiffrée), comme une invitation
+    const jamaisActive = !user.email_verifie && !user.accepte_conditions;
     const verification = await this.models.EmailVerification.createVerificationToken(
       user.id_user,
       'password_reset',
-      {},
+      jamaisActive ? { renvoyable: true } : {},
       ip
     );
 

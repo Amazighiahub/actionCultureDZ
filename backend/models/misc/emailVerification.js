@@ -1,5 +1,6 @@
 // models/misc/emailVerification.js
 const { DataTypes, Op } = require('sequelize');
+const { empreinteJeton, chiffrerJeton, dechiffrerJeton } = require('../../utils/jetonLien');
 
 // Tous les jetons sont créés par randomBytes(32).toString('hex')
 const FORMAT_JETON = /^[a-f0-9]{64}$/;
@@ -20,10 +21,18 @@ module.exports = (sequelize) => {
       },
       onDelete: 'CASCADE'
     },
+    // Empreinte sha256 du jeton, jamais le jeton lui-même (utils/jetonLien)
     token: {
       type: DataTypes.STRING(255),
       allowNull: false,
       unique: true
+    },
+    // Vrai : `token` est une empreinte. Faux (valeur par défaut) : ligne écrite par l'ancien code pendant la
+    // mise en ligne, convertie au démarrage (rattraperJetonsEnClair)
+    empreinte: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
     },
     type: {
       type: DataTypes.ENUM('email_verification', 'password_reset', 'email_change'),
@@ -74,6 +83,8 @@ module.exports = (sequelize) => {
    * @param {string} ipAddress - Adresse IP de la requête
    * @param {number} [dureeHeures] - Durée de validité, si différente de celle du type
    *   (invitation d'un participant importé : 8 jours)
+   * @returns la ligne créée ; `.token` y vaut le jeton À ENVOYER (en mémoire seulement : la base
+   *   n'a que son empreinte)
    */
   EmailVerification.createVerificationToken = async function(userId, type = 'email_verification', metadata = {}, ipAddress = null, dureeHeures = null) {
     const crypto = require('crypto');
@@ -93,14 +104,28 @@ module.exports = (sequelize) => {
       { where: { id_user: userId, type: type, used_at: null } }
     );
 
-    return this.create({
+    // Invitation (renvoyable telle quelle pendant 8 jours) ou lien d'un compte jamais activé : copie
+    // chiffrée, illisible sans le secret du serveur
+    const meta = { ...(metadata || {}) };
+    if (meta.invitation || meta.renvoyable) {
+      const copie = chiffrerJeton(token);
+      if (copie) meta.jeton_chiffre = copie;
+    }
+
+    const cree = await this.create({
       id_user: userId,
-      token: token,
+      token: empreinteJeton(token),
+      empreinte: true,
       type: type,
       expires_at: new Date(Date.now() + expiresIn * 60 * 60 * 1000),
-      metadata: Object.keys(metadata).length > 0 ? metadata : null,
+      metadata: Object.keys(meta).length > 0 ? meta : null,
       ip_address: ipAddress
     });
+    // Jeton à mettre dans le lien : en mémoire seulement (sans marquer de changement, il n'est jamais
+    // réécrit en base par un update() ultérieur)
+    if (cree?.dataValues) cree.dataValues.token = token;
+    else if (cree) cree.token = token;
+    return cree;
   };
 
   /**
@@ -120,12 +145,20 @@ module.exports = (sequelize) => {
     return count > 0;
   };
 
-  /** Dernier lien encore valable (null s'il n'y en a pas) */
+  /**
+   * Dernier lien encore valable et RENVOYABLE (invitation dont la copie chiffrée se relit), avec
+   * `.token` = jeton à remettre dans le lien ; null sinon : l'appelant crée alors un nouveau lien.
+   */
   EmailVerification.lienActif = async function(userId, type) {
-    return this.findOne({
+    const lien = await this.findOne({
       where: { id_user: userId, type, used_at: null, expires_at: { [Op.gt]: new Date() } },
       order: [['id', 'DESC']]
     });
+    const jeton = lien ? dechiffrerJeton(lien.metadata?.jeton_chiffre) : null;
+    if (!jeton || empreinteJeton(jeton) !== lien.token) return null;
+    if (lien.dataValues) lien.dataValues.token = jeton;
+    else lien.token = jeton;
+    return lien;
   };
 
   /**
@@ -145,7 +178,7 @@ module.exports = (sequelize) => {
 
     const verification = await this.findOne({
       where: {
-        token: token,
+        token: empreinteJeton(token),
         type: type,
         used_at: null,
         expires_at: { [Op.gt]: new Date() }
@@ -219,6 +252,19 @@ module.exports = (sequelize) => {
       user,
       verification
     };
+  };
+
+  /**
+   * Liens encore en clair (écrits par l'ancien code pendant la mise en ligne, entre la migration et le
+   * redémarrage) : convertis en empreinte, en une seule requête, au démarrage du serveur. SHA2 de MySQL
+   * donne la même empreinte (hexadécimal minuscule) que utils/jetonLien.
+   * @returns {Promise<number>} nombre de liens convertis
+   */
+  EmailVerification.rattraperJetonsEnClair = async function() {
+    const [resultat] = await this.sequelize.query(
+      'UPDATE email_verifications SET token = SHA2(token, 256), empreinte = 1 WHERE empreinte = 0'
+    );
+    return Number(resultat?.affectedRows || 0);
   };
 
   /**

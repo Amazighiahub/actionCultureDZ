@@ -146,12 +146,12 @@ describe('organisation (BDD-13) : création et responsable dans une même transa
 
 describe('connexions (BDD-17) : plus de purge de toute la table à chaque connexion', () => {
   it('_saveRefreshToken ne supprime que les connexions expirées de la personne', async () => {
-    const SessionConnexion = { destroy: jest.fn(), findAll: jest.fn(async () => []), create: jest.fn(async () => ({ id_session: 1 })) };
+    const SessionConnexion = { couper: jest.fn(), findAll: jest.fn(async () => []), create: jest.fn(async () => ({ id_session: 1 })) };
     const service = new UserService({}, { models: { SessionConnexion } });
     service.models = { SessionConnexion };
     await service._saveRefreshToken(7, 'jeton', T);
-    expect(SessionConnexion.destroy).toHaveBeenCalledTimes(1);
-    const { where, transaction } = SessionConnexion.destroy.mock.calls[0][0];
+    expect(SessionConnexion.couper).toHaveBeenCalledTimes(1);
+    const [where, { transaction }] = SessionConnexion.couper.mock.calls[0];
     expect(where.id_user).toBe(7);
     expect(transaction).toBe(T);
   });

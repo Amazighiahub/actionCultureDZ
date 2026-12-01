@@ -43,6 +43,8 @@ function fabriquer(utilisateur) {
       lignes.splice(0, lignes.length, ...garde);
     },
   };
+  // Seule façon de fermer des connexions (sécurité 7, 2026-12-01) : mêmes filtres que destroy
+  SessionConnexion.couper = async (where, options = {}) => SessionConnexion.destroy({ where, ...options });
   const repository = {
     model: { unscoped: () => ({ findByPk: async () => utilisateur }) },
     withTransaction: (f) => f({ LOCK: { UPDATE: 'UPDATE' } }),

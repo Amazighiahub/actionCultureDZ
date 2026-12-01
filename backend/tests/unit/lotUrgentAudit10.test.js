@@ -23,25 +23,25 @@ describe('déconnexion', () => {
   });
 
   test('le cookie de la connexion suffit à la couper', async () => {
-    const destroy = jest.fn();
+    const couper = jest.fn();
     const update = jest.fn();
     const service = Object.create(UserService.prototype);
-    service.models = { SessionConnexion: { destroy } };
+    service.models = { SessionConnexion: { couper } };
     service.repository = { model: { unscoped: () => ({ update }) } };
     await service.revokeParJeton('jeton-de-cet-appareil');
     const empreinte = crypto.createHash('sha256').update('jeton-de-cet-appareil').digest('hex');
-    expect(JSON.stringify(destroy.mock.calls[0][0].where, (_, v) => v)).toBeDefined();
-    const conditions = destroy.mock.calls[0][0].where[Object.getOwnPropertySymbols(destroy.mock.calls[0][0].where)[0]];
+    const where = couper.mock.calls[0][0];
+    const conditions = where[Object.getOwnPropertySymbols(where)[0]];
     expect(conditions).toEqual([{ jeton_hash: empreinte }, { jeton_precedent_hash: empreinte }]);
     expect(update.mock.calls[0][1]).toEqual({ where: { refresh_token: empreinte } });
   });
 
   test.each([[[['x']]], [0], [''], [null]])('valeur %j : rien n’est touché', async (jeton) => {
-    const destroy = jest.fn();
+    const couper = jest.fn();
     const service = Object.create(UserService.prototype);
-    service.models = { SessionConnexion: { destroy } };
+    service.models = { SessionConnexion: { couper } };
     await service.revokeParJeton(jeton);
-    expect(destroy).not.toHaveBeenCalled();
+    expect(couper).not.toHaveBeenCalled();
   });
 });
 
@@ -73,12 +73,12 @@ describe('suspension', () => {
   });
 
   test('suspendre coupe les connexions de la personne', async () => {
-    const destroy = jest.fn();
+    const couper = jest.fn();
     const depot = Object.create(UserRepository.prototype);
-    depot.models = { SessionConnexion: { destroy } };
+    depot.models = { SessionConnexion: { couper } };
     depot.update = jest.fn();
     await depot.suspend(5, 1, 7, 'Abus');
-    expect(destroy).toHaveBeenCalledWith({ where: { id_user: 5 } });
+    expect(couper).toHaveBeenCalledWith({ id_user: 5 });
     expect(depot.update.mock.calls[0][1].suspension_jusqu_au).toBeInstanceOf(Date);
   });
 

@@ -459,7 +459,7 @@ class UserRepository extends BaseRepository {
       : null;
 
     // Sinon, un cookie volé redevient utilisable à la réactivation du compte
-    await this.models.SessionConnexion?.destroy({ where: { id_user: userId } });
+    await this.models.SessionConnexion?.couper({ id_user: userId });
 
     return this.update(userId, {
       statut: 'suspendu',

@@ -18,6 +18,26 @@ module.exports = (sequelize) => {
     indexes: [{ fields: ['id_user'] }, { fields: ['jeton_precedent_hash'] }, { fields: ['expire_le'] }],
   });
 
+  /**
+   * Seule façon de fermer des connexions : les supprime ET note leur numéro (sid) pour que les jetons
+   * d'accès déjà remis soient refusés tout de suite (utils/sessionCache). Dans une transaction, la note
+   * est posée après la validation (une annulation ne déconnecte personne).
+   * @returns {Promise<number>} nombre de connexions fermées
+   */
+  SessionConnexion.couper = async function (where, options = {}) {
+    const { noterSessionsCoupees } = require('../../utils/sessionCache');
+    const lignes = await this.findAll({ where, attributes: ['id_session'], raw: true, ...options });
+    const ids = lignes.map((l) => l.id_session);
+    if (!ids.length) return 0;
+    await this.destroy({ where: { id_session: ids }, ...options });
+    if (options.transaction?.afterCommit) {
+      options.transaction.afterCommit(() => noterSessionsCoupees(ids).catch(() => {}));
+    } else {
+      await noterSessionsCoupees(ids);
+    }
+    return ids.length;
+  };
+
   SessionConnexion.associate = (models) => {
     SessionConnexion.belongsTo(models.User, { foreignKey: 'id_user', as: 'Utilisateur', onDelete: 'CASCADE' });
   };

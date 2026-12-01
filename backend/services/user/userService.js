@@ -286,7 +286,7 @@ class UserService extends BaseService {
     });
 
     if (result.reutilise) {
-      await this.models.SessionConnexion.destroy({ where: { id_session: result.reutilise.id_session } });
+      await this.models.SessionConnexion.couper({ id_session: result.reutilise.id_session });
       this.logger.warn(`Jeton de rafraîchissement réutilisé : connexion ${result.reutilise.id_session} coupée (utilisateur ${result.reutilise.id_user})`);
       throw this._unauthorizedError('Refresh token invalide');
     }
@@ -683,6 +683,14 @@ class UserService extends BaseService {
         limit: EXPORT_LIMIT
       });
     }
+    // Liens envoyés par e-mail : ni empreinte ni copie chiffrée du jeton dans l'export
+    data.verifications_email = (data.verifications_email || []).map((v) => {
+      let meta = v.metadata;
+      if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch { meta = null; } }
+      if (!meta || typeof meta !== 'object') return v;
+      const { jeton_chiffre: _retire, ...reste } = meta;
+      return { ...v, metadata: reste };
+    });
 
     // Tables sans modèle Sequelize
     const sequelize = models.sequelize || models.User.sequelize;
@@ -988,7 +996,7 @@ class UserService extends BaseService {
    */
   async revokeRefreshToken(userId, idSession) {
     if (idSession) {
-      await this.models.SessionConnexion.destroy({ where: { id_session: idSession, id_user: userId } });
+      await this.models.SessionConnexion.couper({ id_session: idSession, id_user: userId });
     } else {
       await this._clearRefreshToken(userId);
     }
@@ -1002,9 +1010,7 @@ class UserService extends BaseService {
   async revokeParJeton(jeton) {
     if (typeof jeton !== 'string' || !jeton) return;
     const empreinte = crypto.createHash('sha256').update(jeton).digest('hex');
-    await this.models.SessionConnexion.destroy({
-      where: { [Op.or]: [{ jeton_hash: empreinte }, { jeton_precedent_hash: empreinte }] }
-    });
+    await this.models.SessionConnexion.couper({ [Op.or]: [{ jeton_hash: empreinte }, { jeton_precedent_hash: empreinte }] });
     // Connexion ouverte avant la séparation par appareil
     await this.repository.model.unscoped().update(
       { refresh_token: null, refresh_token_expires: null },
@@ -1070,7 +1076,7 @@ class UserService extends BaseService {
     // (avant : à chaque connexion et à chaque renouvellement, avec un verrou de plage sur expire_le
     // partagé par toutes les connexions simultanées ; audit V11 BDD-17). Une connexion expirée reste
     // refusée au renouvellement (refreshToken compare expire_le), purgée ou non.
-    await SessionConnexion.destroy({ where: { id_user: userId, expire_le: { [Op.lt]: new Date() } }, ...options });
+    await SessionConnexion.couper({ id_user: userId, expire_le: { [Op.lt]: new Date() } }, options);
     // Au-delà de la limite, la connexion la plus ancienne se ferme
     const anciennes = await SessionConnexion.findAll({
       where: { id_user: userId },
@@ -1081,7 +1087,7 @@ class UserService extends BaseService {
       ...options
     });
     if (anciennes.length) {
-      await SessionConnexion.destroy({ where: { id_session: anciennes.map((s) => s.id_session) }, ...options });
+      await SessionConnexion.couper({ id_session: anciennes.map((s) => s.id_session) }, options);
     }
 
     return SessionConnexion.create({
@@ -1096,7 +1102,7 @@ class UserService extends BaseService {
    * @private
    */
   async _clearRefreshToken(userId, options = {}) {
-    await this.models.SessionConnexion.destroy({ where: { id_user: userId }, ...options });
+    await this.models.SessionConnexion.couper({ id_user: userId }, options);
     await this.repository.update(userId, {
       refresh_token: null,
       refresh_token_expires: null
