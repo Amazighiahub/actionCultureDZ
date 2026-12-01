@@ -43,6 +43,7 @@ import GuideAudio, { type MediaAudio } from '@/components/patrimoine/GuideAudio'
 import { usePermissions } from '@/hooks/usePermissions';
 import { jourProgramme, heureProgramme } from '@/utils/programmeHoraire';
 import SEOHead, { buildPatrimoineJsonLd, buildBreadcrumbJsonLd } from '@/components/SEOHead';
+import { ficheLieuRemplie } from '@/utils/ficheLieuRemplie';
 import { descriptionAutoLieu } from '@/utils/descriptionLieu';
 import { evenementPath, idFromSlug, lieuPath } from '@/utils/slug';
 import { getLocalizedText } from '@/utils/getLocalizedText';
@@ -442,6 +443,8 @@ const PatrimoineDetail = () => {
       <SEOHead
         title={getLocalizedText(site?.nom, lang)}
         description={descriptionSeo}
+        // Fiche sans texte ni photo : cachée à Google tant qu'elle est vide
+        noindex={!ficheLieuRemplie(site as unknown as Parameters<typeof ficheLieuRemplie>[0], blocsArticles.length)}
         image={getMainImage()}
         type="place"
         keywords={seoKeywords}

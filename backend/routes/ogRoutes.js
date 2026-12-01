@@ -12,6 +12,7 @@ const logger = require('../utils/logger');
 const { texteLisible } = require('../helpers/i18n');
 const { nomComplet } = require('../utils/texte');
 const { escapeHtml } = require('../utils/sanitize');
+const { ficheLieuRemplie, sqlFicheRemplie } = require('../utils/ficheLieuVide');
 const { professionnelPath, evenementPath, organisationPath, oeuvrePath, artisanatPath, lieuPath, personnalitePath, servicePath, wilayaPath } = require('../utils/slug');
 const { descriptionAutoLieu, TYPE_PHRASE_FR, de: descriptionDe } = require('../services/patrimoine/descriptionLieu');
 const { PROFESSIONAL_TYPE_IDS } = require('../constants/publicAttributes');
@@ -96,7 +97,7 @@ const sectionFaits = (faits) => {
 const langueDuTexte = (texte) => (/[؀-ۿ]/.test(String(texte || '')) ? 'ar' : 'fr');
 
 /** Page HTML lue par les robots qui n'exécutent pas le JavaScript */
-function buildOgHtml({ title, description, image, affiche = false, path, type = 'article', notFound = false, corps = '', jsonLd = null }) {
+function buildOgHtml({ title, description, image, affiche = false, path, type = 'article', notFound = false, noindex = false, corps = '', jsonLd = null }) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   const langue = langueDuTexte(title);
   const desc = description || DEFAULT_DESCRIPTION;
@@ -109,7 +110,7 @@ function buildOgHtml({ title, description, image, affiche = false, path, type = 
 <meta charset="utf-8">
 <title>${e(fullTitle)}</title>
 <meta name="description" content="${e(desc)}">
-${notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${e(url)}">`}
+${notFound ? '<meta name="robots" content="noindex">' : noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${e(url)}">`}
 <meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:type" content="${e(type)}">
 <meta property="og:title" content="${e(fullTitle)}">
@@ -154,7 +155,7 @@ const sansEchec = async (fn, defaut = []) => { try { return (await fn()) ?? defa
 
 const initOgRoutes = (models) => {
   const router = express.Router();
-  const { Op } = require('sequelize');
+  const { Op, literal } = require('sequelize');
 
   /** Auteur d'une œuvre, s'il a un portfolio public */
   const auteurPublic = async (idUser) => sansEchec(async () => {
@@ -323,6 +324,8 @@ const initOgRoutes = (models) => {
         where: { id_lieu_parent: id, statut: 'publie' }, attributes: ['id_lieu', 'nom'],
         order: [['ordre_visite', 'ASC'], ['id_lieu', 'ASC']], limit: MAX_LISTE,
       }));
+      // Fiche sans texte ni photo : cachée à Google tant qu'elle est vide (utils/ficheLieuVide)
+      const vide = models.sequelize ? !(await ficheLieuRemplie(models.sequelize, id)) : false;
       const auto = descriptionAutoLieu({ type: l.typePatrimoine, commune, wilaya: wilaya?.wilaya_name_ascii, nbPoints: points.length, parent: parent && text(parent.nom) });
       const path = lieuPath(id, l.nom);
       return {
@@ -331,6 +334,7 @@ const initOgRoutes = (models) => {
         image,
         type: 'place',
         path,
+        noindex: vide,
         corps: [
           sectionFaits([
             ['Type', TYPE_PHRASE_FR[l.typePatrimoine]], ['Commune', commune], ['Wilaya', wilaya?.wilaya_name_ascii], ['Adresse', text(l.adresse)],
@@ -566,9 +570,13 @@ const initOgRoutes = (models) => {
     patrimoine: {
       titre: 'Patrimoine de l’Algérie',
       description: 'Sites historiques, monuments, ksour, musées et lieux de mémoire de l’Algérie.',
-      liste: async () => (await models.Lieu.findAll({
-        where: { statut: 'publie' }, attributes: ['id_lieu', 'nom'], order: [['id_lieu', 'DESC']], limit: LISTE_MAX,
-      })).map((l) => ({ url: `${SITE_URL}${lieuPath(l.id_lieu, l.nom)}`, texte: text(l.nom) })),
+      // Seulement les fiches remplies (les vides sont cachées à Google : utils/ficheLieuVide)
+      liste: async () => {
+        const lire = (where) => models.Lieu.findAll({ where, attributes: ['id_lieu', 'nom'], order: [['id_lieu', 'DESC']], limit: LISTE_MAX });
+        // Filtre impossible (base différente) : toutes les fiches publiées, comme avant
+        const lieux = await lire({ statut: 'publie', [Op.and]: [literal(sqlFicheRemplie('`Lieu`'))] }).catch(() => lire({ statut: 'publie' }));
+        return lieux.map((l) => ({ url: `${SITE_URL}${lieuPath(l.id_lieu, l.nom)}`, texte: text(l.nom) }));
+      },
     },
     professionnels: {
       titre: 'Professionnels de la culture en Algérie',

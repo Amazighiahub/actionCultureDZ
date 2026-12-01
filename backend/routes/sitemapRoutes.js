@@ -2,7 +2,8 @@
 // Génère un sitemap.xml dynamique avec toutes les pages publiques + détails
 
 const express = require('express');
-const { Op } = require('sequelize');
+const { Op, literal } = require('sequelize');
+const { sqlFicheRemplie } = require('../utils/ficheLieuVide');
 const logger = require('../utils/logger');
 const { professionnelPath, evenementPath, organisationPath, oeuvrePath, artisanatPath, lieuPath, personnalitePath, wilayaPath, servicePath } = require('../utils/slug');
 const { PROFESSIONAL_TYPE_IDS } = require('../constants/publicAttributes');
@@ -141,12 +142,17 @@ const initSitemapRoutes = (models) => {
           limit: SITEMAP_LIMIT, raw: true
         })) : [],
 
-        models.Lieu ? safeQuery('patrimoine', () => models.Lieu.findAll({
-          where: { statut: 'publie' },
-          attributes: ['id_lieu', 'nom', 'updatedAt'],
-          order: [['updatedAt', 'DESC']],
-          limit: SITEMAP_LIMIT, raw: true
-        })) : [],
+        // Fiches vides (ni texte ni photo) : cachées à Google, donc absentes du plan (utils/ficheLieuVide)
+        // Si ce filtre échoue (base différente), toutes les fiches publiées, comme avant : jamais un plan vide
+        models.Lieu ? safeQuery('patrimoine', () => {
+          const lire = (where) => models.Lieu.findAll({
+            where, attributes: ['id_lieu', 'nom', 'updatedAt'], order: [['updatedAt', 'DESC']], limit: SITEMAP_LIMIT, raw: true
+          });
+          return lire({ statut: 'publie', [Op.and]: [literal(sqlFicheRemplie('`Lieu`'))] }).catch((e) => {
+            logger.warn(`Sitemap: filtre des fiches vides impossible (${e.message}), toutes les fiches`);
+            return lire({ statut: 'publie' });
+          });
+        }) : [],
 
         // Seulement les creations dont l'oeuvre est publiee (comme la fiche publique)
         models.Artisanat ? safeQuery('artisanat', () => models.Artisanat.findAll({

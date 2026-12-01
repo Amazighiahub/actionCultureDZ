@@ -47,7 +47,9 @@ describe('GET /sitemap.xml', () => {
     // Événements : statuts publics réels (plus le statut inexistant "a_venir")
     expect(calls.Evenement[0].where.statut).toEqual(['publie', 'planifie', 'en_cours', 'termine']);
     // Lieux : publiés uniquement
-    expect(calls.Lieu[0].where).toEqual({ statut: 'publie' });
+    // Fiches vides (ni texte ni photo) exclues : cachées à Google (2026-12-01)
+    expect(calls.Lieu[0].where.statut).toBe('publie');
+    expect(Object.getOwnPropertySymbols(calls.Lieu[0].where)).toHaveLength(1);
     // Artisanat : seulement si l'œuvre liée est publiée
     expect(calls.Artisanat[0].include[0]).toMatchObject({ where: { statut: 'publie' }, required: true });
     // Œuvres : sans les articles (types 4 et 5) ni l'artisanat (type 7), qui ont leur propre adresse
