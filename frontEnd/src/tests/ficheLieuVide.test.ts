@@ -11,6 +11,8 @@ describe('Fiche de lieu vide', () => {
   test('rien : vide', () => {
     expect(ficheLieuRemplie({ DetailLieu: null, medias: [] })).toBe(false);
     expect(ficheLieuRemplie({ DetailLieu: { description: { fr: '', ar: '  ' }, horaires: { fr: '9h-17h' } }, medias: [{ type: 'audio', url: 'x' }] })).toBe(false);
+    // Fiche importée : seulement la source dans les références → toujours vide
+    expect(ficheLieuRemplie({ DetailLieu: { referencesHistoriques: 'Position et nom : © contributeurs OpenStreetMap (openstreetmap.org/copyright), via GeoAlgeria.' } })).toBe(false);
   });
   test('un texte dans une langue, une photo ou un article : remplie', () => {
     expect(ficheLieuRemplie({ DetailLieu: { histoire: { ar: 'تاريخ' } } })).toBe(true);

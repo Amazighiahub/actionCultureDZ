@@ -9,7 +9,9 @@
  * Une seule définition, en SQL, pour la page lue par les robots (ogRoutes) et le plan du site
  * (sitemapRoutes). Le site (PatrimoineDetail.tsx, ficheLieuRemplie) applique la même règle.
  */
-const CHAMPS_TEXTE = ['description', 'histoire', 'referencesHistoriques', 'architecture', 'traditions',
+// Sans « referencesHistoriques » : ce sont des sources, pas une présentation du lieu (les ~1 000 fiches
+// importées n'y ont que « Position et nom : © contributeurs OpenStreetMap… »)
+const CHAMPS_TEXTE = ['description', 'histoire', 'architecture', 'traditions',
   'gastronomie', 'artisanat_local', 'personnalites'];
 
 /**

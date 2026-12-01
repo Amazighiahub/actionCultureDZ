@@ -24,6 +24,8 @@ describe('règle commune', () => {
     const sql = sqlFicheRemplie('l');
     expect(sql).toMatch(/lieu_medias m WHERE m\.id_lieu = l\.id_lieu AND m\.type = 'image'/);
     CHAMPS_TEXTE.forEach((c) => expect(sql).toContain(`JSON_SEARCH(d.\`${c}\`, 'one', '_%')`));
+    // Les références (sources, « © contributeurs OpenStreetMap ») ne rendent pas une fiche remplie
+    expect(sql).not.toContain('referencesHistoriques');
     expect(sql).toMatch(/article_type = 'patrimoine' AND b\.id_article = l\.id_lieu AND b\.visible = 1/);
   });
   test('erreur de la base : rien n’est caché', async () => {

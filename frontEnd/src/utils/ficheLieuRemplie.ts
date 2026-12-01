@@ -3,7 +3,8 @@
  * Une fiche vide est cachée à Google (noindex) tant qu'elle est vide (décision de la responsable,
  * 2026-12-01). Même règle que le serveur : backend/utils/ficheLieuVide.js.
  */
-export const CHAMPS_TEXTE_LIEU = ['description', 'histoire', 'referencesHistoriques', 'architecture', 'traditions',
+// Sans « referencesHistoriques » : des sources (« © contributeurs OpenStreetMap… »), pas une présentation
+export const CHAMPS_TEXTE_LIEU = ['description', 'histoire', 'architecture', 'traditions',
   'gastronomie', 'artisanat_local', 'personnalites'] as const;
 
 const aDuTexte = (v: unknown): boolean => {
