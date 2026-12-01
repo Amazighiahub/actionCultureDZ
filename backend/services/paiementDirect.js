@@ -274,4 +274,4 @@ async function confirmerPaiement(models, evenementService, notificationService, 
   return { paye: recu, date_paiement: inscription.date_paiement };
 }
 
-module.exports = { CLES_PAIEMENT, CLES_SENSIBLES, lienPaiement, normaliserMoyens, aUnMoyen, aUnMoyenEtranger, moyensPour, lireMoyens, mesMoyens, enregistrerMoyens, paiementDuParticipant, confirmerPaiement };
+module.exports = { CLES_PAIEMENT, CLES_SENSIBLES, lienPaiement, imiteTala, normaliserMoyens, aUnMoyen, aUnMoyenEtranger, moyensPour, lireMoyens, mesMoyens, enregistrerMoyens, paiementDuParticipant, confirmerPaiement };

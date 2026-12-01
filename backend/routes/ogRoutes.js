@@ -429,7 +429,8 @@ const initOgRoutes = (models) => {
     // Portfolio d'un professionnel validé (compte actif, profil public)
     async professionnels(id) {
       const u = await models.User.findOne({
-        where: { id_user: id, statut: 'actif', id_type_user: PROFESSIONAL_TYPE_IDS },
+        // Comme l'annuaire du site : seulement les comptes qui ont accepté les conditions
+        where: { id_user: id, statut: 'actif', accepte_conditions: true, id_type_user: PROFESSIONAL_TYPE_IDS },
         attributes: ['id_user', 'nom', 'prenom', 'biographie', 'photo_url', 'profil_public', 'id_type_user', 'wilaya_residence', 'specialites'],
       });
       // Profil rendu privé par la personne : rien pour les moteurs de recherche
@@ -573,7 +574,7 @@ const initOgRoutes = (models) => {
       titre: 'Professionnels de la culture en Algérie',
       description: 'Écrivains, artistes, artisans, guides et acteurs culturels algériens.',
       liste: async () => (await models.User.findAll({
-        where: { statut: 'actif', id_type_user: PROFESSIONAL_TYPE_IDS, profil_public: true },
+        where: { statut: 'actif', accepte_conditions: true, id_type_user: PROFESSIONAL_TYPE_IDS, profil_public: true },
         attributes: ['id_user', 'nom', 'prenom'], order: [['id_user', 'DESC']], limit: LISTE_MAX,
       })).map((u) => ({ url: `${SITE_URL}${professionnelPath(u.id_user, u.prenom, u.nom)}`, texte: nomComplet(u) })),
     },
@@ -601,7 +602,8 @@ const initOgRoutes = (models) => {
   };
 
   router.get('/liste/:rubrique', async (req, res) => {
-    const r = rubriques[req.params.rubrique];
+    // Seulement les rubriques déclarées (pas « constructor », « toString »… hérités de l'objet)
+    const r = Object.hasOwn(rubriques, req.params.rubrique) ? rubriques[req.params.rubrique] : null;
     res.set('Content-Type', 'text/html; charset=utf-8');
     if (!r) return res.status(404).send(buildOgHtml({ path: '/', notFound: true }));
     const path = `/${req.params.rubrique}`;
@@ -622,7 +624,7 @@ const initOgRoutes = (models) => {
     const { type, id } = req.params;
     const path = `/${type}/${id}`;
     res.set('Content-Type', 'text/html; charset=utf-8');
-    const load = loaders[type];
+    const load = Object.hasOwn(loaders, type) ? loaders[type] : null;
     if (!load) return res.status(404).send(buildOgHtml({ path: '/', notFound: true }));
     try {
       const data = await load(Number(id));

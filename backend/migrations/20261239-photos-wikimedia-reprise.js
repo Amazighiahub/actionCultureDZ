@@ -18,10 +18,13 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function telecharger(url) {
   for (let essai = 0; essai < 3; essai++) {
-    const rep = await fetch(url, { headers: { 'User-Agent': UA } });
+    // Pas de redirection : la photo doit venir de l'adresse Wikimedia vérifiée, pas d'ailleurs
+    const rep = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'error' });
     if (rep.ok) {
       const type = rep.headers.get('content-type') || 'image/jpeg';
       if (!type.startsWith('image/')) throw new Error(`type ${type}`);
+      // Taille annoncée vérifiée avant de télécharger (puis la taille réelle ci-dessous)
+      if (Number(rep.headers.get('content-length')) > TAILLE_MAX) throw new Error('fichier trop lourd');
       const octets = Buffer.from(await rep.arrayBuffer());
       if (octets.length > TAILLE_MAX) throw new Error('fichier trop lourd');
       return `data:${type};base64,${octets.toString('base64')}`;

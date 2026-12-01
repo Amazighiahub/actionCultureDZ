@@ -32,12 +32,16 @@ function lireLiensAchat(v) {
   // Lignes laissées vides dans le formulaire : ignorées
   liste = liste.filter((l) => l && (String(l.url || '').trim() || String(l.libelle || '').trim()));
   if (liste.length > LIENS_MAX) throw AppError.badRequest(`${LIENS_MAX} liens d’achat au plus`);
-  const { lienPaiement } = require('../services/paiementDirect');
+  const { lienPaiement, imiteTala } = require('../services/paiementDirect');
   const vus = new Set();
   const liens = liste.map((l) => {
     const url = String(l.url || '').trim();
     const libelle = String(l.libelle || '').trim().slice(0, 60);
     if (!url) throw AppError.badRequest('Lien d’achat : indiquez l’adresse du site');
+    // Tala DZ ne vend rien par ces liens : un nom qui l'imite tromperait les acheteurs
+    if (libelle && imiteTala(libelle, { nomSeul: true })) {
+      throw AppError.badRequest('Lien d’achat : le nom de Tala DZ ne peut pas y figurer.');
+    }
     if (url.length > 500) throw AppError.badRequest('Lien d’achat : adresse trop longue');
     lienPaiement(url, 'Lien d’achat');
     if (vus.has(url)) throw AppError.badRequest('Lien d’achat en double');

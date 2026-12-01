@@ -276,3 +276,35 @@ describe('Pages de liste pour les robots (analyse V12, R4)', () => {
     expect(res.text).toContain('Patrimoine de l’Algérie');
   });
 });
+
+/**
+ * Anti-retour (sécurité du 2026-11-30, points 2 et 3) : seulement les rubriques et types déclarés
+ * (pas « constructor », « __proto__ »…), et seulement les professionnels qui ont accepté les conditions.
+ */
+describe('Robots : noms hérités refusés, professionnels comme l’annuaire', () => {
+  it('liste et fiche : « constructor », « toString », « __proto__ » → 404', async () => {
+    for (const nom of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+      expect((await request(app(models())).get(`/api/og/liste/${nom}`)).status).toBe(404);
+      expect((await request(app(models())).get(`/api/og/${nom}/5`)).status).toBe(404);
+    }
+  });
+
+  it('fiche et liste des professionnels : conditions acceptées exigées', async () => {
+    const m = models({
+      User: {
+        findOne: jest.fn(async () => null),
+        findAll: jest.fn(async () => [{ id_user: 17, prenom: 'Amina', nom: 'Bénali' }]),
+      },
+    });
+    await request(app(m)).get('/api/og/professionnels/17');
+    expect(m.User.findOne.mock.calls[0][0].where).toMatchObject({ accepte_conditions: true });
+    const res = await request(app(m)).get('/api/og/liste/professionnels');
+    expect(res.status).toBe(200);
+    expect(m.User.findAll.mock.calls[0][0].where).toMatchObject({ accepte_conditions: true, profil_public: true });
+  });
+
+  it('plan du site : professionnels avec conditions acceptées', () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../routes/sitemapRoutes.js'), 'utf8');
+    expect(src).toMatch(/statut: 'actif', accepte_conditions: true, id_type_user: \{ \[Op\.in\]: PROFESSIONAL_TYPE_IDS \}/);
+  });
+});

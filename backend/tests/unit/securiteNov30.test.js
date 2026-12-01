@@ -56,3 +56,24 @@ describe('5 : changement d’e-mail', () => {
     expect(r).not.toMatch(/router\.get\('\/confirm-email-change\/:token'/);
   });
 });
+
+/** Analyse de sécurité des ajouts (2026-11-30, points 1 et 4) */
+describe('Liens d’achat : le nom ne peut pas imiter Tala DZ', () => {
+  const { lireLiensAchat } = require('../../utils/venteEnLigne');
+  const url = 'https://www.amazon.fr/dp/123';
+  it.each(['Acheter sur Tala DZ Boutique', 'taladz', 'THALA-DZ', 'ثالا', 'Тala DZ'])('« %s » refusé', (libelle) => {
+    expect(() => lireLiensAchat([{ libelle, url }])).toThrow(/Tala DZ/);
+  });
+  it('noms ordinaires acceptés', () => {
+    expect(lireLiensAchat([{ libelle: 'Amazon', url }, { libelle: 'Librairie Tala', url: 'https://librairie.dz/x' }]))
+      .toEqual([{ libelle: 'Amazon', url }, { libelle: 'Librairie Tala', url: 'https://librairie.dz/x' }]);
+  });
+});
+
+describe('Copie des photos Wikimedia : sans redirection, taille vérifiée avant téléchargement', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../../migrations/20261239-photos-wikimedia-reprise.js'), 'utf8');
+  it('redirect error et content-length', () => {
+    expect(src).toMatch(/redirect: 'error'/);
+    expect(src).toMatch(/content-length/);
+  });
+});
