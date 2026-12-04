@@ -9,6 +9,7 @@ Dossier de travail pour le développement de l'application mobile du module patr
 | [SUJET.md](SUJET.md) | Ce que fait l'application, étape par étape, avec ce qui est attendu à chaque étape |
 | [API.md](API.md) | Les adresses du serveur Tala DZ utilisées par l'application, avec des réponses réelles |
 | [OUTILS.md](OUTILS.md) | Les technologies et modules à utiliser, et comment démarrer |
+| [tp/](tp/README.md) | **10 travaux pratiques pas à pas** (débutant), du premier écran à la version de test |
 
 ## L'application en une phrase
 

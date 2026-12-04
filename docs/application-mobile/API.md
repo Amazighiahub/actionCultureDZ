@@ -11,7 +11,7 @@ qui n'ont pas mis l'application à jour.
 | En-tête | Valeur | Pourquoi |
 |---|---|---|
 | `X-Client` | `taladz-mobile` | Le serveur reconnaît l'application. **Obligatoire pour toute demande qui écrit** (POST, PUT, DELETE). |
-| `Accept-Language` | `fr`, `ar` ou `tz` | Langue des noms et des textes renvoyés. |
+| `Accept-Language` | `fr`, `ar`, `tz-ltn` (tamazight en lettres latines) ou `tz-tfng` (tifinagh) | Langue des noms et des textes renvoyés. Un autre code donne le français. |
 | `Authorization` | `Bearer <accessToken>` | Seulement quand la personne est connectée (voir « Connexion »). |
 | `Content-Type` | `application/json` | Pour les demandes qui envoient des données. |
 
@@ -171,7 +171,7 @@ message reçu.
 | Action | Demande | Corps |
 |---|---|---|
 | Lister mes parcours | `GET /parcours/my/list` | — |
-| Créer un parcours | `POST /parcours` | `{ "nom": "Week-end dans les Aurès", "description": { "fr": "…" }, "duree_estimee": 240, "difficulte": "facile" }` |
+| Créer un parcours (avec ses étapes, en une fois) | `POST /parcours` | `{ "nom": "Week-end dans les Aurès", "description": { "fr": "…" }, "duree_estimee": 240, "difficulte": "facile", "etapes": [{ "id_lieu": 719 }, { "id_lieu": 12 }] }` |
 | Voir un parcours | `GET /parcours/{id}` | — |
 | Le modifier | `PUT /parcours/{id}` | mêmes champs |
 | Le supprimer | `DELETE /parcours/{id}` | — |
@@ -181,6 +181,23 @@ message reçu.
 | Carte du parcours | `GET /parcours/{id}/map` | — |
 
 Créer ou modifier un parcours demande un compte dont l'e-mail est vérifié.
+
+Réponse d'un parcours (création, ajout d'étape, lecture) : les noms des champs sont ceux de la base.
+
+```json
+{
+  "id_parcours": 4,
+  "nom_parcours": "Week-end dans les Aurès",
+  "duree_estimee": 240,
+  "difficulte": "facile",
+  "Etapes": [
+    { "id_parcours_lieu": 9, "id_lieu": 719, "ordre": 1, "Lieu": { "id_lieu": 719, "nom": "Canyon du Ghoufi", "latitude": "35.04915300", "longitude": "6.16725000" } }
+  ]
+}
+```
+
+Pour changer l'ordre, envoyer les `id_parcours_lieu` des étapes (pas les `id_lieu`). Les étapes d'un
+parcours ne peuvent être que des sites publiés : sinon, réponse 400.
 
 ## Bonnes pratiques
 
