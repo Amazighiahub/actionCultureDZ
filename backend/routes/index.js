@@ -511,6 +511,8 @@ const initRoutes = (models, authMiddleware) => {
     { path: '/stats', init: initStatsRoutes, args: [models, authMiddleware] },
     // Section Tamazight : page publique, données ouvertes, relecture (2026-11-20)
     { path: '/tamazight', init: require('./tamazightRoutes'), args: [models, authMiddleware] },
+    // Patrimoine vivant (patrimoine culturel immatériel), fiche du ministère (2026-12-04)
+    { path: '/patrimoine-vivant', init: require('./patrimoineVivantRoutes'), args: [models, authMiddleware] },
     { path: '/contact', init: require('./contactRoutes'), args: [] },
     // ========================================================================
     // ROUTES ADMIN - AJOUT

@@ -505,7 +505,8 @@
     "{l1} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)": "{l1}: enter your PayPal link (paypal.me/… or paypal.com/…)",
     "{l1} : adresse invalide": "{l1}: invalid address",
     "Montant : entre {n1} et {n2} € pour cette commande": "Amount: between {n1} and {n2} € for this order",
-    "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "The seller set the amount for “{t1}”: {t2} €. You can cancel if you do not agree."
+    "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "The seller set the amount for “{t1}”: {t2} €. You can cancel if you do not agree.",
+    "Champs obligatoires à remplir avant la publication : {t1}": "Required fields to fill in before publishing: {t1}"
   },
   "_libelles": {
     "Adresse": "Address",
@@ -692,5 +693,12 @@
   "Prix pour l’étranger : de 0,01 à 100000 €": "Price for abroad: from 0.01 to 100000 €",
   "5 liens d’achat au plus": "5 purchase links at most",
   "Cette résidence n’est pas un choix du formulaire": "This residence is not one of the form’s choices",
-  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)": "Payment already received: first untick “Payment received”, then change the residence (the amount will be recalculated)"
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)": "Payment already received: first untick “Payment received”, then change the residence (the amount will be recalculated)",
+  "Fiche introuvable": "Record not found",
+  "La désignation (DESI) est obligatoire": "The designation (DESI) is required",
+  "Une fiche ne peut pas faire partie d’elle-même": "A record cannot be part of itself",
+  "Élément composé introuvable (ECOMP)": "Composite element not found (ECOMP)",
+  "Boucle entre deux fiches (ECOMP)": "Loop between two records (ECOMP)",
+  "Publication impossible sans le consentement (écrit ou oral) de la communauté": "Cannot publish without the community's consent (written or oral)",
+  "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "Cannot publish: the record has a usage restriction (RESTR field)"
 }

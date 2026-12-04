@@ -141,6 +141,10 @@ const AdminPatrimoineTab: React.FC = () => {
             <RefreshCw className="h-4 w-4 me-2" />
             {t('common.refresh', 'Actualiser')}
           </Button>
+          {/* Fiches du patrimoine immatériel (2026-12-04) */}
+          <Button variant="secondary" onClick={() => navigate('/admin/patrimoine-vivant')}>
+            {t('patrimoineVivant.admin.titre', 'Patrimoine vivant : fiches')}
+          </Button>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IdCard, Menu, X, MapPin, Calendar, Palette, Hammer, Info, User, LogOut, Shield, UserCheck, BookOpen, Film, Music, FileText, Beaker, Landmark, Building2, Trees, Compass, Utensils, Store, Library, Users, ShoppingBag, PlusCircle, Map as MapIcon, Search, Languages } from 'lucide-react';
+import { IdCard, Menu, X, MapPin, Calendar, Palette, Hammer, Info, User, LogOut, Shield, UserCheck, BookOpen, Film, Music, FileText, Beaker, Landmark, Building2, Trees, Compass, Utensils, Store, Library, Users, ShoppingBag, PlusCircle, Map as MapIcon, Search, Languages, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -183,6 +183,8 @@ const Header = () => {
       { to: '/patrimoine?type=ville_village', label: t('patrimoine.types.ville_village', 'Villes historiques'), icon: Compass },
       { to: '/patrimoine?type=edifice_religieux', label: t('patrimoine.types.edifice_religieux', 'Édifices religieux'), icon: Landmark },
       { to: '/patrimoine/services', label: t('servicesVisiteurs.menu', 'Services aux visiteurs'), icon: Store },
+      // Patrimoine vivant : pratiques, savoir-faire, fêtes, musiques (2026-12-04)
+      { to: '/patrimoine-vivant', label: t('patrimoineVivant.menu', 'Patrimoine vivant'), icon: Sparkles },
     ],
     '/artisanat': [
       { to: '/artisanat', label: t('common.all', 'Tous') },

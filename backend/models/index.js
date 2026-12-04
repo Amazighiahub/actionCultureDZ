@@ -309,6 +309,12 @@ const loadModels = (sequelize) => {
   const commandeModel = loadModelSafely('./misc/commande', 'Commande', sequelize);
   if (commandeModel) models.Commande = commandeModel;
 
+  // Patrimoine vivant (patrimoine culturel immatériel), 2026-12-04
+  const patrimoineVivantModel = loadModelSafely('./patrimoineVivant/patrimoineVivant', 'PatrimoineVivant', sequelize);
+  if (patrimoineVivantModel) models.PatrimoineVivant = patrimoineVivantModel;
+  const patrimoineVivantLienModel = loadModelSafely('./patrimoineVivant/patrimoineVivantLien', 'PatrimoineVivantLien', sequelize);
+  if (patrimoineVivantLienModel) models.PatrimoineVivantLien = patrimoineVivantLienModel;
+
   // 14. QR Code
   const qrCodeModel = loadModelSafely('./misc/qrCode', 'QRCode', sequelize);
   if (qrCodeModel) models.QRCode = qrCodeModel;

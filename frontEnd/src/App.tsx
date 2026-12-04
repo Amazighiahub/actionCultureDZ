@@ -42,6 +42,12 @@ const Artisanat = React.lazy(() => import('./pages/Artisanat'));
 const Gastronomie = React.lazy(() => import('./pages/Gastronomie'));
 // Section Tamazight et données ouvertes (2026-11-20)
 const Tamazight = React.lazy(() => import('./pages/Tamazight'));
+// Patrimoine vivant (patrimoine culturel immatériel), fiche du ministère (2026-12-04)
+const PatrimoineVivant = React.lazy(() => import('./pages/PatrimoineVivant'));
+const PatrimoineVivantDetail = React.lazy(() => import('./pages/PatrimoineVivantDetail'));
+const PatrimoineVivantAdmin = React.lazy(() => import('./pages/admin/PatrimoineVivantAdmin'));
+const PatrimoineVivantForm = React.lazy(() => import('./pages/admin/PatrimoineVivantForm'));
+const FicheMinistere = React.lazy(() => import('./pages/admin/FicheMinistere'));
 const DonneesOuvertes = React.lazy(() => import('./pages/DonneesOuvertes'));
 const ServicesVisiteurs = React.lazy(() => import('./pages/ServicesVisiteurs'));
 const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
@@ -223,6 +229,8 @@ const App = () => (
             <Route path="/organisations/:id" element={<ErrorBoundary><OrganisationVitrine /></ErrorBoundary>} />
             <Route path="/a-propos" element={<ErrorBoundary><APropos /></ErrorBoundary>} />
             <Route path="/tamazight" element={<ErrorBoundary><Tamazight /></ErrorBoundary>} />
+            <Route path="/patrimoine-vivant" element={<ErrorBoundary><PatrimoineVivant /></ErrorBoundary>} />
+            <Route path="/patrimoine-vivant/:id" element={<ErrorBoundary><PatrimoineVivantDetail /></ErrorBoundary>} />
             <Route path="/donnees-ouvertes" element={<ErrorBoundary><DonneesOuvertes /></ErrorBoundary>} />
             <Route path="/auth" element={<Auth />} />
             {/* Redirects SEO : anciennes URLs PascalCase → lowercase */}
@@ -456,6 +464,12 @@ const App = () => (
             <Route path="/Notifications" element={<Navigate to="/notifications" replace />} />
             <Route path="/notifications/Preferences" element={<Navigate to="/notifications/preferences" replace />} />
             
+            {/* Patrimoine vivant - Admin (2026-12-04) */}
+            <Route path="/admin/patrimoine-vivant" element={<AdminRoute><PatrimoineVivantAdmin /></AdminRoute>} />
+            <Route path="/admin/patrimoine-vivant/ajouter" element={<AdminRoute><PatrimoineVivantForm /></AdminRoute>} />
+            <Route path="/admin/patrimoine-vivant/modifier/:id" element={<AdminRoute><PatrimoineVivantForm /></AdminRoute>} />
+            <Route path="/admin/patrimoine-vivant/:id/fiche" element={<AdminRoute><FicheMinistere /></AdminRoute>} />
+
             {/* Routes de gestion du patrimoine - Admin */}
             <Route
               path="/admin/patrimoine/ajouter"

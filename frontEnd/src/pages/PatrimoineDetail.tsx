@@ -52,6 +52,7 @@ import type { TypePatrimoine } from '@/utils/typesPatrimoine';
 import { useChangementLangue } from '@/hooks/useChangementLangue';
 import { mentionCredit } from '@/utils/creditPhoto';
 import { OeuvresLieesLieu, DeLaRegion } from '@/components/patrimoine/OeuvresEtRegion';
+import { PatrimoineVivantIci } from '@/components/patrimoineVivant/PatrimoineVivantIci';
 import { saisieEnAttente } from '@/hooks/useSaisieConservee';
 import ContenuIntrouvable from '@/components/shared/ContenuIntrouvable';
 import { useUtilisateurOptionnel } from '@/providers/PermissionsProvider';
@@ -1038,6 +1039,7 @@ const PatrimoineDetail = () => {
             </div>}
 
             <div className="mt-6 space-y-6">
+              <PatrimoineVivantIci lieuId={site.id_lieu} />
               <OeuvresLieesLieu lieuId={site.id_lieu} />
               {(site.wilaya?.id_wilaya || site.Commune?.Daira?.Wilaya?.id_wilaya) && (
                 <DeLaRegion

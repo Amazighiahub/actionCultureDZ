@@ -505,7 +505,8 @@
     "{l1} : indiquez votre lien PayPal (paypal.me/… ou paypal.com/…)": "{l1}: أدخلوا رابط PayPal الخاص بكم (paypal.me/… أو paypal.com/…)",
     "{l1} : adresse invalide": "{l1}: عنوان غير صالح",
     "Montant : entre {n1} et {n2} € pour cette commande": "المبلغ: بين {n1} و{n2} € لهذا الطلب",
-    "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "حدّد البائع مبلغ « {t1} »: {t2} €. يمكنكم الإلغاء إذا لم توافقوا."
+    "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "حدّد البائع مبلغ « {t1} »: {t2} €. يمكنكم الإلغاء إذا لم توافقوا.",
+    "Champs obligatoires à remplir avant la publication : {t1}": "حقول إلزامية يجب ملؤها قبل النشر: {t1}"
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -692,5 +693,12 @@
   "Prix pour l’étranger : de 0,01 à 100000 €": "السعر للخارج: من 0,01 إلى 100000 €",
   "5 liens d’achat au plus": "5 روابط شراء على الأكثر",
   "Cette résidence n’est pas un choix du formulaire": "مكان الإقامة هذا ليس من خيارات الاستمارة",
-  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)": "تم استلام الدفع: أزيلوا أولًا علامة « تم استلام الدفع »، ثم غيّروا مكان الإقامة (سيُعاد حساب المبلغ)"
+  "Paiement déjà reçu : décochez d’abord « Paiement reçu », puis changez la résidence (le montant sera recalculé)": "تم استلام الدفع: أزيلوا أولًا علامة « تم استلام الدفع »، ثم غيّروا مكان الإقامة (سيُعاد حساب المبلغ)",
+  "Fiche introuvable": "البطاقة غير موجودة",
+  "La désignation (DESI) est obligatoire": "التسمية (DESI) إلزامية",
+  "Une fiche ne peut pas faire partie d’elle-même": "لا يمكن أن تكون البطاقة جزءًا من نفسها",
+  "Élément composé introuvable (ECOMP)": "العنصر المركب غير موجود (ECOMP)",
+  "Boucle entre deux fiches (ECOMP)": "حلقة بين بطاقتين (ECOMP)",
+  "Publication impossible sans le consentement (écrit ou oral) de la communauté": "لا يمكن النشر دون موافقة المجتمع (كتابية أو شفوية)",
+  "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "لا يمكن النشر: للبطاقة قيد استعمال (الحقل RESTR)"
 }

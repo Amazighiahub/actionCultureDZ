@@ -16,6 +16,7 @@ const Footer = () => {
       links: [
         { label: t('header.nav.events'), href: '/evenements' },
         { label: t('header.nav.heritage'), href: '/patrimoine' },
+        { label: t('patrimoineVivant.menu', 'Patrimoine vivant'), href: '/patrimoine-vivant' },
         { label: t('header.nav.works'), href: '/oeuvres' },
         { label: t('header.nav.crafts'), href: '/artisanat' },
         { label: t('professionnels.menu', 'Professionnels'), href: '/professionnels' },
