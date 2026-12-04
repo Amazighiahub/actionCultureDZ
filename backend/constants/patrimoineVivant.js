@@ -135,7 +135,12 @@ const CONSENTEMENTS = [
   v('ecrit', 'Consentement écrit', 'موافقة كتابية', 'Written consent'),
   v('oral', 'Consentement oral', 'موافقة شفوية', 'Oral consent'),
   v('non_obtenu', 'Consentement pas encore obtenu', 'لم يتم الحصول على الموافقة بعد', 'Consent not yet obtained'),
+  // 2026-12-05, demande de la responsable : pour un élément pratiqué dans tout le pays (couscous, raï…), aucune
+  // communauté précise ne peut donner son accord. Ce choix ne couvre jamais des personnes nommées (PRAT).
+  v('partage', 'Élément partagé par toute l’Algérie (pas de communauté précise)', 'عنصر مشترك بين كل الجزائريين (دون جماعة محددة)', 'Element shared across Algeria (no specific community)'),
 ];
+/** Consentements qui permettent la publication */
+const CONSENTEMENTS_PUBLIABLES = ['ecrit', 'oral', 'partage'];
 
 /**
  * RESTR — restrictions d'utilisation. Seule « aucune » permet la publication sur le site : les autres gardent
@@ -194,6 +199,6 @@ const codes = (liste) => liste.map((x) => x.code);
 module.exports = {
   RAPPORTS, INDEX_THESAURUS, estCodeTypologie,
   UNITES_ETUDE, DOMAINES, INSCRIPTIONS_UNESCO, LANGUES_PRATIQUE, VARIANTES_TAMAZIGHT, ETATS, MENACES_PRATIQUE,
-  MENACES_TRANSMISSION, IMPORTANCES, PARTICIPATIONS, CONSENTEMENTS, RESTRICTIONS, RESTRICTION_PUBLIABLE,
+  MENACES_TRANSMISSION, IMPORTANCES, PARTICIPATIONS, CONSENTEMENTS, CONSENTEMENTS_PUBLIABLES, RESTRICTIONS, RESTRICTION_PUBLIABLE,
   TYPES_SOURCES, STATUTS, TYPES_LIENS, codes,
 };

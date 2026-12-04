@@ -105,6 +105,14 @@ describe('publication', () => {
     expect(pv.refusPublication({ ...FICHE_N1, consentement: 'non_obtenu' }, [])).toMatch(/consentement/);
     expect(pv.refusPublication({ ...FICHE_N1, restriction: 'publication_interdite' }, [])).toMatch(/restriction/);
   });
+  test('élément partagé par tout le pays (couscous…) : publiable, sauf si des personnes sont nommées', () => {
+    expect(R.CONSENTEMENTS.map((c) => c.code)).toContain('partage');
+    for (const c of R.CONSENTEMENTS) expect(c.code.length).toBeLessThanOrEqual(12); // colonne STRING(12)
+    expect(pv.refusPublication({ ...FICHE_N1, consentement: 'partage' }, [])).toBeNull();
+    expect(pv.refusPublication({ ...FICHE_N1, consentement: 'partage', praticiens: '  ' }, [])).toBeNull();
+    expect(pv.refusPublication({ ...FICHE_N1, consentement: 'partage', praticiens: 'BENALI Fatma (cuisinière)' }, [])).toMatch(/PRAT/);
+    expect(pv.completude({ ...FICHE_N1, consentement: 'partage' }, []).n2).not.toContain('CONCO');
+  });
   test('complétude : N1 ⊂ N2', () => {
     const c = pv.completude(FICHE_N1, []);
     expect(c.n1).toEqual(expect.arrayContaining(['BIBLIO', 'PARCO', 'PHOT']));

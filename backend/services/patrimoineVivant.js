@@ -6,7 +6,8 @@
  * Règles :
  * - une fiche n'est publique que publiée ET sans restriction (RESTR = « aucune ») : une pratique secrète ou sacrée
  *   reste réservée à la modération (art. 13 de la Convention de 2003) ;
- * - la publication exige les champs obligatoires de la fiche N1 et un consentement écrit ou oral ;
+ * - la publication exige les champs obligatoires de la fiche N1 et un consentement écrit ou oral (ou, pour un
+ *   élément pratiqué dans tout le pays, « élément partagé », sans personne nommée) ;
  * - jamais publics : personnes ressources (coordonnées), observations, document de consentement, détenteurs,
  *   audios sans accord de la personne enregistrée ;
  * - chaque étape de validation est datée (rédacteur, pré-validation, validation finale, publication, mise à jour).
@@ -247,7 +248,11 @@ function completude(f, liens = []) {
 function refusPublication(f, liens) {
   const manque = completude(f, liens).n1.filter((c) => !['PHOT', 'BIBLIO', 'PARCO', 'COOR'].includes(c));
   if (manque.length) return `Champs obligatoires à remplir avant la publication : ${manque.join(', ')}`;
-  if (!['ecrit', 'oral'].includes(f.consentement)) return 'Publication impossible sans le consentement (écrit ou oral) de la communauté';
+  if (!R.CONSENTEMENTS_PUBLIABLES.includes(f.consentement)) return 'Publication impossible sans le consentement (écrit ou oral) de la communauté';
+  // « Élément partagé » : pas de communauté précise, mais des personnes nommées gardent leur propre droit
+  if (f.consentement === 'partage' && texteLisible(f.praticiens).trim()) {
+    return 'Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral';
+  }
   if (f.restriction !== R.RESTRICTION_PUBLIABLE) return 'Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)';
   return null;
 }

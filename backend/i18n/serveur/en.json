@@ -700,5 +700,6 @@
   "Élément composé introuvable (ECOMP)": "Composite element not found (ECOMP)",
   "Boucle entre deux fiches (ECOMP)": "Loop between two records (ECOMP)",
   "Publication impossible sans le consentement (écrit ou oral) de la communauté": "Cannot publish without the community's consent (written or oral)",
-  "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "Cannot publish: the record has a usage restriction (RESTR field)"
+  "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "Cannot publish: the record has a usage restriction (RESTR field)",
+  "Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral": "Shared element: practitioners are named (PRAT), their written or oral consent is required"
 }

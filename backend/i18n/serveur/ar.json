@@ -700,5 +700,6 @@
   "Élément composé introuvable (ECOMP)": "العنصر المركب غير موجود (ECOMP)",
   "Boucle entre deux fiches (ECOMP)": "حلقة بين بطاقتين (ECOMP)",
   "Publication impossible sans le consentement (écrit ou oral) de la communauté": "لا يمكن النشر دون موافقة المجتمع (كتابية أو شفوية)",
-  "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "لا يمكن النشر: للبطاقة قيد استعمال (الحقل RESTR)"
+  "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "لا يمكن النشر: للبطاقة قيد استعمال (الحقل RESTR)",
+  "Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral": "عنصر مشترك: هناك ممارسون مذكورون بالاسم (PRAT)، ويجب الحصول على موافقتهم الكتابية أو الشفوية"
 }
