@@ -182,12 +182,8 @@ const App = () => (
     <DirectionComposants>
     <TooltipProvider>
       <PermissionsProvider>
-        <BrowserRouter
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
-        >
+        {/* React Router 7 (2026-12-04, failles de la version 6) : les réglages « v7_ » sont devenus le comportement normal */}
+        <BrowserRouter>
            {/* Gestionnaire de persistance de langue */}
            <LanguagePersistenceManager />
           {/* Gestionnaire RTL */}
