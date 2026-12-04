@@ -168,6 +168,17 @@ describe('branchement', () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '../../routes/index.js'), 'utf8');
     expect(src).toMatch(/path: '\/patrimoine-vivant', init: require\('\.\/patrimoineVivantRoutes'\)/);
   });
+  test('adresses à numéro : le filtre reconnaît les chiffres (avant : « (\\d+) » devenu « (d+) »)', () => {
+    const pathToRegexp = require('path-to-regexp'); // version d'Express 4 (0.1.x) : la fonction elle-même
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../routes/patrimoineVivantRoutes.js'), 'utf8');
+    const chemins = [...src.matchAll(/router\.\w+\('([^']+)'/g)].map((m) => eval(`'${m[1]}'`)); // eslint-disable-line no-eval
+    expect(chemins).toContain('/:id(\\d+)');
+    expect(pathToRegexp('/:id(\\d+)').test('/12')).toBe(true);
+    expect(pathToRegexp('/cible/:type(lieu|evenement|oeuvre)/:id(\\d+)').test('/cible/lieu/7')).toBe(true);
+    for (const c of chemins.filter((x) => x.includes(':id'))) {
+      expect(pathToRegexp(c).test(c.replace(':id(\\d+)', '42').replace(':type(lieu|evenement|oeuvre)', 'lieu'))).toBe(true);
+    }
+  });
   test('migration rejouable : tables créées une fois', async () => {
     const migration = require('../../migrations/20261241-patrimoine-vivant');
     const Sequelize = require('sequelize');

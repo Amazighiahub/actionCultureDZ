@@ -36,17 +36,17 @@ const initPatrimoineVivantRoutes = (models, authMiddleware) => {
   // Modération (avant « /:id » pour ne pas être prise pour une fiche)
   router.get('/admin/liste', authenticate, moderation, repondre((req) => pv.liste(models, req.query, { admin: true, statut: req.query.statut })));
   router.get('/admin/cibles', authenticate, moderation, repondre((req) => pv.chercherCibles(models, req.query.type, req.query.q)));
-  router.get('/admin/:id(\d+)', authenticate, moderation, repondre((req) => pv.fiche(models, req.params.id, { admin: true })));
-  router.get('/admin/:id(\d+)/ministere', authenticate, moderation, repondre((req) => pv.ficheMinistere(models, req.params.id, req.query.niveau)));
+  router.get('/admin/:id(\\d+)', authenticate, moderation, repondre((req) => pv.fiche(models, req.params.id, { admin: true })));
+  router.get('/admin/:id(\\d+)/ministere', authenticate, moderation, repondre((req) => pv.ficheMinistere(models, req.params.id, req.query.niveau)));
   router.post('/admin', authenticate, moderation, vider, repondre((req) => pv.creer(models, req.body, req.user.id_user)));
-  router.put('/admin/:id(\d+)', authenticate, moderation, vider, repondre((req) => pv.modifier(models, req.params.id, req.body, req.user.id_user)));
-  router.patch('/admin/:id(\d+)/statut', authenticate, moderation, vider,
+  router.put('/admin/:id(\\d+)', authenticate, moderation, vider, repondre((req) => pv.modifier(models, req.params.id, req.body, req.user.id_user)));
+  router.patch('/admin/:id(\\d+)/statut', authenticate, moderation, vider,
     repondre((req) => pv.changerStatut(models, req.params.id, req.body?.statut, req.user.id_user, { institution: req.body?.institution })));
-  router.delete('/admin/:id(\d+)', authenticate, moderation, vider, repondre((req) => pv.supprimer(models, req.params.id, req.user.id_user)));
+  router.delete('/admin/:id(\\d+)', authenticate, moderation, vider, repondre((req) => pv.supprimer(models, req.params.id, req.user.id_user)));
 
   router.get('/', publicHttpCache(120), repondre((req) => pv.liste(models, req.query)));
-  router.get('/cible/:type(lieu|evenement|oeuvre)/:id(\d+)', publicHttpCache(300), repondre((req) => pv.parCible(models, req.params.type, req.params.id)));
-  router.get('/:id(\d+)', publicHttpCache(300), repondre((req) => pv.fiche(models, req.params.id)));
+  router.get('/cible/:type(lieu|evenement|oeuvre)/:id(\\d+)', publicHttpCache(300), repondre((req) => pv.parCible(models, req.params.type, req.params.id)));
+  router.get('/:id(\\d+)', publicHttpCache(300), repondre((req) => pv.fiche(models, req.params.id)));
 
   return router;
 };
