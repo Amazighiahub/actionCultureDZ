@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { useConfirmation } from '@/hooks/useConfirmation';
 import { useReferentielPV } from '@/hooks/usePatrimoineVivant';
 import { useWilayas, useDairas, useCommunes, formatWilayaName } from '@/hooks/useGeographie';
 import { uploadService } from '@/services/upload.service';
@@ -122,6 +123,7 @@ const PatrimoineVivantForm: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { toast } = useToast();
+  const { confirmer, fenetreConfirmation } = useConfirmation();
   const { ref, index } = useReferentielPV();
   const { wilayas } = useWilayas();
   const [f, setF] = useState<Fiche>(VIDE);
@@ -205,7 +207,7 @@ const PatrimoineVivantForm: React.FC = () => {
   };
 
   const supprimer = async () => {
-    if (!idNum || !window.confirm(t('patrimoineVivant.form.confirmerSuppression', 'Supprimer définitivement cette fiche ?'))) return;
+    if (!idNum || !(await confirmer({ titre: t('patrimoineVivant.form.confirmerSuppression', 'Supprimer définitivement cette fiche ?'), variante: 'destructive' }))) return;
     const r = await patrimoineVivantService.supprimer(idNum);
     if (r.success) navigate('/admin/patrimoine-vivant');
     else toast({ title: t('common.error', 'Erreur'), description: r.error, variant: 'destructive' });
@@ -651,6 +653,7 @@ const PatrimoineVivantForm: React.FC = () => {
           )}
         </div>
       </main>
+      {fenetreConfirmation}
       <Footer />
     </div>
   );
