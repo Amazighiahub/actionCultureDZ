@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render as rtlRender, screen, within } from '@testing-library/react';
+import { act, render as rtlRender, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import type { PatrimoineBlock, PagePatrimoine } from '@/services/patrimoineArticles.service';
@@ -64,7 +64,8 @@ describe('SectionEnrichissable — articles de la section', () => {
       </MemoryRouter>
     );
     await userEvent.click(screen.getByRole('button', { name: /Écrire un article/ }));
-    expect(screen.getByTestId('adresse')).toHaveTextContent('/ajouter-oeuvre?lieu=67&section=gastronomie');
+    // La navigation suit le clic : attendre l'adresse (instable sur un runner chargé, 2026-12-04)
+    await waitFor(() => expect(screen.getByTestId('adresse')).toHaveTextContent('/ajouter-oeuvre?lieu=67&section=gastronomie'));
   });
 
   test('cartes « En savoir plus » vers l’article complet, avec l’état de validation', () => {
