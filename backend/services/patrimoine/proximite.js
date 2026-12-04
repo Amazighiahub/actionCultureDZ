@@ -1,0 +1,110 @@
+/**
+ * Sites et villages proches d'une position (application mobile, 2026-12-04).
+ *
+ * Avant (GET /patrimoine/mobile/nearby) : seulement parmi les 500 sites ajoutés le plus récemment,
+ * dans le désordre, sans la distance. Ici : tous les sites publiés, cherchés par la base dans un carré
+ * autour de la position (rapide), puis triés du plus proche au plus loin, avec la distance en km,
+ * la commune, la wilaya et une photo.
+ *
+ * Villes et villages proches : les communes n'ont pas de coordonnées ; une commune est « proche » quand
+ * elle a au moins un site dans le rayon, à la distance de son site le plus proche. Ce sont justement
+ * les villages qui ont quelque chose à visiter.
+ */
+const { texteLisible } = require('../../helpers/i18n');
+const AppError = require('../../utils/appError');
+
+const RAYON_MAX_KM = 200;
+const LIMITE_MAX = 50;
+/** Sites lus au plus pour grouper les communes (les plus proches d'abord) */
+const LECTURE_MAX = 300;
+const KM_PAR_DEGRE = 111.32;
+
+/** Nombre lu dans la demande, borné ; `defaut` si vide ; erreur 400 (message `erreur`) si absent ou hors bornes */
+function nombre(v, { min, max, defaut, erreur }) {
+  if (v === undefined || v === null || v === '') {
+    if (defaut === undefined) throw AppError.badRequest(erreur);
+    return defaut;
+  }
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max) throw AppError.badRequest(erreur);
+  return n;
+}
+
+/** Lit latitude, longitude, rayon (km, 20 par défaut) et limite (20 par défaut) de la demande */
+function lireDemande(q = {}) {
+  return {
+    lat: nombre(q.latitude ?? q.lat, { min: -90, max: 90, erreur: 'Position invalide : latitude de -90 à 90 requise' }),
+    lng: nombre(q.longitude ?? q.lng, { min: -180, max: 180, erreur: 'Position invalide : longitude de -180 à 180 requise' }),
+    rayonKm: nombre(q.rayon ?? q.radius, { min: 0.1, max: RAYON_MAX_KM, defaut: 20, erreur: 'Rayon invalide : de 0,1 à 200 km' }),
+    limite: Math.round(nombre(q.limite ?? q.limit, { min: 1, max: LIMITE_MAX, defaut: 20, erreur: 'Limite invalide : de 1 à 50' })),
+  };
+}
+
+const arrondi = (n) => Math.round(Number(n) * 10) / 10;
+
+/**
+ * @returns {Promise<{ sites: object[], communes: object[] }>}
+ */
+async function lieuxProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr') {
+  // Carré autour de la position : la base écarte tout de suite les sites lointains
+  const dLat = rayonKm / KM_PAR_DEGRE;
+  const dLng = rayonKm / (KM_PAR_DEGRE * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
+  // Photo cherchée seulement pour les sites gardés (après tri et limite), pas pour tout le carré
+  const lignes = await sequelize.query(`
+    SELECT t.*,
+           (SELECT m.url FROM lieu_medias m WHERE m.id_lieu = t.id_lieu AND m.type = 'image' ORDER BY m.id LIMIT 1) AS photo
+    FROM (
+    SELECT l.id_lieu, l.nom, l.typePatrimoine, l.latitude, l.longitude,
+           c.id_commune, c.nom AS commune_ar, c.commune_name_ascii AS commune,
+           w.id_wilaya, w.nom AS wilaya_ar, w.wilaya_name_ascii AS wilaya,
+           (6371 * 2 * ASIN(SQRT(
+              POW(SIN(RADIANS(l.latitude - :lat) / 2), 2)
+              + COS(RADIANS(:lat)) * COS(RADIANS(l.latitude)) * POW(SIN(RADIANS(l.longitude - :lng) / 2), 2)
+           ))) AS distance_km
+    FROM lieu l
+    LEFT JOIN communes c ON c.id_commune = l.communeId
+    LEFT JOIN dairas d ON d.id_daira = c.dairaId
+    LEFT JOIN wilayas w ON w.id_wilaya = d.wilayaId
+    WHERE l.statut = 'publie' AND l.id_lieu_parent IS NULL
+      AND l.latitude BETWEEN :latMin AND :latMax
+      AND l.longitude BETWEEN :lngMin AND :lngMax
+    HAVING distance_km <= :rayon
+    ORDER BY distance_km ASC
+    LIMIT ${LECTURE_MAX}
+    ) t
+    ORDER BY t.distance_km ASC`, {
+    replacements: { lat, lng, rayon: rayonKm, latMin: lat - dLat, latMax: lat + dLat, lngMin: lng - dLng, lngMax: lng + dLng },
+    type: sequelize.QueryTypes.SELECT,
+  });
+
+  const enArabe = String(lang).startsWith('ar');
+  const nomCommune = (l) => (enArabe && l.commune_ar ? l.commune_ar : l.commune) || null;
+  const nomWilaya = (l) => (enArabe && l.wilaya_ar ? l.wilaya_ar : l.wilaya) || null;
+
+  const sites = lignes.slice(0, limite).map((l) => ({
+    id_lieu: Number(l.id_lieu),
+    nom: texteLisible(l.nom, lang),
+    type: l.typePatrimoine,
+    latitude: Number(l.latitude),
+    longitude: Number(l.longitude),
+    distance_km: arrondi(l.distance_km),
+    commune: nomCommune(l),
+    wilaya: nomWilaya(l),
+    photo: l.photo || null,
+  }));
+
+  const parCommune = new Map();
+  for (const l of lignes) {
+    if (!l.id_commune) continue;
+    const c = parCommune.get(l.id_commune);
+    if (c) { c.nb_sites += 1; continue; }
+    // Lignes triées par distance : la première vue est le site le plus proche de la commune
+    parCommune.set(l.id_commune, {
+      id_commune: Number(l.id_commune), nom: nomCommune(l), wilaya: nomWilaya(l),
+      distance_km: arrondi(l.distance_km), nb_sites: 1,
+    });
+  }
+  return { sites, communes: [...parCommune.values()].slice(0, limite) };
+}
+
+module.exports = { lireDemande, lieuxProches, RAYON_MAX_KM, LIMITE_MAX };

@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { estClientNatif } = require('../utils/clientNatif');
 
 /**
  * CSRF Protection — Double Submit Cookie pattern
@@ -70,6 +71,10 @@ function csrfVerifier(req, res, next) {
   const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
 
   if (safeMethods.includes(req.method)) {
+    return next();
+  }
+  // Application mobile : ni Origin ni cookie de connexion, rien qu'un site piégé pourrait utiliser
+  if (estClientNatif(req)) {
     return next();
   }
 

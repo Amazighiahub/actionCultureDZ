@@ -1,3 +1,5 @@
+> ⚠️ **Remplacé le 2026-12-04 par [docs/application-mobile/](../application-mobile/README.md)** : bonne adresse du serveur (`https://taladz.com/api/v1`), sites et villages proches, parcours, connexion de l'application. Ce sujet est gardé pour mémoire.
+
 # TP Mobile — Application Patrimoine Algérien
 ## « Explore Algérie » — Application React Native / Expo
 

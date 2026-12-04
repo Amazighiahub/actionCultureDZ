@@ -11,6 +11,7 @@
  */
 
 const BaseController = require('./baseController');
+const { estClientNatif } = require('../utils/clientNatif');
 const container = require('../services/serviceContainer');
 const authCookies = require('../services/auth/authCookieService');
 const { accountRateLimiter } = require('../middlewares/rateLimitMiddleware');
@@ -29,6 +30,17 @@ class AuthController extends BaseController {
     return container.userService;
   }
 
+  /**
+   * Clés de connexion : en cookies HttpOnly pour le site ; dans la réponse pour l'application mobile
+   * (utils/clientNatif), qui les garde dans le coffre du téléphone. Jamais dans la réponse pour un
+   * navigateur (un script injecté pourrait les lire).
+   */
+  _remettreCles(req, res, { token, refreshToken }) {
+    if (estClientNatif(req)) return { accessToken: token, refreshToken };
+    authCookies.setAuthCookies(res, { token, refreshToken });
+    return {};
+  }
+
   _translateUser(userDTO, lang = 'fr') {
     if (!userDTO) return null;
     return userDTO.toJSON(lang);
@@ -42,17 +54,13 @@ class AuthController extends BaseController {
     try {
       const result = await this.userService.register(req.body, req.ip);
 
-      authCookies.setAuthCookies(res, {
-        token: result.token,
-        refreshToken: result.refreshToken
-      });
-
       res.status(201).json({
         success: true,
         message: req.t('auth.registerSuccess'),
         data: {
           user: this._translateUser(result.user, req.lang),
-          expiresIn: authCookies.getTokenExpirySeconds()
+          expiresIn: authCookies.getTokenExpirySeconds(),
+          ...this._remettreCles(req, res, result)
         }
       });
     } catch (error) {
@@ -81,17 +89,13 @@ class AuthController extends BaseController {
       // Cet appareil est désormais connu : un verrou dû à une attaque répartie ne l'empêchera plus de se connecter
       try { require('../middlewares/rateLimitMiddleware').marquerAppareilConnu?.(res, email); } catch { /* jamais bloquant */ }
 
-      authCookies.setAuthCookies(res, {
-        token: result.token,
-        refreshToken: result.refreshToken
-      });
-
       res.json({
         success: true,
         message: req.t('auth.loginSuccess'),
         data: {
           user: this._translateUser(result.user, req.lang),
-          expiresIn: authCookies.getTokenExpirySeconds()
+          expiresIn: authCookies.getTokenExpirySeconds(),
+          ...this._remettreCles(req, res, result)
         }
       });
     } catch (error) {
@@ -118,12 +122,16 @@ class AuthController extends BaseController {
   async logout(req, res) {
     // 1) Revocation refresh token + invalidation cache session (best-effort).
     try {
-      if (req.cookies?.refresh_token) {
-        await this.userService.revokeParJeton(req.cookies.refresh_token);
+      const jetonRenouvellement = req.cookies?.refresh_token
+        || (estClientNatif(req) && typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : null);
+      if (jetonRenouvellement) {
+        await this.userService.revokeParJeton(jetonRenouvellement);
       }
       if (req.user?.id_user) {
         // Seulement cet appareil : le téléphone reste connecté quand on se déconnecte de l'ordinateur
-        const acces = req.cookies?.access_token;
+        // (clé de l'application : en-tête Authorization)
+        const acces = req.cookies?.access_token
+          || (req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.substring(7) : null);
         const idSession = acces ? require('jsonwebtoken').decode(acces)?.sid : undefined;
         await this.userService.revokeRefreshToken(req.user.id_user, idSession);
         const authMw = require('../middlewares/authMiddleware')(require('../models'));
@@ -179,23 +187,21 @@ class AuthController extends BaseController {
 
   async refreshToken(req, res) {
     try {
-      const incomingRefreshToken = req.cookies?.refresh_token;
+      // Application mobile : la clé de renouvellement arrive dans le corps (pas de cookie)
+      const incomingRefreshToken = req.cookies?.refresh_token
+        || (estClientNatif(req) && typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : null);
       if (!incomingRefreshToken) {
         return res.status(401).json({ success: false, error: 'Refresh token manquant' });
       }
 
       const result = await this.userService.refreshToken(incomingRefreshToken);
 
-      authCookies.setAuthCookies(res, {
-        token: result.token,
-        refreshToken: result.refreshToken
-      });
-
       res.json({
         success: true,
         data: {
           user: this._translateUser(result.user, req.lang),
-          expiresIn: authCookies.getTokenExpirySeconds()
+          expiresIn: authCookies.getTokenExpirySeconds(),
+          ...this._remettreCles(req, res, result)
         }
       });
     } catch (error) {

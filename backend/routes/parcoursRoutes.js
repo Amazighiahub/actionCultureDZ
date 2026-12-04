@@ -64,7 +64,9 @@ const initParcoursRoutes = (models, authMiddleware) => {
     (req, res) => parcoursController.removeEtape(req, res));
   router.put('/:id/etapes/reorder', authenticate, requireVerifiedEmail,
     validateId(),
-    [body('etapes').isArray().withMessage(msg('validation.etapesListe'))],
+    // Ordre des étapes : « etapes » (documenté pour l'application) ou « orderedIds » (ancien nom). Avant, la
+    // vérification exigeait « etapes » et le traitement lisait « orderedIds » : aucun appel ne passait.
+    [body().custom((b) => Array.isArray(b?.etapes) || Array.isArray(b?.orderedIds)).withMessage(msg('validation.etapesListe'))],
     handleValidationErrors,
     (req, res) => parcoursController.reorderEtapes(req, res));
 

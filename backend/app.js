@@ -111,6 +111,17 @@ class App {
     this.app.set('json replacer', retirerLienEnLigne);
 
     // Redirection HTTPS et HSTS en production
+    // Adresse stable de l'application mobile : /api/v1/… = /api/… (avant tout le reste : limites, CORS,
+    // routes voient le même chemin). En production, nginx la convertit déjà (avant ses propres limites) ;
+    // ceci sert sans nginx (local, tests). Si le site change un jour une réponse, /api/v1 pourra garder l'ancienne.
+    this.app.use((req, res, next) => {
+      if (req.url === '/api/v1' || req.url.startsWith('/api/v1/') || req.url.startsWith('/api/v1?')) {
+        req.url = '/api' + req.url.slice('/api/v1'.length);
+        // Aussi l'adresse d'origine : plusieurs règles la lisent (e-mail non vérifié, désabonnement, cache)
+        req.originalUrl = req.url;
+      }
+      next();
+    });
     this.app.use(httpsRedirect);
     this.app.use(hstsMiddleware);
 

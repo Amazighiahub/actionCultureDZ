@@ -6,6 +6,7 @@ const { getClient: getRedisClient } = require('../utils/redisClient');
 const logger = require('../utils/logger');
 const { maskEmail } = require('../utils/maskPII');
 const crypto = require('crypto');
+const { estClientNatif } = require('../utils/clientNatif');
 
 // Compté par personne connectée, sinon par adresse internet (une adresse d'opérateur mobile est
 // partagée par de nombreux abonnés : compter par adresse bloquait des inconnus les uns par les autres)
@@ -387,7 +388,10 @@ const endpointLimiters = {
     windowMs: 15 * 60 * 1000,           // 15 min
     max: IS_PRODUCTION ? 30 : 200,       // 30 refresh / 15 min par session en prod (2/min)
     keyGenerator: (req) => {
-      const jeton = req.cookies?.refresh_token;
+      // Application mobile : la clé arrive dans le corps (sinon toute une adresse d'opérateur partagée
+      // comptait comme une seule session)
+      const jeton = req.cookies?.refresh_token
+        || (estClientNatif(req) && typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : null);
       return jeton ? `s:${crypto.createHash('sha256').update(String(jeton)).digest('hex').slice(0, 32)}` : req.ip;
     },
     skipSuccessfulRequests: false,

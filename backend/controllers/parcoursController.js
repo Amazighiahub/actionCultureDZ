@@ -191,7 +191,7 @@ class ParcoursController extends BaseController {
 
   async reorderEtapes(req, res) {
     try {
-      const { orderedIds } = req.body;
+      const orderedIds = Array.isArray(req.body.etapes) ? req.body.etapes : req.body.orderedIds;
       const parcours = await this.parcoursService.reorderEtapes(
         parseInt(req.params.id),
         orderedIds,

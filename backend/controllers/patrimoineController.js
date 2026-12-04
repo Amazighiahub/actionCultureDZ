@@ -584,26 +584,18 @@ class PatrimoineController extends BaseController {
   // ROUTES MOBILE
   // ============================================================================
 
+  /**
+   * GET /patrimoine/mobile/nearby?latitude=&longitude=&rayon=&limite= : sites et villages proches, du plus
+   * proche au plus loin, avec la distance (services/patrimoine/proximite). Avant : seulement parmi les
+   * 500 sites les plus récents, sans tri ni distance.
+   */
   async getMobileNearby(req, res) {
-    const { latitude, longitude, rayon = 20 } = req.query;
-    const AppError = require('../utils/appError');
-    if (!latitude || !longitude) {
-      throw AppError.badRequest('latitude et longitude requis');
-    }
-    const sites = await this.patrimoineService.findForMap({});
-    const lat = parseFloat(latitude);
-    const lon = parseFloat(longitude);
-    const radiusKm = parseFloat(rayon) || 20;
-    const filtered = sites.filter(s => {
-      const d = this._haversine(lat, lon, s.latitude || 0, s.longitude || 0);
-      return d <= radiusKm;
-    }).slice(0, 20);
+    const { lireDemande, lieuxProches } = require('../services/patrimoine/proximite');
+    const demande = lireDemande(req.query);
+    const { sites, communes } = await lieuxProches(this._models.sequelize, demande, req.lang);
     res.json({
       success: true,
-      data: {
-        sites: filtered.map(s => s.toCardJSON ? s.toCardJSON(req.lang) : s),
-        parcours_suggeres: []
-      }
+      data: { sites, communes, rayon_km: demande.rayonKm, parcours_suggeres: [] }
     });
   }
 
@@ -662,17 +654,6 @@ class PatrimoineController extends BaseController {
         version: '1.0'
       }
     });
-  }
-
-  _haversine(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    return R * c;
   }
 
   async noter(req, res) {

@@ -12,6 +12,7 @@
  */
 
 const cors = require('cors');
+const { estClientNatif } = require('../utils/clientNatif');
 const logger = require('../utils/logger');
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
@@ -209,6 +210,12 @@ const corsOptionsDelegate = (req, callback) => {
   // protégé par la signature du lien (avant : refusé, le désabonnement en un clic ne marchait pas)
   const chemin = String(req.originalUrl || req.url || '').split('?')[0];
   if (method === 'POST' && ['/api/users/newsletter/unsubscribe', '/api/users/annonces/unsubscribe', '/api/newsletter/desabonner'].includes(chemin)) {
+    return callback(null, { ...baseCorsOptions, origin: true });
+  }
+
+  // Application mobile Tala DZ : sans Origin et sans cookie de connexion, elle s'identifie par sa clé
+  // (Authorization: Bearer) ; aucun site piégé ne peut écrire à sa place (utils/clientNatif)
+  if (estClientNatif(req)) {
     return callback(null, { ...baseCorsOptions, origin: true });
   }
 
