@@ -53,6 +53,7 @@ import { useChangementLangue } from '@/hooks/useChangementLangue';
 import { mentionCredit } from '@/utils/creditPhoto';
 import { OeuvresLieesLieu, DeLaRegion } from '@/components/patrimoine/OeuvresEtRegion';
 import { PatrimoineVivantIci } from '@/components/patrimoineVivant/PatrimoineVivantIci';
+import { BadgesProtection, type ProtectionDuLieu } from '@/components/patrimoine/ProtectionLieu';
 import { saisieEnAttente } from '@/hooks/useSaisieConservee';
 import ContenuIntrouvable from '@/components/shared/ContenuIntrouvable';
 import { useUtilisateurOptionnel } from '@/providers/PermissionsProvider';
@@ -81,7 +82,7 @@ const TABS_CONFIG: Record<TypePatrimoine, string[]> = {
   autre: ['monuments', 'vestiges', 'histoire', 'services', 'programmes', 'parcours']
 };
 
-interface SitePatrimoineDetail {
+interface SitePatrimoineDetail extends ProtectionDuLieu {
   id_lieu: number;
   nom: string | TranslatableValue;
   adresse: string | TranslatableValue;
@@ -548,6 +549,7 @@ const PatrimoineDetail = () => {
                 )}
               </div>
               <div className="flex flex-row flex-wrap sm:flex-col gap-2 items-start sm:items-end shrink-0">
+                <BadgesProtection lieu={site} />
                 {site.stats?.noteMoyenne && (
                   <Badge className="bg-yellow-500/90 text-white">
                     <Star className="h-4 w-4 me-1 fill-current" />

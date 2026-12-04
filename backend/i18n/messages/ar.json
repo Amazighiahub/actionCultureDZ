@@ -581,7 +581,12 @@
     "parlerTropLong": "اسم اللهجة طويل جدًا (100 حرف على الأكثر)",
     "nomVoixTropLong": "الاسم طويل جدًا (150 حرفًا على الأكثر)",
     "accordVoix": "أكّد أن الشخص المسجَّل موافق على نشر صوته",
-    "photosAvisMax3": "ثلاث صور على الأكثر لكل رأي"
+    "photosAvisMax3": "ثلاث صور على الأكثر لكل رأي",
+    "protectionInvalide": "حالة الحماية غير صالحة",
+    "unescoInvalide": "وضع اليونسكو غير صالح",
+    "parcCulturelInvalide": "الحظيرة الثقافية غير صالحة",
+    "dateProtectionInvalide": "تاريخ نص الحماية غير صالح",
+    "referenceProtectionTropLongue": "مرجع نص الحماية: 200 حرف على الأكثر"
   },
   "article": {
     "blockCreated": "تم إنشاء الكتلة بنجاح",

@@ -34,10 +34,24 @@ const VESTIGE_TYPES = [
   'Thermes romains', 'Mosaïque', 'Aqueduc', 'Tombe', 'Autre'
 ];
 
+/**
+ * Statut de protection d'un lieu (2026-12-04, demande de la responsable). Régimes de la loi 98-04
+ * (art. 8 : inscription sur l'inventaire supplémentaire, classement, création en secteur sauvegardé),
+ * plus l'instance de classement ouverte. Codes enregistrés dans lieu.protection.
+ */
+const PROTECTIONS_NATIONALES = Object.freeze(['aucune', 'proposition', 'inventaire_supplementaire', 'classe', 'secteur_sauvegarde']);
+/** Convention de l'UNESCO de 1972 (patrimoine mondial). Codes enregistrés dans lieu.unesco. */
+const STATUTS_UNESCO_LIEU = Object.freeze(['non', 'liste_indicative', 'patrimoine_mondial', 'patrimoine_mondial_peril']);
+/** Parcs culturels nationaux. Codes enregistrés dans lieu.parc_culturel. */
+const PARCS_CULTURELS = Object.freeze(['tassili', 'ahaggar', 'atlas_saharien', 'touat_gourara_tidikelt', 'tindouf']);
+
 /** Langues possibles d'un enregistrement audio */
 const LANGUES_AUDIO = SUPPORTED_LANGUAGES;
 
 /** Profondeur maximale de l'arbre des lieux : site › point › sous-point › détail */
 const MAX_NIVEAUX_LIEU = 4;
 
-module.exports = { TYPES_PATRIMOINE, MONUMENT_TYPES, VESTIGE_TYPES, LANGUES_AUDIO, MAX_NIVEAUX_LIEU };
+module.exports = {
+  TYPES_PATRIMOINE, MONUMENT_TYPES, VESTIGE_TYPES, LANGUES_AUDIO, MAX_NIVEAUX_LIEU,
+  PROTECTIONS_NATIONALES, STATUTS_UNESCO_LIEU, PARCS_CULTURELS,
+};

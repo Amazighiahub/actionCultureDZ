@@ -35,6 +35,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import ConseilReferencement from '@/components/pro/ConseilReferencement';
 import { messageErreurServeur } from '@/utils/erreurServeur';
+import { PARCS_CULTURELS, PROTECTIONS_NATIONALES, STATUTS_UNESCO_LIEU, useLibellesProtection, type ProtectionDuLieu } from '@/components/patrimoine/ProtectionLieu';
 import { SaisieConserveeAvis, useSaisieConservee } from '@/hooks/useSaisieConservee';
 import { lienGuidePour } from '@/utils/lienGuide';
 import { avecEffacements } from '@/utils/effacementLangues';
@@ -44,7 +45,7 @@ const GPSPicker = React.lazy(() => import('@/components/shared/GPSPicker'));
 // Photos : crédit (photographe ou source) et droits en plus
 type Media = MediaAudio & CreditPhoto;
 
-interface SiteEdition {
+interface SiteEdition extends ProtectionDuLieu {
   id_lieu: number;
   id_createur?: number | null;
   id_lieu_parent?: number | null;
@@ -105,7 +106,9 @@ const ModifierPatrimoine: React.FC = () => {
     nom: {} as TranslatableValue, adresse: {} as TranslatableValue, repere: {} as TranslatableValue,
     typePatrimoine: 'monument', latitude: 0, longitude: 0,
     description: {} as TranslatableValue, histoire: {} as TranslatableValue,
-    horaires: {} as TranslatableValue, referencesHistoriques: {} as TranslatableValue
+    horaires: {} as TranslatableValue, referencesHistoriques: {} as TranslatableValue,
+    // Statut de protection (2026-12-04) : modération seulement
+    protection: '', protection_date: '', protection_reference: '', unesco: '', unesco_annee: '', parc_culturel: ''
   });
 
   const charger = useCallback(async () => {
@@ -126,7 +129,9 @@ const ModifierPatrimoine: React.FC = () => {
         typePatrimoine: s.typePatrimoine || 'monument',
         latitude: Number(s.latitude) || 0, longitude: Number(s.longitude) || 0,
         description: enObjet(d.description), histoire: enObjet(d.histoire),
-        horaires: enObjet(d.horaires), referencesHistoriques: enObjet(d.referencesHistoriques)
+        horaires: enObjet(d.horaires), referencesHistoriques: enObjet(d.referencesHistoriques),
+        protection: s.protection || '', protection_date: s.protection_date || '', protection_reference: s.protection_reference || '',
+        unesco: s.unesco || '', unesco_annee: s.unesco_annee ? String(s.unesco_annee) : '', parc_culturel: s.parc_culturel || ''
       };
       setForm(charge);
       setFormCharge(JSON.stringify(charge));
@@ -159,6 +164,7 @@ const ModifierPatrimoine: React.FC = () => {
   // Même règle que le serveur : modération, créateur du site, ou créateur du site d'un point de visite
   const parent = site?.Ancetres?.length ? site.Ancetres[site.Ancetres.length - 1] : null;
   const estModeration = isAdmin || hasRole('Moderateur');
+  const libProtection = useLibellesProtection();
   const peutModifier = !!site && (isAdmin || hasRole('Moderateur')
     || (!!site.id_createur && isOwner(site.id_createur))
     || (!!parent?.id_createur && isOwner(parent.id_createur)));
@@ -178,6 +184,11 @@ const ModifierPatrimoine: React.FC = () => {
         description: avecEffacements(form.description, avant.description), histoire: avecEffacements(form.histoire, avant.histoire),
         horaires: avecEffacements(form.horaires, avant.horaires), referencesHistoriques: avecEffacements(form.referencesHistoriques, avant.referencesHistoriques),
         ...(site?.id_lieu_parent ? { repere: avecEffacements(form.repere, avant.repere) } : {}),
+        // Statut de protection : modération seulement (le serveur l'ignore pour un créateur)
+        ...(estModeration ? {
+          protection: form.protection, protection_date: form.protection_date, protection_reference: form.protection_reference,
+          unesco: form.unesco, unesco_annee: form.unesco_annee, parc_culturel: form.parc_culturel,
+        } : {}),
         // Rattachement changé (modération seulement : le serveur l'ignore pour un créateur)
         ...(estModeration && (parentChoisi?.id ?? null) !== (site?.id_lieu_parent ?? null)
           ? { id_lieu_parent: parentChoisi?.id ?? null } : {})
@@ -369,6 +380,50 @@ const ModifierPatrimoine: React.FC = () => {
                 </React.Suspense>
               </CardContent>
             </Card>
+
+            {estModeration && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('patrimoine.protection.titre', 'Statut de protection')}</CardTitle>
+                  <CardDescription>{t('patrimoine.protection.aide', 'Protection officielle du site (loi 98-04), inscription à l’UNESCO et parc culturel. Affichés sur la fiche du lieu.')}</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 sm:grid-cols-2">
+                  <label className="space-y-1 text-sm font-medium">
+                    {t('patrimoine.protection.nationale', 'Protection nationale')}
+                    <select className="h-11 w-full rounded-md border bg-background px-3 font-normal" value={form.protection} onChange={(e) => setForm(f => ({ ...f, protection: e.target.value }))}>
+                      <option value="">—</option>
+                      {PROTECTIONS_NATIONALES.map((c) => <option key={c} value={c}>{libProtection.protection(c)}</option>)}
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-sm font-medium">
+                    {t('patrimoine.protection.date', 'Date du texte (décret, arrêté)')}
+                    <Input type="date" value={form.protection_date} disabled={!form.protection || form.protection === 'aucune'} onChange={(e) => setForm(f => ({ ...f, protection_date: e.target.value }))} />
+                  </label>
+                  <label className="space-y-1 text-sm font-medium sm:col-span-2">
+                    {t('patrimoine.protection.reference', 'Référence (ex. décret n° 05-xxx, JO n° xx)')}
+                    <Input maxLength={200} value={form.protection_reference} disabled={!form.protection || form.protection === 'aucune'} onChange={(e) => setForm(f => ({ ...f, protection_reference: e.target.value }))} />
+                  </label>
+                  <label className="space-y-1 text-sm font-medium">
+                    UNESCO
+                    <select className="h-11 w-full rounded-md border bg-background px-3 font-normal" value={form.unesco} onChange={(e) => setForm(f => ({ ...f, unesco: e.target.value }))}>
+                      <option value="">—</option>
+                      {STATUTS_UNESCO_LIEU.map((c) => <option key={c} value={c}>{libProtection.unesco(c)}</option>)}
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-sm font-medium">
+                    {t('patrimoine.protection.anneeUnesco', 'Année d’inscription')}
+                    <Input type="number" min={1978} max={2100} value={form.unesco_annee} disabled={!form.unesco || form.unesco === 'non'} onChange={(e) => setForm(f => ({ ...f, unesco_annee: e.target.value }))} />
+                  </label>
+                  <label className="space-y-1 text-sm font-medium sm:col-span-2">
+                    {t('patrimoine.protection.parc', 'Parc culturel')}
+                    <select className="h-11 w-full rounded-md border bg-background px-3 font-normal" value={form.parc_culturel} onChange={(e) => setForm(f => ({ ...f, parc_culturel: e.target.value }))}>
+                      <option value="">—</option>
+                      {PARCS_CULTURELS.map((c) => <option key={c} value={c}>{libProtection.parc(c)}</option>)}
+                    </select>
+                  </label>
+                </CardContent>
+              </Card>
+            )}
 
             {estModeration && (
               <Card>

@@ -165,13 +165,16 @@ class PatrimoineRepository extends BaseRepository {
    * Tous les sites avec pagination
    */
   async findAllSites(options = {}) {
-    const { page = 1, limit = 20, typePatrimoine, wilayaId, createurId } = options;
+    const { page = 1, limit = 20, typePatrimoine, wilayaId, createurId, protection } = options;
     const p = parseInt(page);
     const l = parseInt(limit);
     // Public : brouillons et archives exclus (visibles seulement via la fiche, par l'auteur / la modération).
     // « Mes sites » (createurId) : tous les sites et points créés par ce compte, quel que soit leur statut.
     const where = createurId ? { id_createur: createurId } : { statut: 'publie', id_lieu_parent: null };
     if (typePatrimoine) where.typePatrimoine = typePatrimoine;
+    // Statut de protection (2026-12-04) : patrimoine mondial, ou protégé par la loi 98-04
+    if (protection === 'unesco') where.unesco = ['patrimoine_mondial', 'patrimoine_mondial_peril'];
+    if (protection === 'protege') where.protection = ['inventaire_supplementaire', 'classe', 'secteur_sauvegarde'];
 
     let include = this._defaultIncludes();
 

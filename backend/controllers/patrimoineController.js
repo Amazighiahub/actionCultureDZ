@@ -31,12 +31,13 @@ class PatrimoineController extends BaseController {
 
   async list(req, res) {
     try {
-      const { typePatrimoine, wilayaId } = req.query;
+      const { typePatrimoine, wilayaId, protection } = req.query;
       const { page, limit } = this._paginate(req);
       const result = await this.patrimoineService.findAllSites({
         page,
         limit,
         typePatrimoine,
+        protection: ['unesco', 'protege'].includes(protection) ? protection : undefined,
         wilayaId: wilayaId ? parseInt(wilayaId) : null
       });
       res.json({

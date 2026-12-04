@@ -107,7 +107,14 @@ module.exports = (sequelize) => {
       type: DataTypes.JSON,
       allowNull: true,
       comment: 'Repère d\'un point intérieur sans GPS propre { fr: "1er étage, salle 3" }'
-    }
+    },
+    // Statut de protection (2026-12-04) : listes dans constants/patrimoineTypes.js
+    protection: { type: DataTypes.STRING(25), allowNull: true },
+    protection_date: { type: DataTypes.DATEONLY, allowNull: true },
+    protection_reference: { type: DataTypes.STRING(200), allowNull: true },
+    unesco: { type: DataTypes.STRING(25), allowNull: true },
+    unesco_annee: { type: DataTypes.SMALLINT, allowNull: true },
+    parc_culturel: { type: DataTypes.STRING(30), allowNull: true }
   }, {
     tableName: 'lieu',
     timestamps: true,

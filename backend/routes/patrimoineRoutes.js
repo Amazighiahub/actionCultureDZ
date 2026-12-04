@@ -20,7 +20,9 @@ const { secureDiskUpload, avantEnvoi } = require('../middlewares/uploadSecurity'
 const { uploadClasseurXlsx } = require('../middlewares/uploadClasseur');
 const { MEDIA_MIMES, MAX_MEDIA_SIZE, VOIX_MIMES, MAX_VOIX_SIZE } = require('../constants/uploadMimes');
 const { typeVoixFichier } = require('../utils/pisteAudio');
-const { TYPES_PATRIMOINE, MONUMENT_TYPES, VESTIGE_TYPES, LANGUES_AUDIO } = require('../constants/patrimoineTypes');
+const {
+  TYPES_PATRIMOINE, MONUMENT_TYPES, VESTIGE_TYPES, LANGUES_AUDIO, PROTECTIONS_NATIONALES, STATUTS_UNESCO_LIEU, PARCS_CULTURELS,
+} = require('../constants/patrimoineTypes');
 const { body } = require('express-validator');
 const { aUnTexte } = require('../helpers/i18n');
 const patrimoineController = require('../controllers/patrimoineController');
@@ -302,7 +304,14 @@ const initPatrimoineRoutes = (models, authMiddleware) => {
     validateStringLengths,
     validateGPS,
     // Type faux : 400 ici au lieu d'une erreur MySQL (500). Vide = inchangé, comme le service.
-    [body('typePatrimoine').optional({ values: 'falsy' }).isIn(TYPES_PATRIMOINE).withMessage(msg('validation.typePatrimoineInvalide'))],
+    [body('typePatrimoine').optional({ values: 'falsy' }).isIn(TYPES_PATRIMOINE).withMessage(msg('validation.typePatrimoineInvalide')),
+      // Statut de protection (2026-12-04) : vide = effacé ; réservé à la modération (CHAMPS_MODIFIABLES_CREATEUR)
+      body('protection').optional({ values: 'falsy' }).isIn(PROTECTIONS_NATIONALES).withMessage(msg('validation.protectionInvalide')),
+      body('protection_date').optional({ values: 'falsy' }).isISO8601({ strict: true }).withMessage(msg('validation.dateProtectionInvalide')),
+      body('protection_reference').optional({ values: 'falsy' }).isString().isLength({ max: 200 }).withMessage(msg('validation.referenceProtectionTropLongue')),
+      body('unesco').optional({ values: 'falsy' }).isIn(STATUTS_UNESCO_LIEU).withMessage(msg('validation.unescoInvalide')),
+      body('unesco_annee').optional({ values: 'falsy' }).isInt({ min: 1978, max: 2100 }).withMessage(msg('validation.anneeInvalide')),
+      body('parc_culturel').optional({ values: 'falsy' }).isIn(PARCS_CULTURELS).withMessage(msg('validation.parcCulturelInvalide'))],
     handleValidationErrors,
     patrimoineController.wrap('update'));
   router.delete('/:id', authenticate, requireRole(['Admin']), validateId(), patrimoineController.wrap('delete'));

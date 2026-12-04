@@ -4799,6 +4799,33 @@
       "unPoint": "1 point de visite.",
       "points": "{{n}} points de visite.",
       "fin": "Position sur la carte, itinéraire, photos et histoire sur Tala DZ."
+    },
+    "protection": {
+      "aucune": "Aucune protection",
+      "proposition": "Proposé au classement",
+      "inventaire_supplementaire": "Inscrit à l’inventaire supplémentaire",
+      "classe": "Classé patrimoine national",
+      "secteur_sauvegarde": "Secteur sauvegardé",
+      "unescoNon": "Non inscrit à l’UNESCO",
+      "unescoIndicative": "Liste indicative de l’UNESCO",
+      "unescoMondial": "Patrimoine mondial de l’UNESCO",
+      "unescoPeril": "Patrimoine mondial en péril",
+      "parcs": {
+        "tassili": "Parc culturel du Tassili",
+        "ahaggar": "Parc culturel de l’Ahaggar",
+        "atlas_saharien": "Parc culturel de l’Atlas saharien",
+        "touat_gourara_tidikelt": "Parc culturel du Touat-Gourara-Tidikelt",
+        "tindouf": "Parc culturel de Tindouf"
+      },
+      "titre": "Statut de protection",
+      "aide": "Protection officielle du site (loi 98-04), inscription à l’UNESCO et parc culturel. Affichés sur la fiche du lieu.",
+      "nationale": "Protection nationale",
+      "date": "Date du texte (décret, arrêté)",
+      "reference": "Référence (ex. décret n° 05-xxx, JO n° xx)",
+      "anneeUnesco": "Année d’inscription",
+      "parc": "Parc culturel",
+      "filtreUnesco": "Patrimoine mondial (UNESCO)",
+      "filtreProtege": "Sites protégés"
     }
   },
   "toasts": {

@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   MapPin, Clock, Star, QrCode, Compass, Building2, Landmark,
-  Trees, Search, AlertCircle, Eye, Loader2, BookOpen
+  Trees, Search, AlertCircle, Eye, Loader2, BookOpen, ShieldCheck, Globe2
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { patrimoineService } from '@/services/patrimoine.service';
@@ -115,6 +115,14 @@ const Patrimoine = () => {
     else next.delete('type');
     setSearchParams(next, { replace: true });
   };
+  // Statut de protection (?protection=unesco|protege), 2026-12-04 : cliquer à nouveau retire le filtre
+  const filterProtection = searchParams.get('protection');
+  const basculerProtection = (valeur: 'unesco' | 'protege') => {
+    const next = new URLSearchParams(searchParams);
+    if (filterProtection === valeur) next.delete('protection');
+    else next.set('protection', valeur);
+    setSearchParams(next, { replace: true });
+  };
 
   // Types patrimoine — cachés 10min, rarement changent
   const { data: typesPatrimoine = [] } = useQuery<TypePatrimoineOption[]>({
@@ -131,7 +139,7 @@ const Patrimoine = () => {
     data: sitesPages, isLoading: loading, error: queryError, refetch,
     fetchNextPage, hasNextPage, isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ['patrimoine', 'sites', filterType, recherche, lang],
+    queryKey: ['patrimoine', 'sites', filterType, filterProtection, recherche, lang],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       // Recherche faite par le serveur, dans tous les sites (avant : seulement parmi ceux déjà affichés)
@@ -139,6 +147,7 @@ const Patrimoine = () => {
         page: pageParam,
         limit: SITES_PAGE_SIZE,
         ...(filterType ? { typePatrimoine: filterType } : {}),
+        ...(filterProtection && !recherche ? { protection: filterProtection } : {}),
         ...(recherche ? { q: recherche } : {}),
       });
       if (!res.success) throw new Error(t('sections.heritage.loadError', 'Impossible de charger les sites patrimoniaux'));
@@ -269,6 +278,16 @@ const Patrimoine = () => {
                 </Button>
               );
             })}
+
+            {/* Statut de protection (2026-12-04) */}
+            <Button aria-pressed={filterProtection === 'unesco'} variant={filterProtection === 'unesco' ? 'default' : 'outline'} size="sm" onClick={() => basculerProtection('unesco')}>
+              <Globe2 className="h-4 w-4 me-2" aria-hidden="true" />
+              {t('patrimoine.protection.filtreUnesco', 'Patrimoine mondial (UNESCO)')}
+            </Button>
+            <Button aria-pressed={filterProtection === 'protege'} variant={filterProtection === 'protege' ? 'default' : 'outline'} size="sm" onClick={() => basculerProtection('protege')}>
+              <ShieldCheck className="h-4 w-4 me-2" aria-hidden="true" />
+              {t('patrimoine.protection.filtreProtege', 'Sites protégés')}
+            </Button>
           </div>
         </div>
 

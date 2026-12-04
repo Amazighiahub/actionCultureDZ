@@ -860,6 +860,17 @@ class PatrimoineService extends BaseService {
         updateData.ordre_visite = Number.isInteger(ordre) && ordre >= 0 ? ordre : null;
       }
       if (data.repere !== undefined) updateData.repere = isEmptyMultilang(data.repere) ? null : data.repere;
+      // Statut de protection (2026-12-04) : valeurs vérifiées par la route ; vide = effacé
+      for (const champ of ['protection', 'protection_date', 'protection_reference', 'unesco', 'parc_culturel']) {
+        if (data[champ] !== undefined) updateData[champ] = typeof data[champ] === 'string' && data[champ].trim() ? data[champ].trim() : null;
+      }
+      if (data.unesco_annee !== undefined) updateData.unesco_annee = parseInt(data.unesco_annee, 10) || null;
+      // Sans inscription, ni année ; sans protection, ni date ni référence
+      if (updateData.unesco !== undefined && [null, 'non'].includes(updateData.unesco)) updateData.unesco_annee = null;
+      if (updateData.protection !== undefined && [null, 'aucune'].includes(updateData.protection)) {
+        updateData.protection_date = null;
+        updateData.protection_reference = null;
+      }
 
       for (const champ of historique.CHAMPS_LIEU) {
         if (updateData[champ] !== undefined) { avant[champ] = plain[champ]; apres[champ] = updateData[champ]; }
