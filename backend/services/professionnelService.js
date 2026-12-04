@@ -304,8 +304,15 @@ class ProfessionnelService {
       where: { id_evenement: evenementId, id_user: userId }
     });
     if (!participation) return { error: 'participantNotFound' };
-    // Invitation (import d'une liste) : confirmée seulement après l'accord de la personne
-    if (participation.statut_participation === 'invitation' && ['confirmer', 'marquer_present', 'marquer_absent'].includes(action)) {
+    // Invitation (import d'une liste) : rien n'est fait sans l'accord de la personne. « Confirmer » l'accepte
+    // d'avance (confirmée dès qu'elle répond) ; présent / absent attendent sa réponse.
+    if (participation.statut_participation === 'invitation' && action === 'confirmer') {
+      const { confirmerInvitationDavance } = require('./evenement/compteImporte');
+      await confirmerInvitationDavance(this.models, evenementId, userId, organisateurId);
+      await participation.reload?.();
+      return { participation, participant: null, davance: true };
+    }
+    if (participation.statut_participation === 'invitation' && ['marquer_present', 'marquer_absent'].includes(action)) {
       return { error: 'invitationEnAttente' };
     }
 

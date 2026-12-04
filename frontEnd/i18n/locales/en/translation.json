@@ -4066,7 +4066,9 @@
         "confirm": "Confirm",
         "reject": "Decline",
         "markPresent": "Present",
-        "markAbsent": "Absent"
+        "markAbsent": "Absent",
+        "davanceSuccess": "Accepted in advance",
+        "davanceDesc": "They will be confirmed and receive “Participation accepted” as soon as they accept their invitation."
       },
       "workDetails": "Work details",
       "author": "Author / Artist",
@@ -4091,7 +4093,8 @@
         "rappelerConfirmation": "Remind to confirm",
         "nonActive": "Account not activated yet: e-mail not confirmed",
         "enAttente": "Invitation sent: waiting for their answer",
-        "renvoyerInvitation": "Resend the invitation"
+        "renvoyerInvitation": "Resend the invitation",
+        "davance": "Accepted in advance: confirmed as soon as they reply"
       },
       "profil": {
         "label": "Profile:",

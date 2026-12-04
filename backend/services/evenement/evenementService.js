@@ -716,6 +716,7 @@ class EvenementService extends BaseService {
   async registerParticipant(evenementId, userId, data = {}) {
     // Nouvelle inscription (ou reprise après annulation, ou invitation confirmée) : à annoncer
     let nouvelle = false;
+    let confirmeeDavance = false;
     const registration = await this.withTransaction(async (transaction) => {
       const evenement = await this.repository.findById(evenementId, {
         transaction,
@@ -744,7 +745,7 @@ class EvenementService extends BaseService {
       // (avant : une personne déjà inscrite recevait « complet »)
       const existante = await this.models?.EvenementUser?.findOne({
         where: { id_evenement: evenementId, id_user: userId },
-        attributes: ['statut_participation', 'reponses_inscription'],
+        attributes: ['statut_participation', 'reponses_inscription', 'valide_par'],
         transaction
       });
       if (existante && existante.statut_participation !== 'invitation') {
@@ -752,6 +753,8 @@ class EvenementService extends BaseService {
         return this.repository.registerParticipant(evenementId, userId, { transaction });
       }
       nouvelle = true;
+      // Invitation que l'organisateur a déjà acceptée d'avance : confirmée dès cette réponse
+      confirmeeDavance = existante?.statut_participation === 'invitation' && !!existante.valide_par;
 
       // Invitation (import d'une liste) confirmée par la personne : ses réponses du classeur sont gardées
       // si elle n'en envoie pas de nouvelles (bouton « Confirmer » de la page de l'événement)
@@ -782,7 +785,9 @@ class EvenementService extends BaseService {
       // Le montant est calculé ici (profil, présence, nombre de personnes, résidence), jamais choisi
       // par le participant ; en euros s'il réside à l'étranger et que l'organisateur a fixé ce prix
       const { montant: montant_du, devise } = montantEtDevise(evenement, reponses_inscription || {});
-      return this.repository.registerParticipant(evenementId, userId, { transaction, reponses_inscription, montant_du, devise });
+      const inscrite = await this.repository.registerParticipant(evenementId, userId, { transaction, reponses_inscription, montant_du, devise });
+      if (confirmeeDavance && inscrite?.update) await inscrite.update({ statut_participation: 'confirme' }, { transaction });
+      return inscrite;
     });
 
     this.logger.info(`Participant inscrit: user ${userId} → événement ${evenementId}`);
@@ -790,8 +795,11 @@ class EvenementService extends BaseService {
     // (avant : aucun message, la personne ne savait pas si son inscription était passée)
     if (nouvelle) {
       const notifService = this.notificationService || new (require('../notificationService'))(this.models);
-      notifService.notifierInscription(evenementId, userId)
-        .catch(err => this.logger?.error?.('Avertissement d’inscription :', err.message));
+      // Acceptée d'avance : « Participation acceptée » tout de suite (et non « l'organisateur va confirmer »)
+      const avertir = confirmeeDavance
+        ? notifService.notifierValidationParticipation(evenementId, userId, 'confirme', '')
+        : notifService.notifierInscription(evenementId, userId);
+      avertir.catch(err => this.logger?.error?.('Avertissement d’inscription :', err.message));
     }
     return registration;
   }
@@ -976,8 +984,13 @@ class EvenementService extends BaseService {
    */
   async validateParticipation(evenementId, userId, validated, validatedBy, notes) {
     await this._assertEventOwnerOrAdmin(evenementId, validatedBy.id, validatedBy.isAdmin);
-    await this._refuserSiInvitation(evenementId, userId, validated);
     const avant = await this.repository.getRegistration(evenementId, userId);
+    // Invitation pas encore acceptée : confirmée d'avance, elle le sera dès que la personne répond
+    if (validated && avant?.statut_participation === 'invitation') {
+      const { confirmerInvitationDavance } = require('./compteImporte');
+      await confirmerInvitationDavance(this.models, evenementId, userId, validatedBy.id);
+      return this.repository.getRegistration(evenementId, userId);
+    }
     const nouveauStatut = validated ? 'confirme' : 'annule';
     if (validated && this.models) await verifierPlacePourRetablir(this.models, evenementId, avant);
 
@@ -1004,15 +1017,6 @@ class EvenementService extends BaseService {
     }
 
     return participation;
-  }
-
-  /** Une invitation (import d'une liste) n'est confirmée par l'organisateur qu'après l'accord de la personne */
-  async _refuserSiInvitation(evenementId, userId, confirmer) {
-    if (!confirmer) return;
-    const inscription = await this.repository.getRegistration(evenementId, userId);
-    if (inscription?.statut_participation === 'invitation') {
-      throw this._validationError("Cette personne n'a pas encore confirmé son inscription");
-    }
   }
 
   /**

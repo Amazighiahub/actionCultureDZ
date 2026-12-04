@@ -198,6 +198,8 @@ class ProfessionnelController extends BaseController {
         success: true,
         message: req.t(`professionnel.participant.${action}`),
         data: {
+          // Invitation acceptée d'avance : confirmée dès que la personne répond (rien ne lui est envoyé)
+          davance: !!result.davance,
           participation: result.participation,
           participant: result.participant ? {
             nom: result.participant.nom,

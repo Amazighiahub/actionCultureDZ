@@ -119,6 +119,8 @@ interface Participant {
   devise?: 'DZD' | 'EUR';
   /** Paiement reçu par l'organisateur (paiement direct, hors Tala DZ) */
   date_paiement?: string | null;
+  /** Invitation : renseigné quand l'organisateur l'a acceptée d'avance (confirmée dès sa réponse) */
+  valide_par?: number | null;
   reponses_inscription?: Reponses | null;
   User: {
     id_user: number;
@@ -179,9 +181,11 @@ interface Stats {
   par_role: Record<string, number>;
 }
 
-/** Actions proposées pour chaque statut d'une participation (le serveur les accepte toutes, sauf sur une invitation) */
+/** Actions proposées pour chaque statut d'une participation. Invitation : « Confirmer » l'accepte d'avance
+ *  (confirmée dès que la personne répond) ; présent / absent attendent sa réponse */
 type ActionParticipant = 'confirmer' | 'rejeter' | 'marquer_present' | 'marquer_absent';
 const ACTIONS_PAR_STATUT: Record<string, ActionParticipant[]> = {
+  invitation: ['confirmer', 'rejeter'],
   inscrit: ['confirmer', 'marquer_present', 'rejeter'],
   confirme: ['marquer_present', 'marquer_absent', 'rejeter'],
   present: ['marquer_absent'],
@@ -437,6 +441,8 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
       );
 
       if (response.success) {
+        // Invitation acceptée d'avance : rien n'est envoyé maintenant
+        const davance = !!(response.data as { davance?: boolean } | undefined)?.davance;
         // Messages de succès selon l'action
         const messages: Record<string, { title: string; description: string }> = {
           confirmer: {
@@ -457,10 +463,12 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
           }
         };
 
-        toast({
-          title: messages[action].title,
-          description: messages[action].description
-        });
+        toast(davance
+          ? {
+            title: t('pro.participants.actions.davanceSuccess', 'Acceptée d’avance'),
+            description: t('pro.participants.actions.davanceDesc', 'Elle sera confirmée et recevra « Participation acceptée » dès qu’elle aura accepté son invitation.')
+          }
+          : { title: messages[action].title, description: messages[action].description });
 
         // Recharger la liste des participants
         await loadParticipants();
@@ -694,7 +702,9 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                         return (
                           <div className="flex flex-wrap items-center gap-2 mt-1">
                             {enInvitation
-                              ? <span className="text-xs text-amber-700">{t('pro.participants.invitation.enAttente', 'Invitation envoyée : en attente de sa réponse')}</span>
+                              ? (participant.valide_par
+                                ? <span className="text-xs text-green-700">{t('pro.participants.invitation.davance', 'Acceptée d’avance : elle sera confirmée dès qu’elle répondra')}</span>
+                                : <span className="text-xs text-amber-700">{t('pro.participants.invitation.enAttente', 'Invitation envoyée : en attente de sa réponse')}</span>)
                               : aSonMotDePasse
                                 ? <span className="text-xs text-muted-foreground">{t('pro.participants.invitation.dejaChoisi', 'Mot de passe déjà choisi')}</span>
                                 : <span className="text-xs text-amber-700">{t('pro.participants.invitation.nonActive', 'Compte pas encore activé : e-mail non confirmé')}</span>}
@@ -891,7 +901,10 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
                             {t('status.present', 'Présent')}
                           </Badge>
                         )}
-                        {(ACTIONS_PAR_STATUT[participant.statut_participation as string] || []).map((action) => {
+                        {(ACTIONS_PAR_STATUT[participant.statut_participation as string] || [])
+                          // Invitation déjà acceptée d'avance : plus de « Confirmer »
+                          .filter((action) => !(action === 'confirmer' && participant.statut_participation === 'invitation' && participant.valide_par))
+                          .map((action) => {
                           const { libelle, defaut, Icone, variante } = ACTION_AFFICHAGE[action];
                           return (
                             <Button

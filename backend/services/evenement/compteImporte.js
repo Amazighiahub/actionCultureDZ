@@ -25,4 +25,19 @@ async function comptesCorrigeables(models, idEvenement, users) {
   return new Set(candidats.filter(id => !exclus.has(id)));
 }
 
-module.exports = { jamaisActive, comptesCorrigeables };
+/**
+ * « Confirmer » sur une invitation (personne importée qui n'a pas encore répondu) : l'organisateur
+ * l'accepte D'AVANCE. Elle reste invitée (rien n'est fait sans son accord) ; dès qu'elle accepte son
+ * invitation, elle est confirmée sans autre clic (evenementService.registerParticipant). Noté dans
+ * valide_par / date_validation, champs déjà prévus pour la validation.
+ * @returns {Promise<boolean>} true si une invitation a été marquée
+ */
+async function confirmerInvitationDavance(models, idEvenement, idUser, idOrganisateur) {
+  const [n] = await models.EvenementUser.update(
+    { valide_par: idOrganisateur, date_validation: new Date() },
+    { where: { id_evenement: idEvenement, id_user: idUser, statut_participation: 'invitation' } }
+  );
+  return n > 0;
+}
+
+module.exports = { jamaisActive, comptesCorrigeables, confirmerInvitationDavance };
