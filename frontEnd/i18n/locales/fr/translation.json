@@ -647,7 +647,9 @@
     "nouvelOnglet": "(nouvel onglet)",
     "faq": "Questions fréquentes",
     "retirerPhoto": "Retirer la photo",
-    "link": "lien"
+    "link": "lien",
+    "actions": "Actions",
+    "obligatoire": "obligatoire"
   },
   "contributors": {
     "addedCount": "{{count}} contributeurs ajoutés",
@@ -7007,7 +7009,8 @@
       "evenements": "Événements",
       "oeuvres": "Œuvres et objets liés",
       "associes": "Pratiques liées",
-      "faitPartie": "Fait partie de :"
+      "faitPartie": "Fait partie de :",
+      "photoN": "{{nom}} — photo {{n}}"
     },
     "form": {
       "manque": "Champs du ministère encore vides :",
@@ -7082,14 +7085,23 @@
       "institution": "Institution (ex. DCW Adrar)",
       "preValider": "Pré-valider",
       "publier": "Publier",
-      "archiver": "Archiver"
+      "archiver": "Archiver",
+      "autresLangues": "English, Tamazight",
+      "retirerX": "Retirer {{nom}}",
+      "ajouterX": "Ajouter : {{nom}}",
+      "retirerLigne": "Retirer la ligne {{n}}",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
     },
     "page": {
       "titre": "Patrimoine vivant d’Algérie",
       "description": "Musiques, danses, fêtes, rituels, savoir-faire, contes et langues : le patrimoine culturel immatériel d’Algérie, région par région.",
       "surtitre": "Patrimoine culturel immatériel",
       "intro": "Ce qui se transmet de génération en génération : musiques, danses, fêtes, rituels, savoir-faire, contes et langues. Chaque fiche dit où la pratique vit, qui la porte, et si elle est menacée.",
-      "vide": "Aucune fiche pour ces critères pour l’instant."
+      "vide": "Aucune fiche pour ces critères pour l’instant.",
+      "resultats": "Résultats",
+      "nbResultats_one": "{{count}} fiche",
+      "nbResultats_other": "{{count}} fiches"
     },
     "filtres": {
       "recherche": "Chercher une pratique (ahellil, burnous…)",

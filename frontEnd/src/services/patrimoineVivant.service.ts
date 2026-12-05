@@ -46,7 +46,7 @@ export interface Element {
   personnes_ressources?: string | null; photos: Photo[] | null; audiovisuels: Audiovisuel[] | null; observations?: string | null;
   statut: string; publie_le: string | null; createdAt: string; updatedAt: string; url: string;
   wilayas_detail: { id: number; code: number; nom: string; nom_latin: string }[];
-  communes_detail: { id: number; nom: string; nom_latin: string; daira: { id: number; nom_latin: string } | null; wilaya: { id: number; code: number; nom_latin: string } | null }[];
+  communes_detail: { id: number; nom: string; nom_latin: string; daira: { id: number; nom?: string; nom_latin: string } | null; wilaya: { id: number; code: number; nom?: string; nom_latin: string } | null }[];
   parent: { id: number; nom: Multi; url: string } | null; parties: { id: number; nom: Multi; etat: string; url: string }[];
   liens: LienContenu[]; completude?: Completude;
   pre_valide_le?: string | null; pre_validation_institution?: string | null; valide_le?: string | null;
@@ -64,6 +64,8 @@ export const patrimoineVivantService = {
   parLieu: (idLieu: number) => httpClient.get<CarteElement[]>(`${BASE}/cible/lieu/${idLieu}`),
   // Modération
   listeAdmin: (f: FiltresListe = {}) => httpClient.get<{ elements: CarteElement[]; pagination: Pagination }>(`${BASE}/admin/liste`, f),
+  /** Désignations de toutes les fiches (repérer les doublons à l'import) */
+  nomsAdmin: () => httpClient.get<{ id_element: number; nom: unknown }[]>(`${BASE}/admin/noms`),
   ficheAdmin: (id: number) => httpClient.get<Element>(`${BASE}/admin/${id}`),
   cibles: (type: string, q: string) => httpClient.get<{ type: LienContenu['type']; id: number; nom: unknown; statut?: string; detail?: string }[]>(`${BASE}/admin/cibles`, { type, q }),
   ministere: (id: number, niveau: 1 | 2) => httpClient.get<{ niveau: number; completude: Completude; champs: { code: string; valeur: string }[] }>(`${BASE}/admin/${id}/ministere`, { niveau }),

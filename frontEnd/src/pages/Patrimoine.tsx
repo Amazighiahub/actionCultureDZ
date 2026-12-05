@@ -147,7 +147,7 @@ const Patrimoine = () => {
         page: pageParam,
         limit: SITES_PAGE_SIZE,
         ...(filterType ? { typePatrimoine: filterType } : {}),
-        ...(filterProtection && !recherche ? { protection: filterProtection } : {}),
+        ...(filterProtection ? { protection: filterProtection } : {}),
         ...(recherche ? { q: recherche } : {}),
       });
       if (!res.success) throw new Error(t('sections.heritage.loadError', 'Impossible de charger les sites patrimoniaux'));
@@ -280,11 +280,11 @@ const Patrimoine = () => {
             })}
 
             {/* Statut de protection (2026-12-04) */}
-            <Button aria-pressed={filterProtection === 'unesco'} variant={filterProtection === 'unesco' ? 'default' : 'outline'} size="sm" onClick={() => basculerProtection('unesco')}>
+            <Button aria-pressed={filterProtection === 'unesco'} variant={filterProtection === 'unesco' ? 'default' : 'outline'} size="sm" className="min-h-[44px]" onClick={() => basculerProtection('unesco')}>
               <Globe2 className="h-4 w-4 me-2" aria-hidden="true" />
               {t('patrimoine.protection.filtreUnesco', 'Patrimoine mondial (UNESCO)')}
             </Button>
-            <Button aria-pressed={filterProtection === 'protege'} variant={filterProtection === 'protege' ? 'default' : 'outline'} size="sm" onClick={() => basculerProtection('protege')}>
+            <Button aria-pressed={filterProtection === 'protege'} variant={filterProtection === 'protege' ? 'default' : 'outline'} size="sm" className="min-h-[44px]" onClick={() => basculerProtection('protege')}>
               <ShieldCheck className="h-4 w-4 me-2" aria-hidden="true" />
               {t('patrimoine.protection.filtreProtege', 'Sites protégés')}
             </Button>

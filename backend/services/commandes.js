@@ -120,7 +120,6 @@ async function offre(models, idOeuvre, { transaction = null } = {}) {
   };
   // Le vendeur vend seulement ailleurs (liens d'achat) : pas de commande sur Tala DZ
   if (oeuvre.vente_sur_site === false) return { ...base, commandable: false, raison: 'ailleurs' };
-  if (!prix || prix <= 0) return { ...base, commandable: false, raison: 'sans_prix' };
   /*
    * Euros : envoi à l'étranger payé en euros quand le vendeur a fixé un prix pour l'étranger, des
    * frais d'envoi en euros et un moyen de payer depuis l'étranger (PayPal, carte, virement). Pas pour
@@ -131,7 +130,11 @@ async function offre(models, idOeuvre, { transaction = null } = {}) {
   const euros = vendeurEnRegle(vendeur) && prixEur > 0 && !base.prix_max && fraisEur !== null && aUnMoyen(moyens, 'EUR')
     ? { prix: prixEur, frais_etranger: fraisEur }
     : null;
-  const dinars = vendeurEnRegle(vendeur) && aUnMoyen(moyens, 'DZD');
+  // Prix en dinars facultatif quand l'œuvre se vend en euros (audit V13 : « pas de prix » alors que le
+  // formulaire permet de vendre seulement à l'étranger) ; sans prix en dinars, pas de vente en dinars
+  const aPrixDinars = prix > 0;
+  if (!aPrixDinars && !euros) return { ...base, commandable: false, raison: 'sans_prix' };
+  const dinars = aPrixDinars && vendeurEnRegle(vendeur) && aUnMoyen(moyens, 'DZD');
   // Ni moyen en dinars ni vente en euros : rien pour payer
   if (!dinars && !euros) return { ...base, commandable: false, raison: 'sans_moyen' };
   if (stock === 0) return { ...base, commandable: false, raison: 'epuise' };

@@ -7,7 +7,7 @@
  * - GET  /api/patrimoine-vivant/cible/:type/:id             « Patrimoine vivant ici » (lieu, evenement, oeuvre)
  * - GET  /api/patrimoine-vivant/:id                         fiche publique (sans les champs privés)
  * Modération (administrateurs, modérateurs) :
- * - GET    /admin/liste?statut=   GET /admin/cibles?type=&q=   GET /admin/:id   GET /admin/:id/ministere?niveau=1|2
+ * - GET    /admin/liste?statut=   GET /admin/noms (doublons à l'import)   GET /admin/cibles?type=&q=   GET /admin/:id   GET /admin/:id/ministere?niveau=1|2
  * - POST   /admin                 PUT /admin/:id               PATCH /admin/:id/statut {statut, institution}
  * - DELETE /admin/:id
  */
@@ -35,6 +35,7 @@ const initPatrimoineVivantRoutes = (models, authMiddleware) => {
 
   // Modération (avant « /:id » pour ne pas être prise pour une fiche)
   router.get('/admin/liste', authenticate, moderation, repondre((req) => pv.liste(models, req.query, { admin: true, statut: req.query.statut })));
+  router.get('/admin/noms', authenticate, moderation, repondre(() => pv.noms(models)));
   router.get('/admin/cibles', authenticate, moderation, repondre((req) => pv.chercherCibles(models, req.query.type, req.query.q)));
   router.get('/admin/:id(\\d+)', authenticate, moderation, repondre((req) => pv.fiche(models, req.params.id, { admin: true })));
   router.get('/admin/:id(\\d+)/ministere', authenticate, moderation, repondre((req) => pv.ficheMinistere(models, req.params.id, req.query.niveau)));

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import SEOHead from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { LoadingSkeleton } from '@/components/shared';
@@ -35,6 +36,7 @@ const PatrimoineVivantAdmin: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title={t('patrimoineVivant.admin.titre', 'Patrimoine vivant')} noindex />
       <Header />
       <main className="container space-y-6 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -63,13 +65,13 @@ const PatrimoineVivantAdmin: React.FC = () => {
                   <th className="p-3 text-start">{t('patrimoineVivant.admin.colStatut', 'Statut')}</th>
                   <th className="p-3 text-start">{t('patrimoineVivant.admin.colEtat', 'État')}</th>
                   <th className="p-3 text-start">{t('patrimoineVivant.admin.colManque', 'Champs vides (N1 / N2)')}</th>
-                  <th className="p-3" />
+                  <th className="p-3"><span className="sr-only">{t('common.actions', 'Actions')}</span></th>
                 </tr>
               </thead>
               <tbody>
-                {data.elements.map((e) => (
+                {data.elements.map((e) => { const nom = getLocalizedText(e.nom as never, lang); return (
                   <tr key={e.id_element} className="border-t">
-                    <td className="p-3 font-medium">{getLocalizedText(e.nom as never, lang)}</td>
+                    <td className="p-3 font-medium">{nom}</td>
                     <td className="p-3">
                       <Badge variant={e.statut === 'publie' ? 'default' : 'secondary'}>{t(`patrimoineVivant.statuts.${e.statut}`, e.statut || '')}</Badge>
                       {e.restriction !== 'aucune' && <span className="ms-2 text-xs text-amber-700 dark:text-amber-300">{lib(ref?.restrictions, e.restriction, lang)}</span>}
@@ -77,11 +79,11 @@ const PatrimoineVivantAdmin: React.FC = () => {
                     <td className="p-3">{lib(ref?.etats, e.etat, lang)}</td>
                     <td className="p-3 font-mono text-xs">{e.completude ? `${e.completude.n1.length} / ${e.completude.n2.length}` : ''}</td>
                     <td className="space-x-3 p-3 text-end rtl:space-x-reverse">
-                      <Link className="underline" to={`/admin/patrimoine-vivant/modifier/${e.id_element}`}>{t('common.edit', 'Modifier')}</Link>
-                      <Link className="underline" to={`/admin/patrimoine-vivant/${e.id_element}/fiche`}>{t('patrimoineVivant.fiche.ministere', 'Fiche du ministère')}</Link>
+                      <Link className="underline" to={`/admin/patrimoine-vivant/modifier/${e.id_element}`}>{t('common.edit', 'Modifier')}<span className="sr-only"> : {nom}</span></Link>
+                      <Link className="underline" to={`/admin/patrimoine-vivant/${e.id_element}/fiche`}>{t('patrimoineVivant.fiche.ministere', 'Fiche du ministère')}<span className="sr-only"> : {nom}</span></Link>
                     </td>
                   </tr>
-                ))}
+                ); })}
               </tbody>
             </table>
           </div>

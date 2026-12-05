@@ -533,6 +533,28 @@ const initOgRoutes = (models) => {
     },
   };
   loaders.articles = loaders.oeuvres;
+  /*
+   * Patrimoine vivant (audit V13) : fiche publiée et sans restriction (mêmes règles que le site, champs
+   * privés jamais lus). Avant : aperçu générique sur WhatsApp / Facebook, rien pour Bing.
+   */
+  loaders['patrimoine-vivant'] = async (id) => {
+    if (!models.PatrimoineVivant) return null;
+    const pv = require('../services/patrimoineVivant');
+    const f = await pv.fiche(models, id).catch((e) => { if (e.statusCode === 404 || e.status === 404) return null; throw e; });
+    if (!f) return null;
+    const nom = text(f.nom);
+    const lieux = [...(f.wilayas_detail || []).map((w) => w.nom_latin), ...(f.communes_detail || []).map((c) => c.nom_latin)].filter(Boolean);
+    const image = f.photos?.[0]?.url;
+    return {
+      title: nom, description: summary(f.description) || undefined, image, path: f.url,
+      corps: [paragraphes(f.description), paragraphes(f.histoire), sectionFaits([['Où la pratique vit', lieux.join(', ')]])].filter(Boolean).join('\n'),
+      jsonLd: {
+        '@context': 'https://schema.org', '@type': 'CreativeWork', genre: 'Patrimoine culturel immatériel', name: nom,
+        description: summary(f.description, 500), image: imageAbsolue(image), url: `${SITE_URL}${f.url}`,
+        spatialCoverage: lieux.map((n) => ({ '@type': 'Place', name: n })),
+      },
+    };
+  };
 
   /*
    * Pages de liste (rubriques) pour les robots qui ne lisent pas le JavaScript (Bing, assistants) :
@@ -599,6 +621,16 @@ const initOgRoutes = (models) => {
       liste: async () => (await models.Wilaya.findAll({ attributes: ['id_wilaya', 'nom', 'wilaya_name_ascii'], order: [['id_wilaya', 'ASC']] }))
         .map((w) => ({ url: `${SITE_URL}${wilayaPath(w.id_wilaya, w.wilaya_name_ascii || w.nom)}`, texte: w.wilaya_name_ascii || text(w.nom) })),
     },
+    'patrimoine-vivant': {
+      titre: 'Patrimoine vivant de l’Algérie',
+      description: 'Pratiques, savoir-faire, fêtes, musiques et traditions orales vivantes de l’Algérie.',
+      liste: async () => {
+        if (!models.PatrimoineVivant) return [];
+        const { PUBLIC_PV, elementPath } = require('../services/patrimoineVivant');
+        return (await models.PatrimoineVivant.findAll({ where: PUBLIC_PV, attributes: ['id_element', 'nom'], order: [['id_element', 'DESC']], limit: LISTE_MAX }))
+          .map((e) => ({ url: `${SITE_URL}${elementPath(e.id_element, e.nom)}`, texte: text(e.nom) }));
+      },
+    },
     tamazight: {
       titre: 'Tamazight : textes et voix',
       description: 'Textes en tamazight écrits par des personnes, leurs traductions et des enregistrements de voix.',
@@ -609,13 +641,21 @@ const initOgRoutes = (models) => {
     },
   };
 
+  const cacheListes = new Map();
   router.get('/liste/:rubrique', async (req, res) => {
     // Seulement les rubriques déclarées (pas « constructor », « toString »… hérités de l'objet)
     const r = Object.hasOwn(rubriques, req.params.rubrique) ? rubriques[req.params.rubrique] : null;
     res.set('Content-Type', 'text/html; charset=utf-8');
     if (!r) return res.status(404).send(buildOgHtml({ path: '/', notFound: true }));
     const path = `/${req.params.rubrique}`;
-    const liens = (await sansEchec(r.liste, [])).filter((l) => l.texte);
+    // Liste gardée 10 min en mémoire (audit V13, P10 : la liste « patrimoine » filtre les fiches remplies
+    // à chaque visite de robot) ; une liste vide (erreur passagère) n'est pas gardée
+    const enCache = cacheListes.get(req.params.rubrique);
+    let liens = enCache && Date.now() - enCache.le < 10 * 60 * 1000 ? enCache.liens : null;
+    if (!liens) {
+      liens = (await sansEchec(r.liste, [])).filter((l) => l.texte);
+      if (liens.length) cacheListes.set(req.params.rubrique, { liens, le: Date.now() });
+    }
     res.set('Cache-Control', 'public, max-age=600');
     return res.send(buildOgHtml({
       title: r.titre, description: r.description, path, type: 'website',

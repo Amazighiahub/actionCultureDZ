@@ -307,12 +307,12 @@ async function communesDe(models, ids) {
   const { Commune, Daira, Wilaya } = models;
   const cs = await Commune.findAll({
     where: { id_commune: ids }, attributes: ['id_commune', 'nom', 'commune_name_ascii'],
-    include: Daira ? [{ model: Daira, attributes: ['id_daira', 'nom', 'daira_name_ascii', 'wilayaId'], include: Wilaya ? [{ model: Wilaya, attributes: ['id_wilaya', 'codeW', 'wilaya_name_ascii'] }] : [] }] : [],
+    include: Daira ? [{ model: Daira, attributes: ['id_daira', 'nom', 'daira_name_ascii', 'wilayaId'], include: Wilaya ? [{ model: Wilaya, attributes: ['id_wilaya', 'codeW', 'nom', 'wilaya_name_ascii'] }] : [] }] : [],
   });
   return cs.map((cm) => {
     const c = plain(cm);
     return { id: c.id_commune, nom: c.nom, nom_latin: c.commune_name_ascii, daira: c.Daira ? { id: c.Daira.id_daira, nom: c.Daira.nom, nom_latin: c.Daira.daira_name_ascii } : null,
-      wilaya: c.Daira?.Wilaya ? { id: c.Daira.Wilaya.id_wilaya, code: c.Daira.Wilaya.codeW, nom_latin: c.Daira.Wilaya.wilaya_name_ascii } : null };
+      wilaya: c.Daira?.Wilaya ? { id: c.Daira.Wilaya.id_wilaya, code: c.Daira.Wilaya.codeW, nom: c.Daira.Wilaya.nom, nom_latin: c.Daira.Wilaya.wilaya_name_ascii } : null };
   });
 }
 
@@ -320,12 +320,24 @@ async function communesDe(models, ids) {
 const PRIVES = ['personnes_ressources', 'observations', 'consentement_document_url', 'consentement_de', 'detenteurs',
   'id_redacteur', 'pre_valide_par', 'valide_par', 'id_dernier_editeur', 'numero_gestionnaire'];
 
-/** Carte d'une fiche dans une liste */
+/**
+ * Carte d'une fiche dans une liste : seulement ces colonnes sont lues (audit V13, P1 : avant, les ~60
+ * colonnes de chaque fiche, textes longs compris) et la description est coupée (la carte n'en montre
+ * que quelques lignes).
+ */
+const COLONNES_CARTE = ['id_element', 'nom', 'typologie', 'rapport_principal', 'etat', 'domaines', 'unesco',
+  'inscription_nationale', 'description', 'photos', 'wilayas', 'publie_le'];
+const RESUME_MAX = 400;
+const resume = (v) => {
+  if (typeof v === 'string') return v.length > RESUME_MAX ? `${v.slice(0, RESUME_MAX).replace(/\s+\S*$/, '')}…` : v;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([l, t]) => [l, resume(t)]));
+  return v;
+};
 function carte(f) {
   return {
     id_element: f.id_element, nom: f.nom, typologie: f.typologie || [], rapport: f.rapport_principal, etat: f.etat,
     domaines: f.domaines || [], unesco: f.unesco, inscription_nationale: !!f.inscription_nationale,
-    description: f.description, photo: (f.photos || [])[0] || null, wilayas: f.wilayas || [], url: elementPath(f.id_element, f.nom),
+    description: resume(f.description), photo: (f.photos || [])[0] || null, wilayas: f.wilayas || [], url: elementPath(f.id_element, f.nom),
   };
 }
 
@@ -355,6 +367,8 @@ async function liste(models, { q, rapport, domaine, wilaya, etat, langue, unesco
   if (et.length) where[Op.and] = et;
   const { rows, count } = await PatrimoineVivant.findAndCountAll({
     where, order: admin ? [['updatedAt', 'DESC']] : [['publie_le', 'DESC'], ['id_element', 'DESC']], limit: lim, offset: (pg - 1) * lim,
+    // Modération : fiche entière (calcul de la complétude) ; public : colonnes de la carte
+    ...(admin ? {} : { attributes: COLONNES_CARTE }),
   });
   // Modération : un lieu relié compte pour la localisation (WIL, COOR) dans la complétude
   const avecLieu = new Set();
@@ -370,6 +384,15 @@ async function liste(models, { q, rapport, domaine, wilaya, etat, langue, unesco
     }),
     pagination: { page: pg, limit: lim, total: count, pages: Math.ceil(count / lim) },
   };
+}
+
+/**
+ * Désignations de toutes les fiches (modération) : repérer les doublons à l'import en une seule lecture
+ * légère (audit V13 : avant, jusqu'à 20 pages de fiches complètes, et rien au-delà de 960 fiches).
+ */
+async function noms(models) {
+  const rows = await models.PatrimoineVivant.findAll({ attributes: ['id_element', 'nom'], order: [['id_element', 'ASC']], limit: 20000, raw: true });
+  return rows.map((r) => ({ id_element: r.id_element, nom: typeof r.nom === 'string' ? (() => { try { return JSON.parse(r.nom); } catch { return r.nom; } })() : r.nom }));
 }
 
 /** Fiche complète : publique (sans les champs privés) ou pour la modération (tout) */
@@ -417,7 +440,7 @@ async function parCible(models, type, id) {
   const liens = await models.PatrimoineVivantLien.findAll({ where: { type_lien: type, id_cible: cibles }, attributes: ['id_element', 'role'] });
   if (!liens.length) return [];
   const roles = new Map(liens.map((l) => [l.id_element, l.role]));
-  const fiches = await models.PatrimoineVivant.findAll({ where: { id_element: [...roles.keys()], ...PUBLIC }, order: [['id_element', 'ASC']], limit: 30 });
+  const fiches = await models.PatrimoineVivant.findAll({ where: { id_element: [...roles.keys()], ...PUBLIC }, attributes: COLONNES_CARTE, order: [['id_element', 'ASC']], limit: 30 });
   return fiches.map((r) => ({ ...carte(plain(r)), role: roles.get(r.id_element) || null }));
 }
 
@@ -637,6 +660,6 @@ function referentiel() {
 }
 
 module.exports = {
-  referentiel, liste, fiche, parCible, creer, modifier, changerStatut, supprimer, chercherCibles, ficheMinistere,
-  nettoyer, nettoyerLiens, completude, refusPublication, elementPath,
+  referentiel, liste, noms, fiche, parCible, creer, modifier, changerStatut, supprimer, chercherCibles, ficheMinistere,
+  nettoyer, nettoyerLiens, completude, refusPublication, elementPath, PUBLIC_PV: PUBLIC,
 };

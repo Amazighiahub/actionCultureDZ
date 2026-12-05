@@ -118,7 +118,8 @@ describe('sites et villages proches', () => {
       { id_lieu: 12, nom: { fr: 'Balcons' }, typePatrimoine: 'monument', latitude: '35.1', longitude: '6.2', id_commune: 5, commune: 'Ghassira', commune_ar: 'غسيرة', id_wilaya: 5, wilaya: 'Batna', wilaya_ar: 'باتنة', photo: null, distance_km: 9.91 },
       { id_lieu: 30, nom: { fr: 'Ksar' }, typePatrimoine: 'ksar', latitude: '35.2', longitude: '6.3', id_commune: 9, commune: 'Arris', commune_ar: 'آريس', id_wilaya: 5, wilaya: 'Batna', wilaya_ar: 'باتنة', photo: null, distance_km: 18.04 },
     ];
-    const query = jest.fn(async () => lignes);
+    // 1re requête : les sites ; 2e : la photo des seuls sites rendus
+    const query = jest.fn(async (sql) => (/FROM lieu_medias/.test(sql) ? [{ id_lieu: 719, url: 'https://res.cloudinary.com/x.jpg' }] : lignes));
     const r = await lieuxProches({ query, QueryTypes: { SELECT: 'SELECT' } }, { lat: 35.0971, lng: 6.2228, rayonKm: 40, limite: 2 }, 'fr');
     const sql = query.mock.calls[0][0];
     expect(sql).toMatch(/l\.statut = 'publie' AND l\.id_lieu_parent IS NULL/);
@@ -181,9 +182,11 @@ describe('corrections de la relecture de sécurité', () => {
     expect(inscription).not.toMatch(/setAuthCookies/);
   });
 
-  test('photo cherchée après le tri et la limite', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../../services/patrimoine/proximite.js'), 'utf8');
-    expect(src.indexOf('FROM lieu_medias')).toBeLessThan(src.indexOf('FROM lieu l'));
-    expect(src).toMatch(/\) t\s+ORDER BY t\.distance_km ASC/);
+  test('photo cherchée seulement pour les sites rendus (audit V13, P4)', async () => {
+    const lignes = Array.from({ length: 30 }, (_, i) => ({ id_lieu: i + 1, nom: { fr: `S${i}` }, latitude: 35, longitude: 6, distance_km: i }));
+    const query = jest.fn(async (sql) => (/FROM lieu_medias/.test(sql) ? [] : lignes));
+    await require('../../services/patrimoine/proximite').lieuxProches({ query, QueryTypes: { SELECT: 'SELECT' } }, { lat: 35, lng: 6, rayonKm: 40, limite: 3 }, 'fr');
+    expect(query.mock.calls[0][0]).not.toMatch(/lieu_medias/);
+    expect(query.mock.calls[1][1].replacements.ids).toEqual([1, 2, 3]);
   });
 });

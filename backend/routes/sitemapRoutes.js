@@ -105,6 +105,15 @@ const initSitemapRoutes = (models) => {
       // Section Tamazight et données ouvertes (2026-11-20)
       urls += urlBlock('/tamazight', 'weekly', '0.8');
       urls += urlBlock('/donnees-ouvertes', 'monthly', '0.6');
+      // Patrimoine vivant (audit V13) : la liste et chaque fiche publique (publiée, sans restriction)
+      urls += urlBlock('/patrimoine-vivant', 'weekly', '0.8');
+      if (models.PatrimoineVivant) {
+        const { PUBLIC_PV, elementPath } = require('../services/patrimoineVivant');
+        const fiches = await safeQuery('patrimoine-vivant', () => models.PatrimoineVivant.findAll({
+          where: PUBLIC_PV, attributes: ['id_element', 'nom', 'updatedAt'], order: [['updatedAt', 'DESC']], limit: 50000, raw: true
+        }));
+        fiches.forEach((e) => { urls += urlBlock(elementPath(e.id_element, e.nom), 'monthly', '0.7', e.updatedAt); });
+      }
       // Liste des wilayas (les pages de chaque wilaya suivent ; analyse V12, R11)
       urls += urlBlock('/wilayas', 'weekly', '0.7');
       // Pages de wilaya : seulement celles qui ont au moins un site publié (pas de pages vides)

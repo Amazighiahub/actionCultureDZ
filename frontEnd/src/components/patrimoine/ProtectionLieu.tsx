@@ -68,9 +68,10 @@ export const BadgesProtection: React.FC<{ lieu: ProtectionDuLieu }> = ({ lieu })
   return (
     <>
       {badges.map((b) => (
-        <Badge key={b.cle} className="bg-emerald-700/90 text-white hover:bg-emerald-700/90" title={b.detail}>
+        <Badge key={b.cle} className="max-w-full flex-wrap bg-emerald-700/90 text-white hover:bg-emerald-700/90">
           {b.icone}{b.texte}
-          {b.detail && <span className="sr-only"> — {b.detail}</span>}
+          {/* Référence du texte de protection visible (avant : seulement au survol, jamais au toucher ; audit V13) */}
+          {b.detail && <span className="ms-1 font-normal opacity-90">— {b.detail}</span>}
         </Badge>
       ))}
     </>

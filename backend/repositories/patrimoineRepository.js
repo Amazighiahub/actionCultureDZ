@@ -11,6 +11,13 @@ const { whereServicesVisibles } = require('../utils/servicesVisibles');
 const { decalage, construirePagination } = require('../utils/pagination');
 const { EVENEMENT_VISIBLE } = require('../constants/statuts');
 
+/** Statut de protection (2026-12-04) : patrimoine mondial, ou protégé par la loi 98-04 ; liste et recherche */
+function filtreProtection(protection) {
+  if (protection === 'unesco') return { unesco: ['patrimoine_mondial', 'patrimoine_mondial_peril'] };
+  if (protection === 'protege') return { protection: ['inventaire_supplementaire', 'classe', 'secteur_sauvegarde'] };
+  return {};
+}
+
 class PatrimoineRepository extends BaseRepository {
   constructor(models) {
     super(models.Lieu);
@@ -173,8 +180,7 @@ class PatrimoineRepository extends BaseRepository {
     const where = createurId ? { id_createur: createurId } : { statut: 'publie', id_lieu_parent: null };
     if (typePatrimoine) where.typePatrimoine = typePatrimoine;
     // Statut de protection (2026-12-04) : patrimoine mondial, ou protégé par la loi 98-04
-    if (protection === 'unesco') where.unesco = ['patrimoine_mondial', 'patrimoine_mondial_peril'];
-    if (protection === 'protege') where.protection = ['inventaire_supplementaire', 'classe', 'secteur_sauvegarde'];
+    Object.assign(where, filtreProtection(protection));
 
     let include = this._defaultIncludes();
 
@@ -328,7 +334,7 @@ class PatrimoineRepository extends BaseRepository {
    * Recherche multilingue
    */
   async searchSites(query, options = {}) {
-    const { page = 1, limit = 20, typePatrimoine } = options;
+    const { page = 1, limit = 20, typePatrimoine, protection } = options;
     const pattern = this.model.sequelize.escape(`%${this._sanitizeSearchQuery(query)}%`);
     // Texte extrait (JSON_UNQUOTE) comparé sans tenir compte des accents ni des majuscules :
     // « ait smail » trouve « Aït Smaïl » (la valeur JSON brute se comparait à l'identique)
@@ -343,6 +349,8 @@ class PatrimoineRepository extends BaseRepository {
     const where = {
       statut: 'publie',
       ...(typePatrimoine ? { typePatrimoine: String(typePatrimoine) } : {}),
+      // Même filtre que la liste (avant : ignoré pendant une recherche, bouton resté enfoncé ; audit V13)
+      ...filtreProtection(protection),
       [Op.or]: colonne
         ? [literal(`\`Lieu\`.\`texte_recherche\` LIKE ${pattern}`)]
         : champs.map(([champ, langue]) =>

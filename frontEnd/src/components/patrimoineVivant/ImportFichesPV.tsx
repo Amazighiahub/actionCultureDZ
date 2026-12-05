@@ -39,14 +39,15 @@ const ImportFichesPV: React.FC = () => {
     }
     setEnvoi(true);
     try {
-      // Désignations déjà présentes (toutes les pages de la liste d'administration)
+      // Désignations déjà présentes : toutes les fiches, en une lecture légère (audit V13 : avant, 20 pages
+      // de fiches complètes au plus). Lecture impossible : on n'importe rien plutôt que de créer des doublons
       const existants = new Set<string>();
-      for (let page = 1; page <= 20; page++) {
-        const r = await patrimoineVivantService.listeAdmin({ page, limit: 48 });
-        if (!r.success || !r.data) break;
-        for (const el of r.data.elements) existants.add(normaliser(getLocalizedText(el.nom as never, 'fr')));
-        if (page >= r.data.pagination.pages) break;
+      const r = await patrimoineVivantService.nomsAdmin();
+      if (!r.success || !r.data) {
+        setErreur(r.error || t('common.error', 'Erreur'));
+        return;
       }
+      for (const el of r.data) existants.add(normaliser(getLocalizedText(el.nom as never, 'fr')));
       const resultats: Ligne[] = [];
       for (const fiche of fiches) {
         const nom = nomImport(fiche);

@@ -6,6 +6,9 @@
  */
 import { listerChamps, type ConfigInscription, type LibelleMultilingue } from '@/utils/formulaireInscription';
 
+/** Nombre de personnes d'une inscription : même limite que le serveur (services/evenement/formulaireInscription.js) */
+export const NOMBRE_PERSONNES_MAX = 50;
+
 export type ModeTarif = 'gratuit' | 'payant' | 'profil';
 
 export interface ProfilTarif {

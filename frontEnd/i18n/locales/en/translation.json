@@ -642,7 +642,9 @@
     "nouvelOnglet": "(new tab)",
     "faq": "Frequently asked questions",
     "retirerPhoto": "Remove photo",
-    "link": "link"
+    "link": "link",
+    "actions": "Actions",
+    "obligatoire": "required"
   },
   "contributors": {
     "addedCount_one": "{{count}} contributor added",
@@ -7007,7 +7009,8 @@
       "evenements": "Events",
       "oeuvres": "Related works and objects",
       "associes": "Related practices",
-      "faitPartie": "Part of:"
+      "faitPartie": "Part of:",
+      "photoN": "{{nom}} — photo {{n}}"
     },
     "form": {
       "manque": "Ministry fields still empty:",
@@ -7082,14 +7085,23 @@
       "institution": "Institution (e.g. DCW Adrar)",
       "preValider": "Pre-validate",
       "publier": "Publish",
-      "archiver": "Archive"
+      "archiver": "Archive",
+      "autresLangues": "English, Tamazight",
+      "retirerX": "Remove {{nom}}",
+      "ajouterX": "Add: {{nom}}",
+      "retirerLigne": "Remove row {{n}}",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
     },
     "page": {
       "titre": "Living heritage of Algeria",
       "description": "Music, dances, festivals, rituals, know-how, tales and languages: the intangible cultural heritage of Algeria, region by region.",
       "surtitre": "Intangible cultural heritage",
       "intro": "What is handed down from generation to generation: music, dances, festivals, rituals, know-how, tales and languages. Each record says where the practice lives, who carries it, and whether it is threatened.",
-      "vide": "No records for these criteria yet."
+      "vide": "No records for these criteria yet.",
+      "resultats": "Results",
+      "nbResultats_one": "{{count}} entry",
+      "nbResultats_other": "{{count}} entries"
     },
     "filtres": {
       "recherche": "Search for a practice (ahellil, burnous…)",

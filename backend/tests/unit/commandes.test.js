@@ -382,6 +382,15 @@ describe('commandes en euros (envoi à l’étranger)', () => {
     await expect(commandes.commander(b.models, b.notifications, 8, demande())).rejects.toThrow(/livraison/);
   });
 
+  it('seulement un prix en euros (pas de prix en dinars) : vendue à l’étranger, jamais en dinars (audit V13)', async () => {
+    const b = base({ oeuvre: { prix: null, prix_eur: 25 }, moyens: MOYENS_EUR });
+    const o = await commandes.offre(b.models, 5);
+    expect(o).toMatchObject({ commandable: true, dinars: false, euros: { prix: 25, frais_etranger: 15 } });
+    await expect(commandes.commander(b.models, b.notifications, 8, demande())).rejects.toThrow(/livraison/);
+    await commandes.commander(b.models, b.notifications, 8, demande({ livraison: 'etranger', adresse: '1 rue Test, Lyon' }));
+    expect(b.lignes[0]).toMatchObject({ devise: 'EUR', montant_total: 40 });
+  });
+
   it('œuvre vendue seulement ailleurs (liens d’achat) : pas de commande sur Tala DZ', async () => {
     expect((await commandes.offre(base({ oeuvre: { vente_sur_site: false } }).models, 5)).raison).toBe('ailleurs');
   });

@@ -64,9 +64,9 @@ class PatrimoineController extends BaseController {
 
   async search(req, res) {
     try {
-      const { q, typePatrimoine } = req.query;
+      const { q, typePatrimoine, protection } = req.query;
       const { page, limit } = this._paginate(req);
-      const result = await this.patrimoineService.search(q, { page, limit, typePatrimoine });
+      const result = await this.patrimoineService.search(q, { page, limit, typePatrimoine, protection });
       res.json({
         success: true,
         data: result.data.map(s => s.toCardJSON(req.lang)),

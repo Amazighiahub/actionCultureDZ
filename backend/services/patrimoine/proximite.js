@@ -49,11 +49,7 @@ async function lieuxProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr
   // Carré autour de la position : la base écarte tout de suite les sites lointains
   const dLat = rayonKm / KM_PAR_DEGRE;
   const dLng = rayonKm / (KM_PAR_DEGRE * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
-  // Photo cherchée seulement pour les sites gardés (après tri et limite), pas pour tout le carré
   const lignes = await sequelize.query(`
-    SELECT t.*,
-           (SELECT m.url FROM lieu_medias m WHERE m.id_lieu = t.id_lieu AND m.type = 'image' ORDER BY m.id LIMIT 1) AS photo
-    FROM (
     SELECT l.id_lieu, l.nom, l.typePatrimoine, l.latitude, l.longitude,
            c.id_commune, c.nom AS commune_ar, c.commune_name_ascii AS commune,
            w.id_wilaya, w.nom AS wilaya_ar, w.wilaya_name_ascii AS wilaya,
@@ -70,9 +66,7 @@ async function lieuxProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr
       AND l.longitude BETWEEN :lngMin AND :lngMax
     HAVING distance_km <= :rayon
     ORDER BY distance_km ASC
-    LIMIT ${LECTURE_MAX}
-    ) t
-    ORDER BY t.distance_km ASC`, {
+    LIMIT ${LECTURE_MAX}`, {
     replacements: { lat, lng, rayon: rayonKm, latMin: lat - dLat, latMax: lat + dLat, lngMin: lng - dLng, lngMax: lng + dLng },
     type: sequelize.QueryTypes.SELECT,
   });
@@ -81,7 +75,17 @@ async function lieuxProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr
   const nomCommune = (l) => (enArabe && l.commune_ar ? l.commune_ar : l.commune) || null;
   const nomWilaya = (l) => (enArabe && l.wilaya_ar ? l.wilaya_ar : l.wilaya) || null;
 
-  const sites = lignes.slice(0, limite).map((l) => ({
+  // Photo cherchée seulement pour les sites rendus (audit V13, P4 : avant, pour les 300 sites lus)
+  const gardes = lignes.slice(0, limite);
+  const photos = new Map();
+  if (gardes.length) {
+    const ps = await sequelize.query(`SELECT m.id_lieu, m.url FROM lieu_medias m
+      JOIN (SELECT id_lieu, MIN(id) AS id FROM lieu_medias WHERE type = 'image' AND id_lieu IN (:ids) GROUP BY id_lieu) p ON p.id = m.id`, {
+      replacements: { ids: gardes.map((l) => l.id_lieu) }, type: sequelize.QueryTypes.SELECT,
+    });
+    for (const p of ps) photos.set(Number(p.id_lieu), p.url);
+  }
+  const sites = gardes.map((l) => ({
     id_lieu: Number(l.id_lieu),
     nom: texteLisible(l.nom, lang),
     type: l.typePatrimoine,
@@ -90,7 +94,7 @@ async function lieuxProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr
     distance_km: arrondi(l.distance_km),
     commune: nomCommune(l),
     wilaya: nomWilaya(l),
-    photo: l.photo || null,
+    photo: photos.get(Number(l.id_lieu)) || null,
   }));
 
   const parCommune = new Map();

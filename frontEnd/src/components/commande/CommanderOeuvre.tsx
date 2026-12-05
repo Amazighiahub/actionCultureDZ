@@ -83,7 +83,7 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
   // Liens d'achat vers d'autres sites : montrés avec le bouton, ou seuls quand on ne commande pas ici
   const liens = offre?.liens_achat?.length ? <LiensAchat liens={offre.liens_achat} /> : null;
 
-  if (!offre?.commandable || !offre.prix) {
+  if (!offre?.commandable || (!offre.prix && !offre.euros)) {
     if (offre?.raison === 'epuise') {
       return <>{<p className="text-sm font-medium text-muted-foreground">{t('commande.epuise', 'Plus en stock pour le moment')}</p>}{liens}</>;
     }
@@ -116,9 +116,10 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
   if (user?.id_user && offre.vendeur?.id === user.id_user) return liens;
 
   // Envoi à l'étranger avec un prix pour l'étranger : tout en euros (prix, frais, total)
-  const enEuros = livraison === 'etranger' && !!offre.euros;
+  // Seulement un prix en euros (pas de prix en dinars, audit V13) : tout en euros
+  const enEuros = (livraison === 'etranger' || !offre.prix) && !!offre.euros;
   const devise = enEuros ? 'EUR' : undefined;
-  const prixUnitaire = enEuros && offre.euros ? offre.euros.prix : offre.prix;
+  const prixUnitaire = (enEuros && offre.euros ? offre.euros.prix : offre.prix) ?? 0;
   const frais = livraison ? offre.livraison?.[livraison] : undefined;
   const total = prixUnitaire * quantite + (typeof frais === 'number' ? frais : 0);
   const avecAdresse = livraison === 'algerie' || livraison === 'etranger';
@@ -236,7 +237,7 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
             <div className="space-y-4">
               <p className="text-sm">
                 {offre.prix_max
-                  ? t('commande.prixFourchette', 'Prix : de {{min}} à {{max}} (le vendeur confirme le montant)', { min: formatPrice(offre.prix), max: formatPrice(offre.prix_max) })
+                  ? t('commande.prixFourchette', 'Prix : de {{min}} à {{max}} (le vendeur confirme le montant)', { min: formatPrice(offre.prix ?? 0), max: formatPrice(offre.prix_max) })
                   : t('commande.prixUnitaire', 'Prix : {{prix}}', { prix: formatPrice(prixUnitaire, devise) })}
                 {offre.euros && !enEuros && (
                   <span className="block text-muted-foreground">

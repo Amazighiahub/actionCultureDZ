@@ -5,7 +5,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { montantEtDevise, prixAConvenir, tarificationDe, aPrixEtranger, PRESENCE_PARTIELLE, RESIDENCE } from '@/utils/tarifEvenement';
+import { montantEtDevise, prixAConvenir, tarificationDe, aPrixEtranger, PRESENCE_PARTIELLE, RESIDENCE, NOMBRE_PERSONNES_MAX } from '@/utils/tarifEvenement';
 import PrixEtranger from '@/components/event/PrixEtranger';
 import PaiementInscription from '@/components/event/PaiementInscription';
 import { finEffective } from '@/utils/statutEvenement';
@@ -300,6 +300,9 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
   const placesRestantes = event.capacite_max
     ? event.capacite_max - (event.nombre_inscrits || 0)
     : null;
+
+  // Avant : places libres ou 10 sur le site, 50 sur le serveur (60 demandées = 60 000 DA affichés, 50 enregistrées)
+  const maxPersonnes = Math.min(placesRestantes && placesRestantes > 0 ? placesRestantes : NOMBRE_PERSONNES_MAX, NOMBRE_PERSONNES_MAX);
 
   const isEventFull = event.est_complet || (placesRestantes !== null && placesRestantes <= 0);
   
@@ -718,12 +721,12 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                     id="nombre"
                     type="number"
                     min={1}
-                    max={placesRestantes || 10}
+                    max={maxPersonnes}
                     value={nombrePersonnes || ''}
                     // Vidé pendant la saisie (avant : revenait à 1, taper 2 donnait 12), 1 s'il reste vide
                     onChange={(e) => {
                       const valeur = parseInt(e.target.value, 10);
-                      setNombrePersonnes(Number.isNaN(valeur) ? 0 : Math.min(Math.max(valeur, 0), placesRestantes || 10));
+                      setNombrePersonnes(Number.isNaN(valeur) ? 0 : Math.min(Math.max(valeur, 0), maxPersonnes));
                     }}
                     onBlur={() => setNombrePersonnes((n) => n || 1)}
                   />

@@ -20,7 +20,7 @@ const ListeMoyensPaiement: React.FC<{ moyens: MoyensPaiement }> = ({ moyens: m }
         {m.paypal_url && (
           <li>
             <a href={m.paypal_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-primary hover:underline underline-offset-4">
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{t('paiement.participant.paypal', 'Payer avec PayPal')}
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{t('paiement.participant.paypal', 'Payer avec PayPal')}<span className="sr-only"> {t('common.nouvelOnglet', '(nouvel onglet)')}</span>
             </a>
             {siteDuLien(m.paypal_url) && <span className="text-muted-foreground"> (<bdi>{siteDuLien(m.paypal_url)}</bdi>)</span>}
           </li>
@@ -28,7 +28,7 @@ const ListeMoyensPaiement: React.FC<{ moyens: MoyensPaiement }> = ({ moyens: m }
         {m.carte_url && (
           <li>
             <a href={m.carte_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-primary hover:underline underline-offset-4">
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{t('paiement.participant.carte', 'Payer par carte bancaire')}
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{t('paiement.participant.carte', 'Payer par carte bancaire')}<span className="sr-only"> {t('common.nouvelOnglet', '(nouvel onglet)')}</span>
             </a>
             {siteDuLien(m.carte_url) && <span className="text-muted-foreground"> (<bdi>{siteDuLien(m.carte_url)}</bdi>)</span>}
           </li>
@@ -42,7 +42,7 @@ const ListeMoyensPaiement: React.FC<{ moyens: MoyensPaiement }> = ({ moyens: m }
         {m.lien_url && (
           <li>
             <a href={m.lien_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-primary hover:underline underline-offset-4">
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{m.lien_libelle || t('paiement.participant.lien', 'Payer en ligne')}
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />{m.lien_libelle || t('paiement.participant.lien', 'Payer en ligne')}<span className="sr-only"> {t('common.nouvelOnglet', '(nouvel onglet)')}</span>
             </a>
             {/* Le site réel du lien, toujours visible : l'acheteur sait où il paie */}
             {siteDuLien(m.lien_url) && <span className="text-muted-foreground"> (<bdi>{siteDuLien(m.lien_url)}</bdi>)</span>}

@@ -3,7 +3,7 @@
  * Rubriques et codes du Système descriptif du ministère ; « Niveau 1 » n'affiche que les champs de la fiche
  * de recensement, « Niveau 2 » toute la fiche d'inventaire. Les listes viennent du serveur (référentiel).
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Plus, Trash2, Upload, X } from 'lucide-react';
@@ -34,11 +34,13 @@ const AUTRES_LANGUES = ['en', 'tz-ltn', 'tz-tfng'] as const;
 /** Champ du ministère : libellé avec son code, obligatoire marqué d'une étoile */
 const Champ: React.FC<{ code: string; cle?: string; requis?: boolean; aide?: string; children: React.ReactNode }> = ({ code, cle, requis, aide, children }) => {
   const { i18n } = useTranslation();
+  const idTitre = useId();
+  // Groupe nommé par le libellé : chaque champ du bloc est annoncé avec son nom et « obligatoire » (avant : <p> non relié)
   return (
-    <div className="space-y-1">
-      <p className="text-sm font-medium">
+    <div className="space-y-1" role="group" aria-labelledby={idTitre}>
+      <p id={idTitre} className="text-sm font-medium">
         {code && <span className="me-2 rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{code}</span>}
-        {nomChamp(cle || code, i18n.language)}{requis && <span className="text-destructive"> *</span>}
+        {nomChamp(cle || code, i18n.language)}{requis && <span className="text-destructive"> *<span className="sr-only"> ({i18n.t('common.obligatoire', 'obligatoire')})</span></span>}
       </p>
       {aide && <p className="text-xs text-muted-foreground">{aide}</p>}
       {children}
@@ -51,12 +53,13 @@ const Multilingue: React.FC<{ valeur?: Multi | null; onChange: (v: Multi) => voi
   const v = valeur || {};
   const maj = (l: keyof Multi, texte: string) => onChange({ ...v, [l]: texte });
   const Zone = lignes > 1 ? Textarea : Input;
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
       <Zone aria-label={`${label} (français)`} placeholder="Français" value={v.fr || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj('fr', e.target.value)} rows={lignes} />
       <Zone aria-label={`${label} (العربية)`} placeholder="العربية" dir="rtl" lang="ar" value={v.ar || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj('ar', e.target.value)} rows={lignes} />
       <details>
-        <summary className="cursor-pointer text-xs text-muted-foreground">English, Tamazight</summary>
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-xs text-muted-foreground">{t('patrimoineVivant.form.autresLangues', 'English, Tamazight')}</summary>
         <div className="mt-2 space-y-2">
           {AUTRES_LANGUES.map((l) => (
             <Zone key={l} aria-label={`${label} (${l})`} placeholder={l} value={v[l] || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj(l, e.target.value)} rows={lignes} />
@@ -96,6 +99,7 @@ const Choix: React.FC<{ liste?: Libelle[]; valeur?: string | null; onChange: (v:
 
 /** Mots libres en pastilles (autres appellations, parties) */
 const Pastilles: React.FC<{ valeur?: string[] | null; onChange: (v: string[]) => void; label: string; rendu?: (s: string) => string }> = ({ valeur, onChange, label, rendu }) => {
+  const { t } = useTranslation();
   const [saisie, setSaisie] = useState('');
   const liste = valeur || [];
   const ajouter = () => { const s = saisie.trim(); if (s && !liste.includes(s)) onChange([...liste, s]); setSaisie(''); };
@@ -104,13 +108,13 @@ const Pastilles: React.FC<{ valeur?: string[] | null; onChange: (v: string[]) =>
       <div className="flex flex-wrap gap-2">
         {liste.map((s) => (
           <Badge key={s} variant="secondary" className="gap-1">{rendu ? rendu(s) : s}
-            <button type="button" aria-label={`Retirer ${s}`} onClick={() => onChange(liste.filter((x) => x !== s))}><X className="h-3 w-3" /></button>
+            <button type="button" className="-me-1 inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-background/60" aria-label={t('patrimoineVivant.form.retirerX', 'Retirer {{nom}}', { nom: rendu ? rendu(s) : s })} onClick={() => onChange(liste.filter((x) => x !== s))}><X className="h-3 w-3" aria-hidden="true" /></button>
           </Badge>
         ))}
       </div>
       <div className="flex gap-2">
         <Input value={saisie} aria-label={label} onChange={(e) => setSaisie(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } }} />
-        <Button type="button" variant="outline" onClick={ajouter} aria-label={`Ajouter : ${label}`}><Plus className="h-4 w-4" /></Button>
+        <Button type="button" variant="outline" onClick={ajouter} aria-label={t('patrimoineVivant.form.ajouterX', 'Ajouter : {{nom}}', { nom: label })}><Plus className="h-4 w-4" aria-hidden="true" /></Button>
       </div>
     </div>
   );
@@ -122,6 +126,8 @@ const PatrimoineVivantForm: React.FC = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  // Daïras et communes en arabe sur le site arabe (avant : toujours en lettres latines)
+  const nomLieu = (nom?: string | null, latin?: string | null) => (lang.startsWith('ar') && nom) || latin || nom || '';
   const { toast } = useToast();
   const { confirmer, fenetreConfirmation } = useConfirmation();
   const { ref, index } = useReferentielPV();
@@ -146,7 +152,7 @@ const PatrimoineVivantForm: React.FC = () => {
       if (r.success && r.data) {
         const d = r.data;
         setF({ ...d, liens_saisis: d.liens.map((l) => ({ type: l.type, id: l.id, nom: l.nom, role: l.role })) });
-        setNomsCommunes(Object.fromEntries(d.communes_detail.map((c) => [c.id, [c.nom_latin, c.wilaya?.nom_latin].filter(Boolean).join(', ')])));
+        setNomsCommunes(Object.fromEntries(d.communes_detail.map((c) => [c.id, [nomLieu(c.nom, c.nom_latin), nomLieu(c.wilaya?.nom, c.wilaya?.nom_latin)].filter(Boolean).join(', ')])));
         setInstitution(d.pre_validation_institution || '');
       } else toast({ title: t('common.error', 'Erreur'), description: r.error, variant: 'destructive' });
     }).finally(() => setChargement(false));
@@ -257,6 +263,44 @@ const PatrimoineVivantForm: React.FC = () => {
           </div>
         )}
 
+        {/* 1. Liens (biens immobiliers, mobiliers, autres éléments) */}
+        <Card>
+          <CardHeader><CardTitle>1. {t('patrimoineVivant.form.r1', 'Lieux, événements, œuvres et pratiques liés')}</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t('patrimoineVivant.form.aideLiens', 'Un lieu relié affiche cette fiche dans « Patrimoine vivant ici » (NBCI). Œuvres et objets : NBCM. Autres fiches : NPCI.')}</p>
+            <ul className="space-y-2">
+              {f.liens_saisis.map((l, i) => (
+                <li key={`${l.type}-${l.id}`} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                  <Badge variant="outline">{t(`patrimoineVivant.liens.${l.type}`, l.type)}</Badge>
+                  <span className="flex-1">{getLocalizedText(l.nom as never, lang)}</span>
+                  <Input className="max-w-xs" placeholder={t('patrimoineVivant.form.role', 'Rôle (ex. lieu de la pratique)')} value={l.role || ''} aria-label={t('patrimoineVivant.form.role', 'Rôle (ex. lieu de la pratique)')}
+                    onChange={(e) => set('liens_saisis', f.liens_saisis.map((x, k) => (k === i ? { ...x, role: e.target.value } : x)))} />
+                  <Button type="button" size="icon" variant="ghost" aria-label={t('patrimoineVivant.form.retirerX', 'Retirer {{nom}}', { nom: getLocalizedText(l.nom as never, lang) })} onClick={() => set('liens_saisis', f.liens_saisis.filter((_, k) => k !== i))}><Trash2 className="h-4 w-4" /></Button>
+                </li>
+              ))}
+            </ul>
+            <div className="grid gap-2 sm:grid-cols-[180px_1fr]">
+              <select className={CHOIX} value={recherche.type} onChange={(e) => setRecherche({ type: e.target.value as Lien['type'], q: recherche.q, resultats: [] })} aria-label={t('patrimoineVivant.form.typeLien', 'Type de lien')}>
+                {(['lieu', 'evenement', 'oeuvre', 'element'] as const).map((ty) => <option key={ty} value={ty}>{t(`patrimoineVivant.liens.${ty}`, ty)}</option>)}
+              </select>
+              <Input placeholder={t('patrimoineVivant.form.chercherLien', 'Chercher par le nom…')} value={recherche.q} aria-label={t('patrimoineVivant.form.chercherLien', 'Chercher par le nom…')}
+                onChange={(e) => setRecherche((x) => ({ ...x, q: e.target.value, resultats: e.target.value.trim().length < 2 ? [] : x.resultats }))} />
+            </div>
+            {recherche.resultats.length > 0 && (
+              <ul className="max-h-60 overflow-y-auto rounded-md border">
+                {recherche.resultats.filter((c) => !(c.type === 'element' && c.id === idNum)).map((c) => (
+                  <li key={`${c.type}-${c.id}`}>
+                    <button type="button" className="min-h-[44px] w-full px-3 py-2 text-start hover:bg-muted" onClick={() => {
+                      if (!f.liens_saisis.some((l) => l.type === c.type && l.id === c.id)) set('liens_saisis', [...f.liens_saisis, c]);
+                      setRecherche((x) => ({ ...x, q: '', resultats: [] }));
+                    }}>{getLocalizedText(c.nom as never, lang)}</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
         {/* 2. Désignation et classification */}
         <Card>
           <CardHeader><CardTitle>2. {t('patrimoineVivant.form.r2', 'Désignation et classification')}</CardTitle></CardHeader>
@@ -276,7 +320,7 @@ const PatrimoineVivantForm: React.FC = () => {
                 <div className="mb-2 flex flex-wrap gap-2">
                   {[...typologie].map((c) => (
                     <Badge key={c} className="gap-1">{libTerme(index, c, lang)}
-                      <button type="button" aria-label={`Retirer ${libTerme(index, c, lang)}`} onClick={() => basculerTypo(c)}><X className="h-3 w-3" /></button>
+                      <button type="button" className="-me-1 inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-background/60" aria-label={t('patrimoineVivant.form.retirerX', 'Retirer {{nom}}', { nom: libTerme(index, c, lang) })} onClick={() => basculerTypo(c)}><X className="h-3 w-3" aria-hidden="true" /></button>
                     </Badge>
                   ))}
                 </div>
@@ -335,8 +379,9 @@ const PatrimoineVivantForm: React.FC = () => {
               <div className="mb-2 flex flex-wrap gap-2">
                 {(f.wilayas || []).map((w) => {
                   const wi = wilayas.find((x) => x.id_wilaya === w);
-                  return <Badge key={w} variant="secondary" className="gap-1">{wi ? formatWilayaName(wi, lang) : w}
-                    <button type="button" aria-label="Retirer" onClick={() => set('wilayas', (f.wilayas || []).filter((x) => x !== w))}><X className="h-3 w-3" /></button></Badge>;
+                  const nomW = wi ? formatWilayaName(wi, lang) : String(w);
+                  return <Badge key={w} variant="secondary" className="gap-1">{nomW}
+                    <button type="button" className="-me-1 inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-background/60" aria-label={t('patrimoineVivant.form.retirerX', 'Retirer {{nom}}', { nom: nomW })} onClick={() => set('wilayas', (f.wilayas || []).filter((x) => x !== w))}><X className="h-3 w-3" aria-hidden="true" /></button></Badge>;
                 })}
               </div>
               <select className={CHOIX} value="" onChange={(e) => { const v = Number(e.target.value); if (v && !(f.wilayas || []).includes(v)) set('wilayas', [...(f.wilayas || []), v]); }} aria-label={nomChamp('WIL', lang)}>
@@ -347,7 +392,7 @@ const PatrimoineVivantForm: React.FC = () => {
             <Champ code="COM" cle="COM" aide={t('patrimoineVivant.form.aideCom', 'Wilaya, puis daïra, puis commune.')}>
               <div className="mb-2 flex flex-wrap gap-2">
                 {(f.communes || []).map((c) => <Badge key={c} variant="secondary" className="gap-1">{nomsCommunes[c] || c}
-                  <button type="button" aria-label="Retirer" onClick={() => set('communes', (f.communes || []).filter((x) => x !== c))}><X className="h-3 w-3" /></button></Badge>)}
+                  <button type="button" className="-me-1 inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-background/60" aria-label={t('patrimoineVivant.form.retirerX', 'Retirer {{nom}}', { nom: nomsCommunes[c] || String(c) })} onClick={() => set('communes', (f.communes || []).filter((x) => x !== c))}><X className="h-3 w-3" aria-hidden="true" /></button></Badge>)}
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
                 <select className={CHOIX} value={geo.wilaya ?? ''} onChange={(e) => setGeo({ wilaya: Number(e.target.value) || null, daira: null })} aria-label={nomChamp('WIL', lang)}>
@@ -356,17 +401,17 @@ const PatrimoineVivantForm: React.FC = () => {
                 </select>
                 <select className={CHOIX} value={geo.daira ?? ''} onChange={(e) => setGeo((g) => ({ ...g, daira: Number(e.target.value) || null }))} aria-label={nomChamp('DAIRA', lang)} disabled={!geo.wilaya}>
                   <option value="">{nomChamp('DAIRA', lang)}</option>
-                  {dairas.map((d) => <option key={d.id_daira} value={d.id_daira}>{d.daira_name_ascii}</option>)}
+                  {dairas.map((d) => <option key={d.id_daira} value={d.id_daira}>{nomLieu(d.nom, d.daira_name_ascii)}</option>)}
                 </select>
                 <select className={CHOIX} value="" disabled={!geo.daira} aria-label={nomChamp('COM', lang)} onChange={(e) => {
                   const v = Number(e.target.value);
                   const c = communes.find((x) => x.id_commune === v);
                   if (!c || (f.communes || []).includes(v)) return;
                   set('communes', [...(f.communes || []), v]);
-                  setNomsCommunes((n) => ({ ...n, [v]: c.commune_name_ascii }));
+                  setNomsCommunes((n) => ({ ...n, [v]: nomLieu(c.nom, c.commune_name_ascii) }));
                 }}>
                   <option value="">{nomChamp('COM', lang)}</option>
-                  {communes.map((c) => <option key={c.id_commune} value={c.id_commune}>{c.commune_name_ascii}</option>)}
+                  {communes.map((c) => <option key={c.id_commune} value={c.id_commune}>{nomLieu(c.nom, c.commune_name_ascii)}</option>)}
                 </select>
               </div>
             </Champ>
@@ -376,51 +421,14 @@ const PatrimoineVivantForm: React.FC = () => {
             </div>
             <Champ code="COOR" aide={t('patrimoineVivant.form.aideCoor', 'Latitude et longitude en degrés décimaux (ex. 32.898611 et 0.539444). Facultatif si un lieu est relié.')}>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Input inputMode="decimal" placeholder="Latitude" value={f.latitude ?? ''} onChange={(e) => set('latitude', e.target.value)} aria-label="Latitude" />
-                <Input inputMode="decimal" placeholder="Longitude" value={f.longitude ?? ''} onChange={(e) => set('longitude', e.target.value)} aria-label="Longitude" />
+                <Input inputMode="decimal" placeholder={t('patrimoineVivant.form.latitude', 'Latitude')} value={f.latitude ?? ''} onChange={(e) => set('latitude', e.target.value)} aria-label={t('patrimoineVivant.form.latitude', 'Latitude')} />
+                <Input inputMode="decimal" placeholder={t('patrimoineVivant.form.longitude', 'Longitude')} value={f.longitude ?? ''} onChange={(e) => set('longitude', e.target.value)} aria-label={t('patrimoineVivant.form.longitude', 'Longitude')} />
               </div>
             </Champ>
             {n2 && <Champ code="ZONE"><Multilingue valeur={f.zones} onChange={(v) => set('zones', v)} label={nomChamp('ZONE', lang)} /></Champ>}
           </CardContent>
         </Card>
 
-        {/* 1. Liens (biens immobiliers, mobiliers, autres éléments) */}
-        <Card>
-          <CardHeader><CardTitle>1. {t('patrimoineVivant.form.r1', 'Lieux, événements, œuvres et pratiques liés')}</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">{t('patrimoineVivant.form.aideLiens', 'Un lieu relié affiche cette fiche dans « Patrimoine vivant ici » (NBCI). Œuvres et objets : NBCM. Autres fiches : NPCI.')}</p>
-            <ul className="space-y-2">
-              {f.liens_saisis.map((l, i) => (
-                <li key={`${l.type}-${l.id}`} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
-                  <Badge variant="outline">{t(`patrimoineVivant.liens.${l.type}`, l.type)}</Badge>
-                  <span className="flex-1">{getLocalizedText(l.nom as never, lang)}</span>
-                  <Input className="max-w-xs" placeholder={t('patrimoineVivant.form.role', 'Rôle (ex. lieu de la pratique)')} value={l.role || ''} aria-label={t('patrimoineVivant.form.role', 'Rôle (ex. lieu de la pratique)')}
-                    onChange={(e) => set('liens_saisis', f.liens_saisis.map((x, k) => (k === i ? { ...x, role: e.target.value } : x)))} />
-                  <Button type="button" size="icon" variant="ghost" aria-label="Retirer" onClick={() => set('liens_saisis', f.liens_saisis.filter((_, k) => k !== i))}><Trash2 className="h-4 w-4" /></Button>
-                </li>
-              ))}
-            </ul>
-            <div className="grid gap-2 sm:grid-cols-[180px_1fr]">
-              <select className={CHOIX} value={recherche.type} onChange={(e) => setRecherche({ type: e.target.value as Lien['type'], q: recherche.q, resultats: [] })} aria-label={t('patrimoineVivant.form.typeLien', 'Type de lien')}>
-                {(['lieu', 'evenement', 'oeuvre', 'element'] as const).map((ty) => <option key={ty} value={ty}>{t(`patrimoineVivant.liens.${ty}`, ty)}</option>)}
-              </select>
-              <Input placeholder={t('patrimoineVivant.form.chercherLien', 'Chercher par le nom…')} value={recherche.q} aria-label={t('patrimoineVivant.form.chercherLien', 'Chercher par le nom…')}
-                onChange={(e) => setRecherche((x) => ({ ...x, q: e.target.value, resultats: e.target.value.trim().length < 2 ? [] : x.resultats }))} />
-            </div>
-            {recherche.resultats.length > 0 && (
-              <ul className="max-h-60 overflow-y-auto rounded-md border">
-                {recherche.resultats.filter((c) => !(c.type === 'element' && c.id === idNum)).map((c) => (
-                  <li key={`${c.type}-${c.id}`}>
-                    <button type="button" className="min-h-[44px] w-full px-3 py-2 text-start hover:bg-muted" onClick={() => {
-                      if (!f.liens_saisis.some((l) => l.type === c.type && l.id === c.id)) set('liens_saisis', [...f.liens_saisis, c]);
-                      setRecherche((x) => ({ ...x, q: '', resultats: [] }));
-                    }}>{getLocalizedText(c.nom as never, lang)}</button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
 
         {/* 4. Mesures juridiques */}
         <Card>
@@ -516,7 +524,7 @@ const PatrimoineVivantForm: React.FC = () => {
                       <Textarea rows={2} value={s.texte} onChange={(e) => majListe<Source>('sources', i, { texte: e.target.value })} aria-label={nomChamp('BIBLIO', lang)} />
                       <Input placeholder="https://…" value={s.url || ''} onChange={(e) => majListe<Source>('sources', i, { url: e.target.value })} aria-label="URL" />
                     </div>
-                    <Button type="button" size="icon" variant="ghost" aria-label="Retirer" onClick={() => retirerDe('sources', i)}><Trash2 className="h-4 w-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" aria-label={t('patrimoineVivant.form.retirerLigne', 'Retirer la ligne {{n}}', { n: i + 1 })} onClick={() => retirerDe('sources', i)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                   </div>
                 ))}
                 <Button type="button" variant="outline" onClick={() => set('sources', [...(f.sources || []), { type: 'orale', texte: '' }])}><Plus className="me-1 h-4 w-4" />{t('patrimoineVivant.form.ajouterSource', 'Ajouter une source')}</Button>
@@ -549,7 +557,7 @@ const PatrimoineVivantForm: React.FC = () => {
                         <Input placeholder={t('patrimoineVivant.form.legende', 'Légende')} value={d.legende || ''} onChange={(e) => majListe<DocumentFigure>('documents_figures', i, { legende: e.target.value })} aria-label={t('patrimoineVivant.form.legende', 'Légende')} />
                         <Input placeholder={t('patrimoineVivant.form.conservation', 'Lieu de conservation (© institution, fonds, cote)')} value={d.source || ''} onChange={(e) => majListe<DocumentFigure>('documents_figures', i, { source: e.target.value })} aria-label={t('patrimoineVivant.form.conservation', 'Lieu de conservation (© institution, fonds, cote)')} />
                       </div>
-                      <Button type="button" size="icon" variant="ghost" aria-label="Retirer" onClick={() => retirerDe('documents_figures', i)}><Trash2 className="h-4 w-4" /></Button>
+                      <Button type="button" size="icon" variant="ghost" aria-label={t('patrimoineVivant.form.retirerLigne', 'Retirer la ligne {{n}}', { n: i + 1 })} onClick={() => retirerDe('documents_figures', i)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                     </div>
                   ))}
                   <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border px-3 text-sm">
@@ -578,7 +586,7 @@ const PatrimoineVivantForm: React.FC = () => {
                       <Input type="date" value={p.date || ''} onChange={(e) => majListe<Photo>('photos', i, { date: e.target.value })} aria-label={t('patrimoineVivant.form.datePrise', 'Date de prise de vue')} />
                       <Input placeholder={t('patrimoineVivant.form.licence', 'Licence (ex. CC BY-SA 4.0)')} value={p.licence || ''} onChange={(e) => majListe<Photo>('photos', i, { licence: e.target.value })} aria-label={t('patrimoineVivant.form.licence', 'Licence (ex. CC BY-SA 4.0)')} />
                     </div>
-                    <Button type="button" size="icon" variant="ghost" aria-label="Retirer" onClick={() => retirerDe('photos', i)}><Trash2 className="h-4 w-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" aria-label={t('patrimoineVivant.form.retirerLigne', 'Retirer la ligne {{n}}', { n: i + 1 })} onClick={() => retirerDe('photos', i)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                   </div>
                 ))}
                 {(f.photos || []).length < 13 && (
@@ -596,7 +604,7 @@ const PatrimoineVivantForm: React.FC = () => {
                     <div key={a.url} className="space-y-2 rounded-md border p-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-sm">{a.type.toUpperCase()} — {a.url}</span>
-                        <Button type="button" size="icon" variant="ghost" aria-label="Retirer" onClick={() => retirerDe('audiovisuels', i)}><Trash2 className="h-4 w-4" /></Button>
+                        <Button type="button" size="icon" variant="ghost" aria-label={t('patrimoineVivant.form.retirerLigne', 'Retirer la ligne {{n}}', { n: i + 1 })} onClick={() => retirerDe('audiovisuels', i)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                       </div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         <Input placeholder={t('patrimoineVivant.form.titreDoc', 'Titre')} value={a.titre || ''} onChange={(e) => majListe<Audiovisuel>('audiovisuels', i, { titre: e.target.value })} aria-label={t('patrimoineVivant.form.titreDoc', 'Titre')} />

@@ -11,6 +11,7 @@ import { ArrowLeft, CalendarDays, FileText, MapPin, Pencil, Users, Volume2 } fro
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SEOHead from '@/components/SEOHead';
+import TexteLocalise from '@/components/shared/TexteLocalise';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +28,9 @@ const Bloc: React.FC<{ titre: string; children: React.ReactNode }> = ({ titre, c
     <div className="whitespace-pre-line leading-relaxed text-foreground/90">{children}</div>
   </section>
 );
+
+/** Nom du site d'une adresse (texte d'un lien au lieu de l'adresse entière ou de « lien ») */
+const nomSite = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
 
 const PatrimoineVivantDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -45,11 +49,16 @@ const PatrimoineVivantDetail: React.FC = () => {
     },
   });
   const tx = (v: unknown) => getLocalizedText(v as never, lang);
+  // « : » précédé d'une espace en français seulement (avant : « practitioners : » en anglais)
+  const dp = lang.startsWith('fr') ? ' :' : ':';
+  // Communes, daïras et wilayas en arabe sur le site arabe (avant : toujours en lettres latines)
+  const geo = (o?: { nom?: string | null; nom_latin?: string | null } | null) => (lang.startsWith('ar') && o?.nom) || o?.nom_latin || o?.nom || '';
 
   if (isLoading) return <div className="min-h-screen bg-background"><Header /><main className="container py-8"><LoadingSkeleton /></main><Footer /></div>;
   if (isError || !f) {
     return (
       <div className="min-h-screen bg-background">
+        <SEOHead title={t('patrimoineVivant.fiche.introuvable', 'Cette fiche n’existe pas ou n’est pas publiée.')} noindex />
         <Header />
         <main className="container py-16 text-center">
           <p className="mb-4">{t('patrimoineVivant.fiche.introuvable', 'Cette fiche n’existe pas ou n’est pas publiée.')}</p>
@@ -65,7 +74,9 @@ const PatrimoineVivantDetail: React.FC = () => {
   const lieuxGeo = [
     ...f.wilayas_detail.map((w) => `${String(w.code).padStart(2, '0')} ${lang.startsWith('ar') ? w.nom : w.nom_latin}`),
   ];
-  const communes = f.communes_detail.map((c) => [c.nom_latin, c.daira?.nom_latin, c.wilaya?.nom_latin].filter(Boolean).join(', '));
+  const communes = f.communes_detail.map((c) => [geo(c), geo(c.daira), geo(c.wilaya)].filter(Boolean).join(lang.startsWith('ar') ? '، ' : ', '));
+  const menacesP = (f.menaces_pratique || []).filter((m) => m !== 'aucune');
+  const menacesT = (f.menaces_transmission || []).filter((m) => m !== 'aucune');
   const listeLiens = (items: LienContenu[]) => (
     <ul className="space-y-1">
       {items.map((l) => (
@@ -92,7 +103,7 @@ const PatrimoineVivantDetail: React.FC = () => {
         </div>
 
         <header className="mb-6 space-y-3">
-          <h1 className="font-serif text-4xl font-bold">{tx(f.nom)}</h1>
+          <TexteLocalise as="h1" valeur={f.nom} className="font-serif text-4xl font-bold" />
           {!!f.autres_noms?.length && <p className="text-muted-foreground">{t('patrimoineVivant.fiche.aussiAppele', 'Aussi appelé :')} {f.autres_noms.join(', ')}</p>}
           <div className="flex flex-wrap gap-2">
             {f.etat && <span className={`rounded-full px-3 py-1 text-sm font-medium ${COULEUR_ETAT[f.etat] || ''}`}>{lib(ref?.etats, f.etat, lang)}</span>}
@@ -106,7 +117,7 @@ const PatrimoineVivantDetail: React.FC = () => {
           <div className="mb-8 grid gap-3 sm:grid-cols-3">
             {photos.slice(0, 6).map((p, i) => (
               <figure key={p.url} className={i === 0 ? 'sm:col-span-2 sm:row-span-2' : ''}>
-                <img src={getAssetUrl(p.url, { width: i === 0 ? 1200 : 480 })} alt={p.legende || ''} loading={i === 0 ? 'eager' : 'lazy'} className="h-full w-full rounded-lg object-cover" />
+                <img src={getAssetUrl(p.url, { width: i === 0 ? 1200 : 480 })} alt={p.legende || t('patrimoineVivant.fiche.photoN', '{{nom}} — photo {{n}}', { nom: tx(f.nom), n: i + 1 })} loading={i === 0 ? 'eager' : 'lazy'} className="h-full w-full rounded-lg object-cover" />
                 {(p.legende || p.auteur) && <figcaption className="mt-1 text-xs text-muted-foreground">{[p.legende, p.auteur ? `© ${p.auteur}` : '', p.licence].filter(Boolean).join(' · ')}</figcaption>}
               </figure>
             ))}
@@ -115,32 +126,32 @@ const PatrimoineVivantDetail: React.FC = () => {
 
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="space-y-8 lg:col-span-2">
-            {f.description && <Bloc titre={nomChamp('DESC', lang)}>{tx(f.description)}</Bloc>}
-            {f.periode && <Bloc titre={nomChamp('PERI', lang)}>{tx(f.periode)}</Bloc>}
-            {f.histoire && <Bloc titre={nomChamp('HIST', lang)}>{tx(f.histoire)}</Bloc>}
-            {f.recits && <Bloc titre={nomChamp('MYTH', lang)}>{tx(f.recits)}</Bloc>}
+            {f.description && <Bloc titre={nomChamp('DESC', lang)}><TexteLocalise valeur={f.description} /></Bloc>}
+            {f.periode && <Bloc titre={nomChamp('PERI', lang)}><TexteLocalise valeur={f.periode} /></Bloc>}
+            {f.histoire && <Bloc titre={nomChamp('HIST', lang)}><TexteLocalise valeur={f.histoire} /></Bloc>}
+            {f.recits && <Bloc titre={nomChamp('MYTH', lang)}><TexteLocalise valeur={f.recits} /></Bloc>}
             {(f.communautes || f.praticiens || f.associations) && (
               <Bloc titre={nomChamp('GROUP', lang)}>
-                {tx(f.communautes)}
-                {f.praticiens && <p className="mt-2"><strong>{nomChamp('PRAT', lang)} :</strong> {f.praticiens}</p>}
-                {f.associations && <p className="mt-2"><strong>{nomChamp('ASSO', lang)} :</strong> {f.associations}</p>}
+                <TexteLocalise as="p" valeur={f.communautes} />
+                {f.praticiens && <p className="mt-2"><strong>{nomChamp('PRAT', lang)}{dp}</strong> {f.praticiens}</p>}
+                {f.associations && <p className="mt-2"><strong>{nomChamp('ASSO', lang)}{dp}</strong> {f.associations}</p>}
               </Bloc>
             )}
-            {f.transmission && <Bloc titre={nomChamp('TRANS', lang)}>{tx(f.transmission)}</Bloc>}
-            {f.acces_coutumier && <Bloc titre={nomChamp('RITE', lang)}>{tx(f.acces_coutumier)}</Bloc>}
-            {(f.changements || f.menaces_pratique?.length || f.menaces_transmission?.length || f.sauvegarde) && (
+            {f.transmission && <Bloc titre={nomChamp('TRANS', lang)}><TexteLocalise valeur={f.transmission} /></Bloc>}
+            {f.acces_coutumier && <Bloc titre={nomChamp('RITE', lang)}><TexteLocalise valeur={f.acces_coutumier} /></Bloc>}
+            {(f.changements || menacesP.length || menacesT.length || f.menaces_precisions || f.sauvegarde) && (
               <Bloc titre={t('patrimoineVivant.fiche.viabilite', 'Viabilité et sauvegarde')}>
-                {f.changements && <p><strong>{nomChamp('CHANG', lang)} :</strong> {tx(f.changements)}</p>}
-                {!!f.menaces_pratique?.filter((m) => m !== 'aucune').length && <p className="mt-2"><strong>{nomChamp('MENP', lang)} :</strong> {f.menaces_pratique.map((m) => lib(ref?.menaces_pratique, m, lang)).join(', ')}</p>}
-                {!!f.menaces_transmission?.filter((m) => m !== 'aucune').length && <p className="mt-2"><strong>{nomChamp('MENV', lang)} :</strong> {f.menaces_transmission.map((m) => lib(ref?.menaces_transmission, m, lang)).join(', ')}</p>}
-                {f.menaces_precisions && <p className="mt-2">{tx(f.menaces_precisions)}</p>}
-                {f.sauvegarde && <p className="mt-2"><strong>{nomChamp('SAUV', lang)} :</strong> {tx(f.sauvegarde)}</p>}
+                {f.changements && <p><strong>{nomChamp('CHANG', lang)}{dp}</strong> <TexteLocalise valeur={f.changements} /></p>}
+                {menacesP.length > 0 && <p className="mt-2"><strong>{nomChamp('MENP', lang)}{dp}</strong> {menacesP.map((m) => lib(ref?.menaces_pratique, m, lang)).join(', ')}</p>}
+                {menacesT.length > 0 && <p className="mt-2"><strong>{nomChamp('MENV', lang)}{dp}</strong> {menacesT.map((m) => lib(ref?.menaces_transmission, m, lang)).join(', ')}</p>}
+                {f.menaces_precisions && <TexteLocalise as="p" className="mt-2" valeur={f.menaces_precisions} />}
+                {f.sauvegarde && <p className="mt-2"><strong>{nomChamp('SAUV', lang)}{dp}</strong> <TexteLocalise valeur={f.sauvegarde} /></p>}
               </Bloc>
             )}
             {!!f.importances?.length && (
               <Bloc titre={nomChamp('JIMP', lang)}>
                 <div className="flex flex-wrap gap-2">{f.importances.map((c) => <Badge key={c} variant="outline">{lib(ref?.importances, c, lang)}</Badge>)}</div>
-                {f.importance_precisions && <p className="mt-2">{tx(f.importance_precisions)}</p>}
+                {f.importance_precisions && <TexteLocalise as="p" className="mt-2" valeur={f.importance_precisions} />}
               </Bloc>
             )}
             {!!f.audiovisuels?.length && (
@@ -152,7 +163,7 @@ const PatrimoineVivantDetail: React.FC = () => {
                       <p className="text-sm text-muted-foreground">{[a.langue ? lib(ref?.langues, a.langue, lang) : '', a.precision, a.auteur, a.annee].filter(Boolean).join(' · ')}</p>
                       {a.type === 'audio' ? <audio controls preload="none" src={a.url} className="w-full" />
                         : a.type === 'video' ? <video controls preload="none" src={a.url} className="w-full rounded-lg" />
-                          : <a href={a.url} target="_blank" rel="noopener noreferrer" className="underline">{a.url}</a>}
+                          : <a href={a.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{a.titre || nomSite(a.url)} <span className="sr-only">{t('common.nouvelOnglet', '(nouvel onglet)')}</span></a>}
                     </li>
                   ))}
                 </ul>
@@ -161,7 +172,7 @@ const PatrimoineVivantDetail: React.FC = () => {
             {!!f.sources?.length && (
               <Bloc titre={nomChamp('BIBLIO', lang)}>
                 <ul className="list-disc space-y-1 ps-5 text-sm">
-                  {f.sources.map((s, i) => <li key={i}>{s.texte}{s.url && <> — <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{t('common.link', 'lien')}</a></>}</li>)}
+                  {f.sources.map((s, i) => <li key={i}>{s.texte}{s.url && <> — <a href={s.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{nomSite(s.url)} <span className="sr-only">{t('common.nouvelOnglet', '(nouvel onglet)')}</span></a></>}</li>)}
                 </ul>
               </Bloc>
             )}
@@ -169,12 +180,12 @@ const PatrimoineVivantDetail: React.FC = () => {
 
           <aside className="space-y-4">
             <Card>
-              <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><MapPin className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.ouVit', 'Où la pratique vit')}</CardTitle></CardHeader>
+              <CardHeader><CardTitle as="h2" className="flex items-center gap-2 text-lg"><MapPin className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.ouVit', 'Où la pratique vit')}</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
-                {lieuxGeo.length > 0 && <p><strong>{nomChamp('WIL', lang)} :</strong> {lieuxGeo.join(', ')}</p>}
-                {communes.length > 0 && <p><strong>{nomChamp('COM', lang)} :</strong> {communes.join(' ; ')}</p>}
-                {f.village && <p><strong>{nomChamp('VILL', lang)} :</strong> {f.village}</p>}
-                {f.zones && <p><strong>{nomChamp('ZONE', lang)} :</strong> {tx(f.zones)}</p>}
+                {lieuxGeo.length > 0 && <p><strong>{nomChamp('WIL', lang)}{dp}</strong> {lieuxGeo.join(', ')}</p>}
+                {communes.length > 0 && <p><strong>{nomChamp('COM', lang)}{dp}</strong> {communes.join(' ; ')}</p>}
+                {f.village && <p><strong>{nomChamp('VILL', lang)}{dp}</strong> {f.village}</p>}
+                {f.zones && <p><strong>{nomChamp('ZONE', lang)}{dp}</strong> <TexteLocalise valeur={f.zones} /></p>}
                 {liens('lieu').length > 0 && listeLiens(liens('lieu'))}
                 {f.latitude && f.longitude && (
                   <a className="underline" target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/?mlat=${f.latitude}&mlon=${f.longitude}#map=13/${f.latitude}/${f.longitude}`}>
@@ -185,31 +196,31 @@ const PatrimoineVivantDetail: React.FC = () => {
             </Card>
             {!!f.langues?.length && (
               <Card>
-                <CardHeader><CardTitle className="text-lg">{nomChamp('LANG', lang)}</CardTitle></CardHeader>
+                <CardHeader><CardTitle as="h2" className="text-lg">{nomChamp('LANG', lang)}</CardTitle></CardHeader>
                 <CardContent className="flex flex-wrap gap-2">{f.langues.map((c) => <Badge key={c} variant="secondary">{lib(ref?.langues, c, lang)}</Badge>)}</CardContent>
               </Card>
             )}
             {!!f.domaines?.length && (
               <Card>
-                <CardHeader><CardTitle className="text-lg">{nomChamp('DOM', lang)}</CardTitle></CardHeader>
+                <CardHeader><CardTitle as="h2" className="text-lg">{nomChamp('DOM', lang)}</CardTitle></CardHeader>
                 <CardContent><ul className="list-disc space-y-1 ps-5 text-sm">{f.domaines.map((c) => <li key={c}>{lib(ref?.domaines, c, lang)}</li>)}</ul></CardContent>
               </Card>
             )}
             {(liens('evenement').length > 0) && (
               <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.evenements', 'Événements')}</CardTitle></CardHeader>
+                <CardHeader><CardTitle as="h2" className="flex items-center gap-2 text-lg"><CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.evenements', 'Événements')}</CardTitle></CardHeader>
                 <CardContent className="text-sm">{listeLiens(liens('evenement'))}</CardContent>
               </Card>
             )}
             {(liens('oeuvre').length > 0) && (
               <Card>
-                <CardHeader><CardTitle className="text-lg">{t('patrimoineVivant.fiche.oeuvres', 'Œuvres et objets liés')}</CardTitle></CardHeader>
+                <CardHeader><CardTitle as="h2" className="text-lg">{t('patrimoineVivant.fiche.oeuvres', 'Œuvres et objets liés')}</CardTitle></CardHeader>
                 <CardContent className="text-sm">{listeLiens(liens('oeuvre'))}</CardContent>
               </Card>
             )}
             {(f.parent || f.parties.length > 0 || liens('element').length > 0) && (
               <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Users className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.associes', 'Pratiques liées')}</CardTitle></CardHeader>
+                <CardHeader><CardTitle as="h2" className="flex items-center gap-2 text-lg"><Users className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.associes', 'Pratiques liées')}</CardTitle></CardHeader>
                 <CardContent className="space-y-2 text-sm">
                   {f.parent && <p>{t('patrimoineVivant.fiche.faitPartie', 'Fait partie de :')} <Link to={f.parent.url} className="underline">{tx(f.parent.nom)}</Link></p>}
                   {f.parties.length > 0 && <ul className="space-y-1">{f.parties.map((p) => <li key={p.id}><Link to={p.url} className="underline">{tx(p.nom)}</Link></li>)}</ul>}

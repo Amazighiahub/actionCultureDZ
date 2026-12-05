@@ -4,6 +4,7 @@
  * Filtres : grand rapport du thésaurus, état, domaine UNESCO, langue (chaque variante du tamazight à part), wilaya.
  */
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Search, Sparkles } from 'lucide-react';
@@ -25,9 +26,24 @@ const PatrimoineVivant: React.FC = () => {
   const lang = i18n.language;
   const { ref } = useReferentielPV();
   const { wilayas } = useWilayas();
-  const [saisie, setSaisie] = useState('');
-  const [filtres, setFiltres] = useState<FiltresListe>({ page: 1 });
-  const changer = (cle: keyof FiltresListe, valeur: string) => setFiltres((f) => ({ ...f, [cle]: valeur || undefined, page: 1 }));
+  // Filtres et page dans l'adresse (audit V13) : gardés au retour arrière et dans un lien partagé
+  const [params, setParams] = useSearchParams();
+  const lire = (cle: string) => params.get(cle) || undefined;
+  const filtres: FiltresListe = {
+    q: lire('q'), rapport: lire('rapport'), etat: lire('etat'), domaine: lire('domaine'), langue: lire('langue'),
+    wilaya: Number(params.get('wilaya')) || undefined, page: Math.max(Number(params.get('page')) || 1, 1),
+  };
+  const [saisie, setSaisie] = useState(filtres.q || '');
+  const changer = (cle: keyof FiltresListe, valeur: string) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (valeur) n.set(cle, valeur); else n.delete(cle);
+    n.delete('page');
+    return n;
+  });
+  const allerPage = (page: number) => {
+    setParams((p) => { const n = new URLSearchParams(p); if (page > 1) n.set('page', String(page)); else n.delete('page'); return n; });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['patrimoine-vivant', 'liste', filtres],
@@ -93,6 +109,10 @@ const PatrimoineVivant: React.FC = () => {
           </select>
         </form>
 
+        {/* Nombre de fiches annoncé aux lecteurs d'écran quand les filtres changent */}
+        <p className="sr-only" role="status">
+          {data ? t('patrimoineVivant.page.nbResultats', '{{count}} fiches', { count: data.pagination.total }) : ''}
+        </p>
         {isLoading ? <LoadingSkeleton /> : isError ? (
           <div className="rounded-lg border p-6 text-center">
             <p className="mb-3">{t('common.errorOccurred', 'Une erreur est survenue')}</p>
@@ -102,12 +122,13 @@ const PatrimoineVivant: React.FC = () => {
           <p className="rounded-lg border p-6 text-center text-muted-foreground">{t('patrimoineVivant.page.vide', 'Aucune fiche pour ces critères pour l’instant.')}</p>
         ) : (
           <>
+            <h2 className="sr-only">{t('patrimoineVivant.page.resultats', 'Résultats')}</h2>
             <CartesPV elements={elements} />
             {pages > 1 && (
               <nav className="mt-8 flex items-center justify-center gap-3" aria-label={t('common.pagination', 'Pagination')}>
-                <Button variant="outline" disabled={(filtres.page || 1) <= 1} onClick={() => setFiltres((f) => ({ ...f, page: (f.page || 1) - 1 }))}>{t('common.previous', 'Précédent')}</Button>
+                <Button variant="outline" disabled={(filtres.page || 1) <= 1} onClick={() => allerPage((filtres.page || 1) - 1)}>{t('common.previous', 'Précédent')}</Button>
                 <span className="text-sm">{filtres.page || 1} / {pages}</span>
-                <Button variant="outline" disabled={(filtres.page || 1) >= pages} onClick={() => setFiltres((f) => ({ ...f, page: (f.page || 1) + 1 }))}>{t('common.next', 'Suivant')}</Button>
+                <Button variant="outline" disabled={(filtres.page || 1) >= pages} onClick={() => allerPage((filtres.page || 1) + 1)}>{t('common.next', 'Suivant')}</Button>
               </nav>
             )}
           </>
