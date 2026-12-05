@@ -1,0 +1,865 @@
+{
+  "format": "taladz-patrimoine-vivant",
+  "version": 1,
+  "fiches": [
+    {
+      "nom": {
+        "fr": "Ahellil du Gourara",
+        "ar": "أهليل قورارة"
+      },
+      "autres_noms": [
+        "Ahellil",
+        "Tagerrabt (forme assise)"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "rythmes.musique.ahellil",
+        "rythmes.danses.danse_sacree"
+      ],
+      "parties_immaterielles": [
+        "Chant polyphonique",
+        "Poésie en zénète",
+        "Danse en cercle",
+        "Ziyāra",
+        "Sbuâ de Timimoun"
+      ],
+      "parties_materielles": [
+        "Flûte (tamja)",
+        "Tambour (tbel)",
+        "Frappement des mains"
+      ],
+      "domaines": [
+        "traditions_orales",
+        "arts_spectacle",
+        "pratiques_sociales"
+      ],
+      "wilayas": [
+        49,
+        1
+      ],
+      "zones": {
+        "fr": "Pratiqué dans les ksour du Gourara ; présenté aussi lors de festivals à Adrar et ailleurs en Algérie.",
+        "ar": "يُمارس في قصور قورارة، ويُقدَّم أيضًا في المهرجانات بأدرار وفي مناطق أخرى من الجزائر."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2008,
+      "description": {
+        "fr": "L’ahellil est un genre poétique et musical des Zénètes du Gourara. Il est chanté lors des fêtes collectives : pèlerinages aux mausolées, mariages, fêtes religieuses. Il se déroule surtout la nuit, souvent jusqu’à l’aube. Un soliste, l’abechniw, chante les vers. Les hommes du chœur, debout en cercle épaule contre épaule, lui répondent en polyphonie, en frappant des mains et en se balançant. Une flûte et un tambour peuvent les accompagner. Les poèmes, en zénète et parfois en arabe, louent Dieu, le Prophète et les saints du Gourara, et parlent aussi de la vie et de l’amour. Une forme assise, la tagerrabt, réunit un plus petit groupe autour d’un chanteur.",
+        "ar": "أهليل نوع شعري وموسيقي خاص بزناتة قورارة، يُؤدّى في المناسبات الجماعية: زيارات الأضرحة والأعراس والأعياد الدينية. يُقام غالبًا ليلًا وقد يمتد حتى الفجر. يُنشد المغني الرئيسي «أبشنيو» الأبيات، ويردّ عليه رجال الجوقة واقفين في دائرة كتفًا إلى كتف، بأداء متعدد الأصوات مع التصفيق والتمايل، وقد يرافقهم الناي والطبل. تُنظم القصائد بالزناتية وأحيانًا بالعربية، وتتغنى بالله والنبي وأولياء قورارة، وبالحياة والحب. وله صيغة جلوس تُسمّى «تاقرابت» تجمع عددًا أقل حول مغنٍّ واحد."
+      },
+      "periode": {
+        "fr": "Lors du sbuâ (semaine du Mawlid), des ziyāra, des mariages et des fêtes ; surtout la nuit.",
+        "ar": "خلال السبوع (أسبوع المولد) والزيارات والأعراس والأعياد، وغالبًا ليلًا."
+      },
+      "histoire": {
+        "fr": "Pratique ancienne dont l’origine n’est pas documentée. Étudiée et transcrite par Mouloud Mammeri (L’Ahellil du Gourara, 1984)."
+      },
+      "langues": [
+        "zenete",
+        "arabe_algerien"
+      ],
+      "transmission": {
+        "fr": "Transmis oralement dans les ksour : les jeunes apprennent en participant aux cercles à côté des aînés. Des associations et le festival culturel de l’ahellil contribuent aussi à la transmission."
+      },
+      "communautes": {
+        "fr": "Communautés zénètes des ksour du Gourara ; troupes d’ahellil des ksour ; abechniw (solistes) reconnus par la communauté."
+      },
+      "etat": "vivant",
+      "menaces_pratique": [
+        "folklorisation",
+        "theatralisation"
+      ],
+      "menaces_transmission": [
+        "jeunesse",
+        "praticiens_ages",
+        "exode_rural"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2008) ; Festival culturel national de l’ahellil à Timimoun ; travaux du CNRPAH (enregistrements, transcriptions) ; troupes et associations locales."
+      },
+      "importances": [
+        "spirituelle",
+        "identitaire",
+        "artistique",
+        "cohesion",
+        "historique"
+      ],
+      "sources": [
+        {
+          "type": "livre",
+          "texte": "MAMMERI Mouloud, L’Ahellil du Gourara, Paris, Éditions de la Maison des sciences de l’homme, 1984."
+        },
+        {
+          "type": "livre",
+          "texte": "BELLIL Rachid, Ksour et saints du Gourara, Alger, CNRPAH, 2003."
+        },
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « L’Ahellil du Gourara » (2008)."
+        }
+      ],
+      "consentement": "non_obtenu",
+      "restriction": "autorisation",
+      "observations": "À vérifier avant publication : communes (COM), inscription nationale (BDDN), état (vivant ou en régression), associations, ouvrage de R. Bellil. Obtenir le consentement de la communauté, ajouter photos et audio (langue : zénète)."
+    },
+    {
+      "nom": {
+        "fr": "L’imzad, pratiques et savoirs des Touaregs d’Algérie",
+        "ar": "الإمزاد، ممارسات ومعارف توارق الجزائر"
+      },
+      "autres_noms": [
+        "Imzad",
+        "Anzad",
+        "Ahal (la soirée où on le joue)"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "rythmes.musique.imzad_musique",
+        "rythmes.instruments.imzad",
+        "savoir_faire.bois.lutherie"
+      ],
+      "parties_immaterielles": [
+        "Jeu de l’imzad",
+        "Poésie chantée",
+        "Soirée ahal",
+        "Fabrication de l’instrument"
+      ],
+      "parties_materielles": [
+        "Imzad (vielle à une corde)",
+        "Archet",
+        "Calebasse",
+        "Peau de chèvre",
+        "Crin de cheval"
+      ],
+      "domaines": [
+        "arts_spectacle",
+        "traditions_orales",
+        "pratiques_sociales",
+        "artisanat"
+      ],
+      "wilayas": [
+        11,
+        56,
+        53,
+        54,
+        33
+      ],
+      "zones": {
+        "fr": "Pays touareg de l’Ahaggar et du Tassili n’Ajjer. L’imzad est aussi joué chez les Touaregs du Mali et du Niger.",
+        "ar": "بلاد التوارق في الأهقار وطاسيلي ناجر، ويُعزف الإمزاد أيضًا لدى توارق مالي والنيجر."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2013,
+      "description": {
+        "fr": "L’imzad est une vielle à une seule corde, jouée uniquement par les femmes touarègues. La caisse est une demi-calebasse couverte d’une peau de chèvre. La corde et l’archet sont en crin de cheval. La joueuse, assise, tient l’instrument sur ses genoux. Elle accompagne des poèmes chantés par les hommes, qui parlent de l’amour, de l’honneur, du courage et de la vie du désert. L’imzad est joué surtout lors de l’ahal, une soirée où hommes et femmes se réunissent pour la musique, la poésie et la conversation. Autrefois, il accompagnait aussi le retour des guerriers et servait à soulager les malades. Sa musique est liée aux valeurs touarègues : la parole bien dite, la retenue et le respect de la femme.",
+        "ar": "الإمزاد آلة وترية ذات وتر واحد تعزف عليها النساء التارقيات وحدهن. صندوقها نصف قرعة مغطاة بجلد الماعز، ووترها وقوسها من شعر ذيل الحصان. تجلس العازفة وتضع الآلة على ركبتيها، وترافق أشعارًا يُنشدها الرجال عن الحب والشرف والشجاعة وحياة الصحراء. يُعزف الإمزاد خاصة في «الأهال»، وهو سهرة يجتمع فيها الرجال والنساء للموسيقى والشعر والحديث. وكان قديمًا يرافق عودة المحاربين ويُستعمل للتخفيف عن المرضى. ترتبط موسيقاه بقيم التوارق: حسن الكلام والحياء واحترام المرأة."
+      },
+      "periode": {
+        "fr": "Le soir, lors de l’ahal, des fêtes, des mariages et des rencontres ; aussi lors de festivals.",
+        "ar": "في السهرات (الأهال) والأعياد والأعراس واللقاءات، وكذلك في المهرجانات."
+      },
+      "histoire": {
+        "fr": "Pratique très ancienne chez les Touaregs, dont l’origine n’est pas datée. Vers la fin du XXe siècle, il ne restait que quelques joueuses âgées. Sa relance date des années 2000, avec l’association « Sauver l’imzad » et l’école de l’imzad à Tamanrasset."
+      },
+      "langues": [
+        "touareg"
+      ],
+      "transmission": {
+        "fr": "Transmis de mère en fille et entre femmes de la famille, à l’écoute et par l’imitation. Aujourd’hui aussi dans des ateliers et à la maison de l’imzad (Dar el-Imzad) à Tamanrasset, où des joueuses âgées enseignent aux jeunes filles."
+      },
+      "communautes": {
+        "fr": "Communautés touarègues de l’Ahaggar et du Tassili n’Ajjer ; joueuses d’imzad ; poètes et chanteurs ; artisans qui fabriquent l’instrument."
+      },
+      "associations": "Association « Sauver l’imzad » (Tamanrasset) ; maison de l’imzad (Dar el-Imzad)",
+      "etat": "reactivation",
+      "menaces_pratique": [
+        "theatralisation",
+        "designification"
+      ],
+      "menaces_transmission": [
+        "praticiens_ages",
+        "jeunesse",
+        "environnement"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2013, avec le Mali et le Niger) ; association « Sauver l’imzad » (créée en 2003) ; école et maison de l’imzad à Tamanrasset ; enregistrements du CNRPAH."
+      },
+      "importances": [
+        "artistique",
+        "identitaire",
+        "symbolique",
+        "cohesion",
+        "therapeutique",
+        "artisanale"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Pratiques et savoirs liés à l’Imzad des communautés touarègues de l’Algérie, du Mali et du Niger » (2013)."
+        },
+        {
+          "type": "livre",
+          "texte": "CASAJUS Dominique, Gens de parole : langage, poésie et politique en pays touareg, Paris, La Découverte, 2000."
+        }
+      ],
+      "consentement": "non_obtenu",
+      "restriction": "autorisation",
+      "observations": "À vérifier avant publication : wilayas et communes où l’imzad est encore joué, BDDN, histoire et dates (association, Dar el-Imzad), livre de D. Casajus. Demander l’accord des joueuses AVANT toute photo ou enregistrement."
+    },
+    {
+      "nom": {
+        "fr": "Rites et savoir-faire du costume nuptial de Tlemcen (chedda)",
+        "ar": "طقوس ومهارات لباس العروس التلمساني (الشدّة)"
+      },
+      "autres_noms": [
+        "Chedda",
+        "Chedda tlemcenienne",
+        "Lebsa"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "corps.habillement_femme.chedda",
+        "corps.habillement_femme.bijoux",
+        "savoir_faire.laine.broderie",
+        "savoir_faire.metal.bijouterie",
+        "societe.mariage.tasdira"
+      ],
+      "parties_immaterielles": [
+        "Habillage de la mariée",
+        "Tenue de la chedda",
+        "Broderie au fil d’or",
+        "Fabrication des bijoux",
+        "Présentation de la mariée"
+      ],
+      "parties_materielles": [
+        "Caftan de velours brodé d’or",
+        "Robe de soie dorée",
+        "Chéchia conique ornée de bijoux",
+        "Colliers de perles",
+        "Bijoux frontaux",
+        "Bracelets",
+        "Khelkhal"
+      ],
+      "domaines": [
+        "pratiques_sociales",
+        "artisanat"
+      ],
+      "wilayas": [
+        13
+      ],
+      "zones": {
+        "fr": "Ville de Tlemcen et ses environs ; la chedda est aussi portée par des familles tlemceniennes installées ailleurs en Algérie et à l’étranger.",
+        "ar": "مدينة تلمسان وضواحيها، وتلبسها أيضًا عائلات تلمسانية مقيمة في مناطق أخرى من الجزائر وخارجها."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2012,
+      "description": {
+        "fr": "La chedda est le costume que porte la mariée de Tlemcen le jour de ses noces. Elle se compose d’une robe de soie dorée, d’un caftan de velours brodé de fils d’or, d’une haute chéchia conique couverte de bijoux et de foulards, et de nombreux colliers de perles, bijoux frontaux, bracelets et boucles d’oreilles. Une femme expérimentée, l’habilleuse, prépare la mariée et la pare selon un ordre précis, entourée des femmes de la famille. Ensuite, la mariée est présentée à l’assemblée, immobile et le visage serein. La tradition fait vivre plusieurs métiers : brodeuses, couturières, bijoutiers et orfèvres. Le costume se transmet souvent de mère en fille, et sa richesse marque le passage de la jeune fille à sa nouvelle vie.",
+        "ar": "الشدّة هي اللباس الذي ترتديه العروس التلمسانية يوم زفافها. تتكوّن من فستان من الحرير المذهّب، وقفطان من المخمل مطرّز بخيوط الذهب، وشاشية مخروطية عالية مغطاة بالحلي والمناديل، وعقود كثيرة من اللؤلؤ، وحلي للجبين، وأساور وأقراط. تتولى امرأة ذات خبرة، هي «الماشطة»، تجهيز العروس وتزيينها بترتيب دقيق، وسط نساء العائلة. ثم تُقدَّم العروس للحاضرين في هدوء ووقار. تُحيي هذه التقاليد عدة حرف: التطريز والخياطة والصياغة. وكثيرًا ما تنتقل الشدّة من الأم إلى ابنتها، ويرمز ثراؤها إلى انتقال الفتاة إلى حياتها الجديدة."
+      },
+      "periode": {
+        "fr": "Le jour du mariage, lors de la sortie de la mariée et de sa présentation ; parfois aussi lors de fêtes familiales.",
+        "ar": "يوم الزفاف، عند خروج العروس وتقديمها، وأحيانًا في المناسبات العائلية."
+      },
+      "histoire": {
+        "fr": "Tradition citadine ancienne de Tlemcen, nourrie par les apports andalous, zianides et ottomans. Elle s’est maintenue dans les familles tlemceniennes jusqu’à aujourd’hui."
+      },
+      "langues": [
+        "arabe_algerien"
+      ],
+      "transmission": {
+        "fr": "Transmis dans les familles, de mère en fille, et par les habilleuses (machtat) qui forment des apprenties. Les savoir-faire de la broderie au fil d’or et de la bijouterie se transmettent dans les ateliers, de maître à apprenti."
+      },
+      "communautes": {
+        "fr": "Familles tlemceniennes ; habilleuses (machtat) ; brodeuses et couturières ; bijoutiers et orfèvres de Tlemcen."
+      },
+      "associations": "Chambre de l’artisanat et des métiers (CAM) de Tlemcen",
+      "etat": "vivant",
+      "menaces_pratique": [
+        "surcommercialisation",
+        "denaturation"
+      ],
+      "menaces_transmission": [
+        "metiers",
+        "ressources",
+        "remuneration"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2012) ; expositions et défilés ; formation d’artisanes par la Chambre de l’artisanat ; musées de Tlemcen."
+      },
+      "importances": [
+        "artisanale",
+        "artistique",
+        "identitaire",
+        "symbolique",
+        "historique",
+        "economique"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Les rites et les savoir-faire artisanaux associés à la tradition du costume nuptial de Tlemcen » (2012)."
+        }
+      ],
+      "consentement": "non_obtenu",
+      "restriction": "autorisation",
+      "observations": "À vérifier avant publication : noms locaux des pièces (avec une habilleuse), communes, BDDN, histoire, associations. Ajouter un livre ou un catalogue de musée. Photos de mariage : jamais sans permission."
+    },
+    {
+      "nom": {
+        "fr": "Rituel et cérémonies de la Sebeiba, oasis de Djanet",
+        "ar": "طقوس واحتفالات السبيبة بواحة جانت"
+      },
+      "autres_noms": [
+        "Sebeiba",
+        "Sbiba",
+        "Fête de l’Achoura de Djanet"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "rythmes.danses.sebeiba",
+        "temps.calendrier.achoura",
+        "rythmes.danses.takouba"
+      ],
+      "parties_immaterielles": [
+        "Préparatifs de dix jours",
+        "Chant des femmes",
+        "Danse des hommes",
+        "Joute entre les deux ksour",
+        "Défilé final"
+      ],
+      "parties_materielles": [
+        "Tambours tenus par les femmes",
+        "Épée (takouba)",
+        "Costumes d’apparat",
+        "Voiles (tagelmoust)",
+        "Bijoux d’argent"
+      ],
+      "domaines": [
+        "pratiques_sociales",
+        "arts_spectacle",
+        "traditions_orales"
+      ],
+      "wilayas": [
+        56
+      ],
+      "zones": {
+        "fr": "Oasis de Djanet, entre les ksour d’El Mihan et de Zellouaz.",
+        "ar": "واحة جانت، بين قصري الميهان وزلواز."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2014,
+      "description": {
+        "fr": "La Sebeiba est une fête annuelle de l’oasis de Djanet, célébrée pendant l’Achoura. Les deux ksour rivaux de l’oasis s’y affrontent dans une joute pacifique de chant et de danse. Les femmes, assises, chantent et jouent du tambour. Les hommes, en costume d’apparat, voilés et l’épée à la main, dansent devant elles. Un jury de sages désigne le ksar vainqueur. Selon la tradition, la fête rappelle une paix ancienne entre les deux ksour ; certains la lient aussi au souvenir de la victoire de Moïse sur Pharaon. La fête est préparée pendant dix jours de répétitions et se termine par une grande cérémonie à laquelle assiste toute l’oasis.",
+        "ar": "السبيبة احتفال سنوي بواحة جانت يُقام في عاشوراء. يتنافس فيه القصران المتنافسان في الواحة في مبارزة سلمية بالغناء والرقص. تجلس النساء ويُغنّين ويضربن على الطبول، ويرقص أمامهن الرجال بلباس الاحتفال، ملثَّمين وبأيديهم السيوف. وتختار لجنة من الحكماء القصر الفائز. وحسب التقليد، يُخلّد الاحتفال صلحًا قديمًا بين القصرين، ويربطه البعض بذكرى انتصار موسى على فرعون. يُحضَّر له طوال عشرة أيام من التدريبات، ويُختتم بحفل كبير تحضره الواحة كلها."
+      },
+      "periode": {
+        "fr": "Pendant les dix premiers jours de Muharram, et surtout le jour de l’Achoura.",
+        "ar": "خلال الأيام العشرة الأولى من محرم، وخاصة يوم عاشوراء."
+      },
+      "histoire": {
+        "fr": "Tradition ancienne de l’oasis de Djanet, d’origine non datée."
+      },
+      "langues": [
+        "touareg"
+      ],
+      "transmission": {
+        "fr": "Pendant les répétitions, les jeunes apprennent les chants et les pas avec les aînés de chaque ksar."
+      },
+      "communautes": {
+        "fr": "Habitants des ksour d’El Mihan et de Zellouaz ; chanteuses ; danseurs ; sages du jury."
+      },
+      "etat": "vivant",
+      "menaces_pratique": [
+        "theatralisation",
+        "folklorisation"
+      ],
+      "menaces_transmission": [
+        "exode_rural",
+        "jeunesse",
+        "langue"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2014) ; organisation annuelle par les ksour avec l’appui de la commune et de la direction de la culture."
+      },
+      "importances": [
+        "cohesion",
+        "identitaire",
+        "spirituelle",
+        "artistique",
+        "historique"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Rituel et cérémonies de la Sebeïba dans l’oasis de Djanet, Algérie » (2014)."
+        }
+      ],
+      "consentement": "non_obtenu",
+      "restriction": "autorisation",
+      "observations": "À vérifier avant publication : noms des ksour, BDDN, mesures de sauvegarde. Ajouter une source orale (un sage ou une chanteuse). Les chanteuses ne veulent pas toujours être photographiées."
+    },
+    {
+      "nom": {
+        "fr": "Le Sbuâ, pèlerinage annuel à la zaouïa de Sidi El Hadj Belkacem (Gourara)",
+        "ar": "السبوع، الزيارة السنوية لزاوية سيدي الحاج بلقاسم (قورارة)"
+      },
+      "autres_noms": [
+        "Sbuâ",
+        "Sbou’",
+        "Mawlid de Timimoun"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "temps.calendrier.mawlid",
+        "temps.calendrier.ziyara",
+        "rythmes.musique.ahellil",
+        "rythmes.danses.baroud"
+      ],
+      "parties_immaterielles": [
+        "Départ des caravanes depuis les ksour",
+        "Marche des bannières",
+        "Baroud",
+        "Ahellil",
+        "Prières et récitations",
+        "Rencontre finale à la zaouïa"
+      ],
+      "parties_materielles": [
+        "Bannières des saints (‘alam)",
+        "Fusils de baroud",
+        "Tambours",
+        "Flûtes"
+      ],
+      "domaines": [
+        "pratiques_sociales",
+        "traditions_orales",
+        "arts_spectacle"
+      ],
+      "wilayas": [
+        49
+      ],
+      "zones": {
+        "fr": "Ksour du Gourara ; la cérémonie finale a lieu à la zaouïa de Sidi El Hadj Belkacem, près de Timimoun.",
+        "ar": "قصور قورارة، ويُقام الحفل الختامي بزاوية سيدي الحاج بلقاسم قرب تيميمون."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2015,
+      "description": {
+        "fr": "Le Sbuâ est un pèlerinage annuel qui a lieu la semaine qui suit le Mawlid, l’anniversaire du Prophète. Pendant sept jours, des caravanes partent des ksour du Gourara. Elles portent les bannières de leurs saints et marchent vers la zaouïa de Sidi El Hadj Belkacem. Sur le chemin, les pèlerins chantent, prient et récitent des louanges. Le septième jour, toutes les caravanes se retrouvent près de la zaouïa : les bannières se saluent, les hommes tirent le baroud et les troupes chantent l’ahellil. Le Sbuâ renouvelle les liens entre les ksour, les familles et les confréries de la région.",
+        "ar": "السبوع زيارة سنوية تُقام في الأسبوع الذي يلي المولد النبوي الشريف. طوال سبعة أيام، تنطلق قوافل من قصور قورارة حاملة رايات أوليائها، متجهة نحو زاوية سيدي الحاج بلقاسم. وفي الطريق يُنشد الزوار ويُصلّون ويرددون المدائح. وفي اليوم السابع تلتقي القوافل كلها قرب الزاوية، فتتحيّى الرايات، ويُطلق الرجال البارود، وتُنشد الفرق الأهليل. ويُجدّد السبوع الروابط بين القصور والعائلات والطرق في المنطقة."
+      },
+      "periode": {
+        "fr": "Pendant les sept jours qui suivent le Mawlid (12 rabi‘ al-awwal).",
+        "ar": "خلال الأيام السبعة التي تلي المولد النبوي (12 ربيع الأول)."
+      },
+      "histoire": {
+        "fr": "Tradition liée au saint Sidi El Hadj Belkacem et aux zaouïas du Gourara ; l’origine exacte reste à préciser."
+      },
+      "langues": [
+        "zenete",
+        "arabe_algerien"
+      ],
+      "transmission": {
+        "fr": "Les enfants accompagnent les caravanes avec leurs parents. Les chants et les gestes s’apprennent en participant chaque année."
+      },
+      "communautes": {
+        "fr": "Habitants des ksour du Gourara ; gardiens des zaouïas (moqaddem) ; porteurs de bannières ; troupes d’ahellil et de baroud."
+      },
+      "etat": "vivant",
+      "menaces_pratique": [
+        "theatralisation",
+        "designification"
+      ],
+      "menaces_transmission": [
+        "exode_rural",
+        "jeunesse"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2015) ; organisation annuelle par les zaouïas et les ksour."
+      },
+      "importances": [
+        "spirituelle",
+        "cohesion",
+        "identitaire",
+        "historique",
+        "hospitalite"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Le Sbuâ, pèlerinage annuel à la zawiya de Sidi El Hadj Belkacem à Gourara » (2015)."
+        },
+        {
+          "type": "livre",
+          "texte": "BELLIL Rachid, Ksour et saints du Gourara, Alger, CNRPAH, 2003."
+        }
+      ],
+      "consentement": "non_obtenu",
+      "restriction": "autorisation",
+      "observations": "À vérifier avant publication : communes des caravanes, BDDN, histoire. Relier la fiche Ahellil (élément) ainsi que la zaouïa et Timimoun (lieux)."
+    },
+    {
+      "nom": {
+        "fr": "Le Rakb, pèlerinage annuel au mausolée de Sidi Cheikh",
+        "ar": "الركب، الزيارة السنوية لضريح سيدي الشيخ"
+      },
+      "autres_noms": [
+        "Rakb Sidi Cheikh",
+        "Ziyara de Sidi Cheikh",
+        "Wa‘da"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "sacre.soufisme.rakb",
+        "sacre.soufisme.ziyara_maitre",
+        "rythmes.danses.baroud"
+      ],
+      "parties_immaterielles": [
+        "Arrivée des caravanes (rakb) des tribus",
+        "Baroud et fantasia",
+        "Chants et poésie",
+        "Récitation du Coran",
+        "Repas collectifs",
+        "Réconciliations"
+      ],
+      "parties_materielles": [
+        "Chevaux",
+        "Fusils de baroud",
+        "Bannières",
+        "Tentes",
+        "Plats de couscous"
+      ],
+      "domaines": [
+        "pratiques_sociales",
+        "traditions_orales",
+        "arts_spectacle"
+      ],
+      "wilayas": [
+        69,
+        32
+      ],
+      "zones": {
+        "fr": "Mausolée de Sidi Cheikh à El Abiodh Sidi Cheikh ; les caravanes viennent des tribus des Ouled Sidi Cheikh, de tout l’Ouest et du Sud-Ouest algérien.",
+        "ar": "ضريح سيدي الشيخ بالأبيض سيدي الشيخ، وتأتي القوافل من قبائل أولاد سيدي الشيخ من الغرب والجنوب الغربي الجزائري."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2013,
+      "description": {
+        "fr": "Chaque année, les descendants et les fidèles de Sidi Cheikh, saint soufi du XVIe siècle, se rendent à son mausolée d’El Abiodh Sidi Cheikh. Ils viennent en caravanes, à cheval ou à pied, depuis les tribus de la région. Pendant trois jours, les pèlerins récitent le Coran et des poèmes à la louange du saint, tirent le baroud, organisent des fantasias et partagent de grands repas offerts aux visiteurs. Le Rakb est aussi un moment de réconciliation : les conflits entre familles et tribus y sont réglés. Il rappelle les liens qui unissent les tribus descendant du saint.",
+        "ar": "كل سنة، يتوجه أحفاد سيدي الشيخ، الولي الصوفي من القرن السادس عشر، وأتباعه إلى ضريحه بالأبيض سيدي الشيخ. يأتون في قوافل على الخيل أو مشيًا من قبائل المنطقة. وطوال ثلاثة أيام، يتلو الزوار القرآن وقصائد المدح في الولي، ويُطلقون البارود، ويُقيمون الفنتازيا، ويتقاسمون ولائم كبيرة تُقدَّم للضيوف. والركب أيضًا مناسبة للصلح، تُسوّى فيها الخلافات بين العائلات والقبائل، ويُذكّر بالروابط التي تجمع القبائل المنحدرة من الولي."
+      },
+      "periode": {
+        "fr": "Chaque année en été, pendant trois jours.",
+        "ar": "كل سنة في فصل الصيف لمدة ثلاثة أيام."
+      },
+      "histoire": {
+        "fr": "Lié à Sidi Abdelkader Ben Mohammed, dit Sidi Cheikh (vers 1533-1616), fondateur de la confrérie Cheikhiya."
+      },
+      "langues": [
+        "arabe_algerien"
+      ],
+      "transmission": {
+        "fr": "Les enfants accompagnent les caravanes chaque année ; les poèmes et les gestes du baroud se transmettent dans les familles."
+      },
+      "communautes": {
+        "fr": "Tribus des Ouled Sidi Cheikh ; gardiens du mausolée ; cavaliers ; poètes ; troupes de baroud."
+      },
+      "etat": "vivant",
+      "menaces_pratique": [
+        "theatralisation"
+      ],
+      "menaces_transmission": [
+        "exode_rural",
+        "environnement"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2013) ; organisation annuelle par les descendants du saint."
+      },
+      "importances": [
+        "spirituelle",
+        "cohesion",
+        "hospitalite",
+        "identitaire",
+        "historique",
+        "ethique"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Le Rakb, pèlerinage annuel au mausolée de Sidi ‘Abd el-Qader Ben Mohammed (Sidi Cheikh) » (2013)."
+        }
+      ],
+      "consentement": "non_obtenu",
+      "restriction": "autorisation",
+      "observations": "À vérifier avant publication : date exacte du Rakb, dates de Sidi Cheikh, BDDN, mesures de sauvegarde. Relier le mausolée s’il est sur le site."
+    },
+    {
+      "nom": {
+        "fr": "Le raï, chanson populaire d’Algérie",
+        "ar": "الراي، الأغنية الشعبية الجزائرية"
+      },
+      "autres_noms": [
+        "Raï",
+        "Raï des chioukh",
+        "Raï des cheikhates"
+      ],
+      "unite_etude": "simple",
+      "typologie": [
+        "rythmes.musique.rai",
+        "rythmes.musique.bedoui",
+        "rythmes.instruments.gasba"
+      ],
+      "parties_immaterielles": [
+        "Chant",
+        "Poésie en arabe algérien",
+        "Danse",
+        "Fêtes et mariages"
+      ],
+      "parties_materielles": [
+        "Gasba",
+        "Guellal (tambour)",
+        "Derbouka",
+        "Violon",
+        "Accordéon",
+        "Synthétiseur et guitare (raï moderne)"
+      ],
+      "domaines": [
+        "arts_spectacle",
+        "traditions_orales"
+      ],
+      "wilayas": [
+        31,
+        22,
+        46,
+        29,
+        48,
+        20,
+        13
+      ],
+      "zones": {
+        "fr": "Né dans l’Ouest algérien, aujourd’hui chanté dans toute l’Algérie et dans le monde.",
+        "ar": "نشأ في الغرب الجزائري، ويُغنّى اليوم في كل الجزائر وفي العالم."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2022,
+      "description": {
+        "fr": "Le raï est une chanson populaire née dans les campagnes et les villes de l’Ouest algérien. À l’origine, les chioukh et les cheikhates chantaient, accompagnés de la gasba et du guellal, des poèmes en arabe algérien sur l’amour, la souffrance, la liberté et la vie de tous les jours. Le raï est chanté dans les mariages, les fêtes et les rencontres. À partir des années 1970 et 1980, il s’est modernisé avec la guitare électrique, le synthétiseur et la batterie, et il est devenu connu dans le monde entier. Le mot « raï » veut dire « l’avis » : le chanteur donne son point de vue sur la vie.",
+        "ar": "الراي أغنية شعبية نشأت في أرياف ومدن الغرب الجزائري. في الأصل، كان الشيوخ والشيخات يُغنّون، على أنغام القصبة والقلّال، أشعارًا بالعربية الجزائرية عن الحب والمعاناة والحرية والحياة اليومية. ويُغنّى الراي في الأعراس والأفراح واللقاءات. ومنذ السبعينيات والثمانينيات، تجدّد بالقيثارة الكهربائية والمُركِّب الصوتي والطبول، وأصبح معروفًا في العالم كله. وكلمة «الراي» تعني الرأي، إذ يُعبّر المغني عن رأيه في الحياة."
+      },
+      "periode": {
+        "fr": "Mariages, fêtes, festivals, concerts.",
+        "ar": "الأعراس والأفراح والمهرجانات والحفلات."
+      },
+      "histoire": {
+        "fr": "Issu du chant bédoui et des meddahates de l’Ouest au début du XXe siècle ; grandes figures : Cheikha Rimitti, Cheikh Hamada, puis le raï moderne avec les chebs."
+      },
+      "langues": [
+        "arabe_algerien",
+        "francais_algerien"
+      ],
+      "transmission": {
+        "fr": "Par l’écoute et dans les orchestres de fêtes, de maître à jeune musicien ; aujourd’hui aussi par les disques, la radio et internet."
+      },
+      "communautes": {
+        "fr": "Chanteurs et chanteuses de raï ; musiciens d’orchestres de fêtes ; poètes."
+      },
+      "etat": "vivant",
+      "menaces_pratique": [
+        "surcommercialisation",
+        "denaturation"
+      ],
+      "menaces_transmission": [
+        "praticiens_ages"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2022) ; Festival national du raï ; archives sonores."
+      },
+      "importances": [
+        "artistique",
+        "identitaire",
+        "recreative",
+        "historique"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Raï, chanson populaire folklorique d’Algérie » (2022)."
+        }
+      ],
+      "consentement": "partage",
+      "restriction": "aucune",
+      "observations": "À vérifier avant publication : wilayas, Cheikh Hamada, lieux du festival. Ne pas nommer de praticiens vivants dans PRAT (sinon leur consentement est exigé). Relier les œuvres et événements de raï du site."
+    },
+    {
+      "nom": {
+        "fr": "Savoirs, savoir-faire et pratiques liés au couscous",
+        "ar": "المعارف والمهارات والممارسات المرتبطة بالكسكس"
+      },
+      "autres_noms": [
+        "Couscous",
+        "Seksu",
+        "Taâm",
+        "Berbouche",
+        "Mesfouf",
+        "Berkoukes",
+        "Seffa"
+      ],
+      "unite_etude": "compose",
+      "typologie": [
+        "corps.alimentation.couscous"
+      ],
+      "parties_immaterielles": [
+        "Choix du grain",
+        "Roulage de la semoule",
+        "Tamisage",
+        "Cuisson à la vapeur",
+        "Séchage et conservation",
+        "Préparation de la sauce",
+        "Repas partagé"
+      ],
+      "parties_materielles": [
+        "Gasaâ (plat en bois)",
+        "Keskas (couscoussier)",
+        "Tamis (ghorbal)",
+        "Semoule",
+        "Huile, beurre, smen"
+      ],
+      "domaines": [
+        "pratiques_sociales",
+        "nature_univers",
+        "artisanat"
+      ],
+      "wilayas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ],
+      "zones": {
+        "fr": "Toute l’Algérie, avec des variantes selon les régions ; pratique partagée avec le Maroc, la Tunisie et la Mauritanie.",
+        "ar": "كل الجزائر، مع اختلافات حسب المناطق، وهي ممارسة مشتركة مع المغرب وتونس وموريتانيا."
+      },
+      "unesco": "representative",
+      "annee_unesco": 2020,
+      "description": {
+        "fr": "Le couscous est un plat de semoule roulée à la main puis cuite à la vapeur. Sa préparation demande un savoir-faire transmis surtout par les femmes : rouler les grains dans un grand plat en bois, les tamiser, les cuire plusieurs fois au-dessus d’un bouillon, puis les sécher pour les conserver. Il existe de très nombreuses variantes selon les régions et les saisons : au blé, à l’orge, au maïs, aux légumes, à la viande, au poisson, sucré ou au lait. Le couscous est présent dans les grands moments de la vie : naissances, mariages, funérailles, fêtes religieuses, travaux collectifs (touiza) et repas du vendredi. Il symbolise le partage et l’hospitalité.",
+        "ar": "الكسكس طبق من السميد يُفتل باليد ثم يُطهى على البخار. ويتطلب تحضيره مهارة تتوارثها النساء خاصة: فتل الحبيبات في قصعة خشبية كبيرة، ثم غربلتها، وطهيها عدة مرات فوق المرق، ثم تجفيفها لحفظها. وله أنواع كثيرة حسب المناطق والفصول: بالقمح والشعير والذرة، بالخضر واللحم والسمك، مُحلّى أو باللبن. ويحضر الكسكس في المناسبات الكبرى: الولادة والزواج والجنائز والأعياد الدينية والتويزة وغداء الجمعة، ويرمز إلى المشاركة والكرم."
+      },
+      "periode": {
+        "fr": "Toute l’année ; repas du vendredi, fêtes, deuils, travaux collectifs.",
+        "ar": "طوال السنة؛ غداء الجمعة والأعياد والمآتم والتويزة."
+      },
+      "histoire": {
+        "fr": "Pratique très ancienne en Afrique du Nord ; des ustensiles anciens de cuisson à la vapeur ont été retrouvés dans la région."
+      },
+      "langues": [
+        "arabe_algerien",
+        "kabyle",
+        "chaoui",
+        "mozabite",
+        "touareg",
+        "zenete",
+        "chenoui"
+      ],
+      "transmission": {
+        "fr": "Transmis dans les familles, des mères et grands-mères aux filles, et de plus en plus aux garçons, lors des préparations collectives."
+      },
+      "communautes": {
+        "fr": "Familles algériennes de toutes les régions ; femmes qui roulent la semoule ; artisans du bois, de la poterie et de la vannerie qui fabriquent les ustensiles."
+      },
+      "etat": "vivant",
+      "menaces_pratique": [
+        "denaturation"
+      ],
+      "menaces_transmission": [
+        "metiers",
+        "jeunesse"
+      ],
+      "sauvegarde": {
+        "fr": "Inscription à l’UNESCO (2020) ; fêtes et concours du couscous ; transmission familiale."
+      },
+      "importances": [
+        "hospitalite",
+        "cohesion",
+        "identitaire",
+        "artisanale",
+        "economique",
+        "symbolique"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "texte": "UNESCO, Liste représentative du patrimoine culturel immatériel de l’humanité, ich.unesco.org : « Les savoirs, savoir-faire et pratiques liés à la production et à la consommation du couscous » (2020, Algérie, Maroc, Mauritanie, Tunisie)."
+        }
+      ],
+      "consentement": "partage",
+      "restriction": "aucune",
+      "observations": "À vérifier avant publication : histoire (ustensiles anciens), BDDN. Ne pas nommer de praticiennes dans PRAT (sinon leur consentement est exigé). Idée : audio d’une grand-mère qui explique sa recette dans sa langue."
+    }
+  ]
+}

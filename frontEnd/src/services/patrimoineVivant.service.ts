@@ -73,6 +73,40 @@ export const patrimoineVivantService = {
   supprimer: (id: number): Promise<ApiResponse<{ id_element: number }>> => httpClient.delete(`${BASE}/admin/${id}`),
 };
 
+/**
+ * Import d'un fichier de fiches (2026-12-05, demande de la responsable : préparer les fiches dans un fichier).
+ * Format : { "fiches": [ {champs de la fiche} ] } ou directement un tableau. Le serveur vérifie chaque champ ;
+ * chaque fiche est créée en brouillon (jamais publiée par l'import).
+ */
+export const IMPORT_MAX_FICHES = 50;
+export function lireFichierImport(texte: string): { fiches: Record<string, unknown>[]; erreur?: 'json' | 'vide' | 'trop' | 'nom' } {
+  let donnees: unknown;
+  try { donnees = JSON.parse(texte.replace(/^﻿/, '')); } catch { return { fiches: [], erreur: 'json' }; }
+  const liste = Array.isArray(donnees) ? donnees : (donnees as { fiches?: unknown })?.fiches;
+  if (!Array.isArray(liste) || !liste.length) return { fiches: [], erreur: 'vide' };
+  if (liste.length > IMPORT_MAX_FICHES) return { fiches: [], erreur: 'trop' };
+  const fiches = liste.filter((f): f is Record<string, unknown> => !!f && typeof f === 'object' && !Array.isArray(f));
+  if (fiches.length !== liste.length || fiches.some((f) => !nomImport(f))) return { fiches: [], erreur: 'nom' };
+  // Le statut et la validation ne s'importent jamais : le serveur les ignore, on les retire aussi ici
+  return {
+    fiches: fiches.map((f) => {
+      const copie = { ...f };
+      for (const c of ['statut', 'id_element', 'id_redacteur', 'valide_le', 'pre_valide_le']) delete copie[c];
+      return copie;
+    }),
+  };
+}
+/** Désignation lisible d'une fiche importée (français, sinon arabe, sinon texte seul) */
+export function nomImport(f: Record<string, unknown>): string {
+  const n = f.nom;
+  if (typeof n === 'string') return n.trim();
+  if (n && typeof n === 'object') {
+    const o = n as Record<string, unknown>;
+    for (const l of ['fr', 'ar', 'en']) if (typeof o[l] === 'string' && (o[l] as string).trim()) return (o[l] as string).trim();
+  }
+  return '';
+}
+
 /** Libellé d'une liste fermée dans la langue du site (français par défaut) */
 export function lib(liste: Libelle[] | undefined, code: string | null | undefined, lang: string): string {
   if (!code) return '';

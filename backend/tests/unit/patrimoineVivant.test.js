@@ -105,6 +105,19 @@ describe('publication', () => {
     expect(pv.refusPublication({ ...FICHE_N1, consentement: 'non_obtenu' }, [])).toMatch(/consentement/);
     expect(pv.refusPublication({ ...FICHE_N1, restriction: 'publication_interdite' }, [])).toMatch(/restriction/);
   });
+  test('fichier des 8 fiches UNESCO (docs/patrimoine-vivant) : chaque code reste valide après le nettoyage', () => {
+    const { fiches } = require('../../../docs/patrimoine-vivant/fiches-unesco.json');
+    expect(fiches).toHaveLength(8);
+    for (const f of fiches) {
+      const v = pv.nettoyer(f);
+      for (const k of ['typologie', 'domaines', 'langues', 'menaces_pratique', 'menaces_transmission', 'importances', 'wilayas', 'sources']) {
+        expect(`${f.nom.fr} ${k} ${(v[k] || []).length}`).toBe(`${f.nom.fr} ${k} ${(f[k] || []).length}`);
+      }
+      for (const k of ['unite_etude', 'etat', 'unesco', 'consentement', 'restriction']) expect(v[k]).toBe(f[k]);
+      // Seuls le couscous et le raï (« élément partagé ») sont publiables tels quels ; les autres attendent l'accord
+      expect(pv.refusPublication(v, []) === null).toBe(f.consentement === 'partage');
+    }
+  });
   test('élément partagé par tout le pays (couscous…) : publiable, sauf si des personnes sont nommées', () => {
     expect(R.CONSENTEMENTS.map((c) => c.code)).toContain('partage');
     for (const c of R.CONSENTEMENTS) expect(c.code.length).toBeLessThanOrEqual(12); // colonne STRING(12)

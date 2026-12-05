@@ -15,6 +15,7 @@ import { LoadingSkeleton } from '@/components/shared';
 import { getLocalizedText } from '@/utils/getLocalizedText';
 import { useReferentielPV } from '@/hooks/usePatrimoineVivant';
 import { lib, patrimoineVivantService } from '@/services/patrimoineVivant.service';
+import ImportFichesPV from '@/components/patrimoineVivant/ImportFichesPV';
 
 const PatrimoineVivantAdmin: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -46,6 +47,7 @@ const PatrimoineVivantAdmin: React.FC = () => {
             <Button asChild><Link to="/admin/patrimoine-vivant/ajouter"><Plus className="me-1 h-4 w-4" aria-hidden="true" />{t('patrimoineVivant.admin.nouvelle', 'Nouvelle fiche')}</Link></Button>
           </div>
         </div>
+        <ImportFichesPV />
         <select className="h-11 rounded-md border bg-background px-3 text-sm" value={statut} onChange={(e) => { setStatut(e.target.value); setPage(1); }} aria-label={t('patrimoineVivant.form.statut', 'Statut :')}>
           <option value="">{t('patrimoineVivant.admin.tousStatuts', 'Tous les statuts')}</option>
           {(ref?.statuts || []).map((s) => <option key={s} value={s}>{t(`patrimoineVivant.statuts.${s}`, s)}</option>)}

@@ -7116,6 +7116,18 @@
       "evenement": "Événement",
       "oeuvre": "Œuvre ou objet",
       "element": "Autre pratique"
+    },
+    "import": {
+      "bouton": "Importer un fichier de fiches",
+      "aide": "Les fiches arrivent en brouillon : relisez-les, complétez-les, puis publiez-les une par une.",
+      "tropGros": "Fichier trop gros (2 Mo au plus).",
+      "erreurJson": "Ce fichier n’est pas un fichier de fiches (format JSON attendu).",
+      "erreurVide": "Aucune fiche dans ce fichier.",
+      "erreurTrop": "{{n}} fiches au plus par fichier.",
+      "erreurNom": "Chaque fiche doit avoir une désignation (nom).",
+      "cree": "créée en brouillon",
+      "existe": "existe déjà, non importée",
+      "echec": "non importée"
     }
   }
 }

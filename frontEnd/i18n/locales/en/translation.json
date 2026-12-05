@@ -7116,6 +7116,18 @@
       "evenement": "Event",
       "oeuvre": "Work or object",
       "element": "Other practice"
+    },
+    "import": {
+      "bouton": "Import a file of records",
+      "aide": "Records arrive as drafts: review and complete them, then publish them one by one.",
+      "tropGros": "File too large (2 MB at most).",
+      "erreurJson": "This is not a records file (JSON format expected).",
+      "erreurVide": "No record in this file.",
+      "erreurTrop": "{{n}} records at most per file.",
+      "erreurNom": "Each record needs a designation (name).",
+      "cree": "created as a draft",
+      "existe": "already exists, not imported",
+      "echec": "not imported"
     }
   }
 }
