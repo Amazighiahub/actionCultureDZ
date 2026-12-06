@@ -784,7 +784,8 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                           {t('event.registration.upgradeToPro', 'Passez en compte professionnel pour soumettre vos œuvres')}
                         </p>
                         <Button variant="outline" size="sm" asChild className="mt-3">
-                          <Link to="/auth?tab=register&type=professional">
+                          {/* Connecté : demande depuis son compte (avant : formulaire d'un NOUVEAU compte, adresse déjà prise) */}
+                          <Link to={user ? '/devenir-professionnel' : '/auth?tab=register&type=professional'}>
                             {t('event.registration.becomePro', 'Devenir professionnel')}
                           </Link>
                         </Button>

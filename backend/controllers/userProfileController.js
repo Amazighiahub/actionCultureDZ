@@ -213,45 +213,32 @@ class UserProfileController extends BaseController {
   // STATUT PROFESSIONNEL
   // ============================================================================
 
+  /**
+   * « Devenir professionnel » (2026-12-06) : un visiteur demande à passer professionnel ; son compte reste
+   * visiteur actif jusqu'à la décision de l'équipe (services/user/demandePro.js). Avant : route jamais
+   * utilisée qui écrivait des colonnes inexistantes et aurait bloqué la connexion (« en attente »).
+   */
   async submitProfessional(req, res) {
     try {
-      const userId = req.user.id_user;
-      const { specialite, description, experience, portfolio_url } = req.body;
-
-      const user = await this.userService.update(userId, {
-        statut: 'en_attente_validation',
-        specialite,
-        description_pro: description,
-        experience,
-        portfolio_url
-      }, userId);
-
-      res.json({
-        success: true,
-        message: req.t('user.professionalRequestSubmitted'),
-        data: this._translateUser(user, req.lang)
-      });
+      const data = await require('../services/user/demandePro').deposer(
+        require('../models'), container.notificationService, req.user.id_user, req.body || {}, req.lang
+      );
+      res.status(201).json({ success: true, data });
     } catch (error) {
+      if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
       this._handleError(res, error);
     }
   }
 
   async getProfessionalStatus(req, res) {
     try {
-      const user = await this.userService.findById(req.user.id_user);
-      const data = user.toJSON(req.lang);
-      res.json({
-        success: true,
-        data: {
-          statut: data.statut || 'non_demande',
-          date_demande: data.date_demande_pro || null,
-          commentaire: data.commentaire_validation || null
-        }
-      });
+      res.json({ success: true, data: await require('../services/user/demandePro').etat(require('../models'), req.user.id_user) });
     } catch (error) {
+      if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
       this._handleError(res, error);
     }
   }
+
 
   // ============================================================================
   // LISTING PUBLIC DES PROFESSIONNELS VALIDES

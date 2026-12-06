@@ -256,7 +256,9 @@ const AdminOverview: React.FC = () => {
                   <PendingItem
                     key={user.id_user}
                     title={`${getLocalizedText(user.prenom)} ${getLocalizedText(user.nom)}`}
-                    subtitle={getLocalizedText(user.type_user) || user.email}
+                    subtitle={user.demande_pro_le
+                      ? t('admin.pending.demandePro', 'Visiteur : demande à devenir professionnel')
+                      : getLocalizedText(user.type_user) || user.email}
                     date={formatDate(user.date_creation || user.date_inscription)}
                     imageUrl={user.photo_url}
                     onApprove={() => validateUser({ userId: user.id_user, validated: true })}

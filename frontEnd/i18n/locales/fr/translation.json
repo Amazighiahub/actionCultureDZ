@@ -1610,7 +1610,7 @@
     "grez_votre_profil": "! Gérez votre profil et vos favoris",
     "compte_visiteur": "Compte visiteur",
     "tant_que_visiteur": "En tant que visiteur, vous pouvez consulter le contenu et ajouter vos favoris. \n              Pour créer des œuvres ou organiser des événements,",
-    "inscrivezvous_comme_professionnel": "inscrivez-vous comme professionnel",
+    "inscrivezvous_comme_professionnel": "demandez à devenir professionnel",
     "total_favoris": "Total favoris",
     "uvres_favorites": "Œuvres favorites",
     "vnements_suivis": "Événements suivis",
@@ -3002,7 +3002,9 @@
         "envoyee_one": "Notification envoyée à {{count}} professionnel",
         "envoyee_other": "Notification envoyée à {{count}} professionnels"
       },
-      "raisonSuspensionTemporaire": "Suspension temporaire"
+      "raisonSuspensionTemporaire": "Suspension temporaire",
+      "demandePro": "Demande : devenir {{metier}}",
+      "professionnel": "professionnel"
     },
     "oeuvres": {
       "pendingCount": "{{count}} œuvre(s) à valider",
@@ -3376,7 +3378,8 @@
       "worksDesc": "Œuvres soumises à valider",
       "noWorks": "Aucune œuvre en attente",
       "viewAll": "Voir tous ({{count}})",
-      "viewAllWorks": "Voir toutes ({{count}})"
+      "viewAllWorks": "Voir toutes ({{count}})",
+      "demandePro": "Visiteur : demande à devenir professionnel"
     },
     "activity": {
       "title": "Activité du jour",
@@ -7151,5 +7154,19 @@
       "existe": "existe déjà, non importée",
       "echec": "non importée"
     }
+  },
+  "devenirPro": {
+    "titre": "Devenir professionnel",
+    "intro": "Écrivain, artiste, artisan, guide… Un compte professionnel vous permet de publier vos œuvres, vos événements et vos services, et d’avoir votre page publique. L’équipe vérifie chaque demande.",
+    "dejaPro": "Votre compte est déjà un compte professionnel.",
+    "tableauPro": "Ouvrir mon tableau de bord professionnel",
+    "envoyee": "Votre demande est envoyée",
+    "envoyeeTexte": "Demande « {{metier}} » envoyée le {{date}}. L’équipe vous répondra par une notification et un e-mail. En attendant, votre compte visiteur reste actif.",
+    "refusee": "Votre demande précédente n’a pas été acceptée",
+    "raison": "Raison : {{raison}}",
+    "bioCompteur": "{{n}} / 50 caractères au moins",
+    "residence": "Où habitez-vous ?",
+    "pendant": "Pendant que l’équipe étudie votre demande, votre compte visiteur reste actif.",
+    "envoyer": "Envoyer ma demande"
   }
 }

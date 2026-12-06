@@ -163,7 +163,7 @@ const initUserRoutes = (models, authMiddleware) => {
     asyncHandler((req, res) => userProfileController.changePassword(req, res)));
 
   // Demande statut professionnel
-  router.post('/professional/submit', authenticate, asyncHandler((req, res) => userProfileController.submitProfessional(req, res)));
+  router.post('/professional/submit', authenticate, strictLimiter, asyncHandler((req, res) => userProfileController.submitProfessional(req, res)));
   router.get('/professional/status', authenticate, asyncHandler((req, res) => userProfileController.getProfessionalStatus(req, res)));
 
   // Préférences et confidentialité

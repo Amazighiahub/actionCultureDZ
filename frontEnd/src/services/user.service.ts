@@ -35,12 +35,21 @@ interface ChangePasswordData {
   confirmation_mot_de_passe: string;
 }
 
+/** « Devenir professionnel » : mêmes informations que l'inscription professionnelle */
 interface ProfessionalSubmissionData {
-  type_user: string;
+  id_type_user: number;
   biographie: string;
-  specialites?: number[];
-  certifications?: Array<{ id: number; nom: string; date_obtention?: string }>;
-  portfolio?: Array<{ url: string; type: string; titre?: string }>;
+  telephone: string;
+  id_commune?: number | null;
+  a_l_etranger?: boolean;
+  site_web?: string;
+}
+
+/** État de la demande : le compte reste visiteur actif pendant l'attente */
+interface EtatDemandePro {
+  professionnel: boolean;
+  demande: { id_type_user: number; le: string } | null;
+  raison_refus: string | null;
 }
 
 interface UserStatistics {
@@ -121,6 +130,15 @@ class UserService extends BaseService<User> {
     return httpClient.post<void>(API_ENDPOINTS.auth.sendVerificationEmail);
   }
 
+  // « Devenir professionnel » (2026-12-06)
+  async demanderPro(data: ProfessionalSubmissionData): Promise<ApiResponse<EtatDemandePro>> {
+    return httpClient.post<EtatDemandePro>(API_ENDPOINTS.auth.demandePro, data);
+  }
+
+  async etatDemandePro(): Promise<ApiResponse<EtatDemandePro>> {
+    return httpClient.get<EtatDemandePro>(API_ENDPOINTS.auth.etatDemandePro);
+  }
+
   // Préférences et confidentialité
   async updatePreferences(preferences: Partial<UserPreferences>): Promise<ApiResponse<UserPreferences>> {
     return httpClient.put<UserPreferences>(API_ENDPOINTS.auth.updatePreferences, preferences);
@@ -128,4 +146,4 @@ class UserService extends BaseService<User> {
 }
 
 export const userService = new UserService();
-export type { User, UpdateProfileData, ChangePasswordData, ProfessionalSubmissionData, UserStatistics, UserPreferences, PrivacySettings };
+export type { User, UpdateProfileData, ChangePasswordData, ProfessionalSubmissionData, EtatDemandePro, UserStatistics, UserPreferences, PrivacySettings };

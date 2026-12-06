@@ -257,7 +257,7 @@ const DashboardUser = () => {
             <AlertDescription className="text-blue-700">{t("dashboarduser.tant_que_visiteur")}
 
 
-              <Link to="/auth" className="text-blue-800 underline ms-1 font-medium">{t("dashboarduser.inscrivezvous_comme_professionnel")}
+              <Link to="/devenir-professionnel" className="text-blue-800 underline ms-1 font-medium">{t("dashboarduser.inscrivezvous_comme_professionnel")}
 
               </Link>.
             </AlertDescription>

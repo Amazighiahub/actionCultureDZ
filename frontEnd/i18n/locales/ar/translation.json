@@ -1688,7 +1688,8 @@
       "worksDesc": "الأعمال المقدمة للتحقق منها",
       "noWorks": "لا توجد أعمال معلقة",
       "viewAll": "عرض الكل ({{count}})",
-      "viewAllWorks": "عرض الكل ({{count}})"
+      "viewAllWorks": "عرض الكل ({{count}})",
+      "demandePro": "زائر: يطلب أن يصبح مهنيًا"
     },
     "activity": {
       "title": "نشاط اليوم",
@@ -1793,7 +1794,9 @@
         "envoyee_many": "أُرسل الإشعار إلى {{count}} محترفًا",
         "envoyee_other": "أُرسل الإشعار إلى {{count}} محترف"
       },
-      "raisonSuspensionTemporaire": "تعليق مؤقت"
+      "raisonSuspensionTemporaire": "تعليق مؤقت",
+      "demandePro": "طلب: أن يصبح {{metier}}",
+      "professionnel": "مهنيًا"
     },
     "oeuvres": {
       "pendingCount": "{{count}} عمل بانتظار التحقق",
@@ -2259,7 +2262,7 @@
     "grez_votre_profil": "! قم بإدارة ملفك الشخصي ومفضلاتك",
     "compte_visiteur": "حساب زائر",
     "tant_que_visiteur": "كزائر، يمكنك تصفح المحتوى وإضافة مفضلاتك.\nلإنشاء أعمال أو تنظيم فعاليات،",
-    "inscrivezvous_comme_professionnel": "سجل كمحترف",
+    "inscrivezvous_comme_professionnel": "اطلب أن تصبح مهنيًا",
     "total_favoris": "إجمالي المفضلات",
     "uvres_favorites": "الأعمال المفضلة",
     "vnements_suivis": "الفعاليات المتابعة",
@@ -7433,5 +7436,19 @@
       "existe": "موجودة مسبقًا، لم تُستورد",
       "echec": "لم تُستورد"
     }
+  },
+  "devenirPro": {
+    "titre": "أصبح مهنيًا",
+    "intro": "كاتب، فنان، حرفي، مرشد… يتيح لك الحساب المهني نشر أعمالك وفعالياتك وخدماتك، والحصول على صفحتك العامة. يتحقق الفريق من كل طلب.",
+    "dejaPro": "حسابك حساب مهني بالفعل.",
+    "tableauPro": "افتح لوحة التحكم المهنية",
+    "envoyee": "تم إرسال طلبك",
+    "envoyeeTexte": "أُرسل طلب « {{metier}} » في {{date}}. سيردّ عليك الفريق بإشعار وبريد إلكتروني. في انتظار ذلك، يبقى حسابك كزائر مفعّلًا.",
+    "refusee": "لم يُقبل طلبك السابق",
+    "raison": "السبب: {{raison}}",
+    "bioCompteur": "{{n}} / 50 حرفًا على الأقل",
+    "residence": "أين تسكن؟",
+    "pendant": "أثناء دراسة الفريق لطلبك، يبقى حسابك كزائر مفعّلًا.",
+    "envoyer": "أرسل طلبي"
   }
 }

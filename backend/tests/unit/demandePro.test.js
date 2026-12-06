@@ -1,0 +1,122 @@
+/**
+ * « Devenir professionnel » (2026-12-06) : un visiteur (inscrit aussi avec Google / Facebook) demande à
+ * passer professionnel. Anti-retour : son compte reste visiteur ACTIF pendant l'attente (jamais « en attente
+ * de validation », qui bloque la connexion) ; l'équipe valide ou refuse ; un refus ne bloque jamais le compte.
+ */
+jest.mock('../../utils/sessionCache', () => ({ invalidateUserSession: jest.fn(async () => {}) }));
+jest.mock('../../services/emailService', () => ({ sendEmail: jest.fn(async () => ({ success: true })) }));
+jest.mock('../../utils/estAdministrateur', () => ({ refuserSiSonPropreContenu: jest.fn(async () => {}) }));
+
+const demandePro = require('../../services/user/demandePro');
+const UserManagementService = require('../../services/dashboard/userManagementService');
+
+const visiteur = (extra = {}) => {
+  const u = {
+    id_user: 8, nom: { fr: 'B' }, prenom: { fr: 'Amel' }, email: 'amel@example.com', id_type_user: 1, statut: 'actif', email_verifie: true,
+    biographie: null, demande_pro_type: null, demande_pro_le: null, raison_rejet: null, ...extra,
+  };
+  u.update = jest.fn(async (v) => Object.assign(u, v));
+  return u;
+};
+const modeles = (u, extra = {}) => ({
+  User: { findByPk: jest.fn(async () => u), findAll: jest.fn(async () => [{ id_user: 75 }]) },
+  Commune: { findByPk: jest.fn(async (id) => (id === 1601 ? { id_commune: 1601, Daira: { wilayaId: 16 } } : null)) },
+  Daira: {},
+  TypeUser: { findByPk: jest.fn(async () => ({ nom_type: { fr: 'Écrivain' } })) },
+  ...extra,
+});
+const BIO = 'Écrivaine algérienne, j’ai publié trois romans sur la mémoire des Aurès et je anime des ateliers.';
+const DEMANDE = { id_type_user: 2, biographie: BIO, telephone: '+213 555 12 34 56', id_commune: 1601 };
+
+describe('dépôt de la demande', () => {
+  test('visiteur actif : demande notée, compte TOUJOURS visiteur actif, équipe prévenue', async () => {
+    const u = visiteur();
+    const notifications = { sendToUser: jest.fn(async () => true) };
+    const r = await demandePro.deposer(modeles(u), notifications, 8, DEMANDE, 'fr');
+    const maj = u.update.mock.calls[0][0];
+    expect(maj).toMatchObject({ demande_pro_type: 2, telephone: '+213555123456', id_commune: 1601, wilaya_residence: 16 });
+    expect(maj.demande_pro_le).toBeInstanceOf(Date);
+    expect(maj.biographie).toMatchObject({ fr: BIO });
+    // Jamais de changement de type ni de statut à la demande
+    expect(maj).not.toHaveProperty('id_type_user');
+    expect(maj).not.toHaveProperty('statut');
+    expect(notifications.sendToUser).toHaveBeenCalledWith(75, expect.objectContaining({ titre: 'Demande de compte professionnel' }));
+    expect(r.demande).toMatchObject({ id_type_user: 2 });
+  });
+
+  test('refus clairs : déjà pro, demande en cours, e-mail non vérifié, métier, présentation, téléphone, commune', async () => {
+    const cas = [
+      [visiteur({ id_type_user: 2 }), DEMANDE, 'DEJA_PROFESSIONNEL'],
+      [visiteur({ demande_pro_le: new Date() }), DEMANDE, 'DEMANDE_EN_COURS'],
+      [visiteur({ email_verifie: false }), DEMANDE, 'EMAIL_NON_VERIFIE'],
+      [visiteur({ statut: 'suspendu' }), DEMANDE, 'COMPTE_INACTIF'],
+      [visiteur(), { ...DEMANDE, id_type_user: 1 }, 'METIER_REQUIS'],
+      [visiteur(), { ...DEMANDE, id_type_user: 29 }, 'METIER_REQUIS'],
+      [visiteur(), { ...DEMANDE, biographie: 'Trop court' }, 'BIO_TROP_COURTE'],
+      [visiteur(), { ...DEMANDE, telephone: '0555' }, 'TELEPHONE_INVALIDE'],
+      [visiteur(), { ...DEMANDE, id_commune: null }, 'COMMUNE_REQUISE'],
+      [visiteur(), { ...DEMANDE, id_commune: 999999 }, 'COMMUNE_REQUISE'],
+      [visiteur(), { ...DEMANDE, site_web: 'javascript:alert(1)' }, 'SITE_INVALIDE'],
+    ];
+    for (const [u, data, code] of cas) {
+      await expect(demandePro.deposer(modeles(u), null, 8, data)).rejects.toMatchObject({ code });
+      expect(u.update).not.toHaveBeenCalled();
+    }
+  });
+
+  test('résidence à l’étranger : pas de commune exigée', async () => {
+    const u = visiteur();
+    await demandePro.deposer(modeles(u), null, 8, { ...DEMANDE, id_commune: null, a_l_etranger: true });
+    expect(u.update.mock.calls[0][0]).toMatchObject({ wilaya_residence: null, id_commune: null, demande_pro_type: 2 });
+  });
+});
+
+describe('décision de l’équipe', () => {
+  const fabriquer = (u) => {
+    const userRepo = {
+      findById: jest.fn(async () => u),
+      update: jest.fn(async (id, v) => Object.assign(u, v)),
+      withTransaction: (f) => f({}),
+    };
+    const roles = [];
+    const models = {
+      Notification: { create: jest.fn(async () => ({})) },
+      Role: { findAll: jest.fn(async () => [{ id_role: 3, nom_role: 'Professionnel' }, { id_role: 4, nom_role: 'User' }]) },
+      UserRole: { destroy: jest.fn(async () => 1), findOrCreate: jest.fn(async ({ where }) => { roles.push(where.id_role); return [{}, true]; }) },
+    };
+    const service = new UserManagementService(models, { user: userRepo });
+    return { service, userRepo, models, roles };
+  };
+
+  test('validée : le visiteur devient le métier demandé, actif, rôle Professionnel, demande close', async () => {
+    const u = visiteur({ demande_pro_type: 2, demande_pro_le: new Date() });
+    const { service, models, roles } = fabriquer(u);
+    await service.validateUserAction(8, { valide: true, validateur_id: 75 });
+    expect(u).toMatchObject({ id_type_user: 2, statut: 'actif', demande_pro_type: null, demande_pro_le: null });
+    expect(roles).toEqual([3]);
+    expect(models.Notification.create).toHaveBeenCalledWith(expect.objectContaining({ id_user: 8, type_notification: 'validation_compte' }));
+  });
+
+  test('refusée : demande effacée, compte visiteur ACTIF (jamais bloqué), raison gardée', async () => {
+    const u = visiteur({ demande_pro_type: 2, demande_pro_le: new Date() });
+    const { service, models } = fabriquer(u);
+    await service.validateUserAction(8, { valide: false, validateur_id: 75, raison: 'Présentation à compléter' });
+    expect(u).toMatchObject({ id_type_user: 1, statut: 'actif', demande_pro_type: null, demande_pro_le: null, raison_rejet: 'Présentation à compléter' });
+    expect(models.Notification.create.mock.calls[0][0].message).toMatch(/compte visiteur reste actif/);
+    // La personne voit la raison et peut redemander
+    const etat = await demandePro.etat(modeles(u), 8);
+    expect(etat).toMatchObject({ professionnel: false, demande: null, raison_refus: 'Présentation à compléter' });
+  });
+
+  test('visiteur sans demande : toujours refusé comme avant', async () => {
+    const { service } = fabriquer(visiteur());
+    await expect(service.validateUserAction(8, { valide: true, validateur_id: 75 })).rejects.toMatchObject({ statusCode: 400 });
+  });
+});
+
+test('liste « en attente » de l’administration : demandes des visiteurs incluses', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const repo = fs.readFileSync(path.join(__dirname, '../../repositories/userRepository.js'), 'utf8');
+  expect(repo).toMatch(/\{ demande_pro_le: \{ \[Op\.ne\]: null \} \}/);
+});

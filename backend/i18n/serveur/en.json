@@ -710,5 +710,21 @@
   "Les comptes de l’équipe se connectent avec leur adresse e-mail et leur mot de passe": "Team accounts sign in with their e-mail address and password",
   "Votre compte ne partage pas d’adresse e-mail : inscrivez-vous avec le formulaire": "Your account does not share an e-mail address: sign up with the form",
   "Acceptez les conditions d’utilisation pour créer votre compte": "Accept the terms of use to create your account",
-  "Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »": "An account already exists with this e-mail address: sign in with your password, or choose one with “Forgot password”"
+  "Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »": "An account already exists with this e-mail address: sign in with your password, or choose one with “Forgot password”",
+  "Votre compte est déjà un compte professionnel": "Your account is already a professional account",
+  "Votre compte doit être actif pour faire cette demande": "Your account must be active to make this request",
+  "Confirmez d’abord votre adresse e-mail": "Please confirm your e-mail address first",
+  "Votre demande est déjà envoyée : l’équipe vous répondra bientôt": "Your request has already been sent: the team will reply soon",
+  "Choisissez votre métier": "Choose your profession",
+  "Présentez-vous en 50 caractères au moins": "Introduce yourself in at least 50 characters",
+  "Présentation : 5000 caractères au plus": "Introduction: 5000 characters maximum",
+  "Numéro de téléphone invalide (format international, ex. +213…)": "Invalid phone number (international format, e.g. +213…)",
+  "Adresse du site web invalide": "Invalid website address",
+  "Commune introuvable": "Municipality not found",
+  "Métier demandé invalide": "Invalid requested profession",
+  "Votre compte professionnel est validé !": "Your professional account is approved!",
+  "Demande de compte professionnel refusée": "Professional account request declined",
+  "Félicitations ! Votre compte est maintenant un compte professionnel : votre tableau de bord professionnel est ouvert.": "Congratulations! Your account is now a professional account: your professional dashboard is open.",
+  "Demande refusée": "Request declined",
+  "Demande de compte professionnel": "Professional account request"
 }

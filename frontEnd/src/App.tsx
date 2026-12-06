@@ -77,6 +77,7 @@ const NewsletterConfirmer = React.lazy(() => import('./pages/NewsletterConfirmer
 const DashboardPro = React.lazy(() => import('./pages/DashboardPro'));
 const DashboardAdmin = React.lazy(() => import('./pages/DashboardAdmin'));
 const DashboardUser = React.lazy(() => import('./pages/DashboardUser'));
+const DevenirProfessionnel = React.lazy(() => import('./pages/DevenirProfessionnel'));
 
 // Pages de création/modification (professionnels)
 const AjouterOeuvre = React.lazy(() => import('./pages/ajouterOeuvre'));
@@ -275,6 +276,16 @@ const App = () => (
               } 
             />
             
+            {/* « Devenir professionnel » : demande d'un visiteur connecté (2026-12-06) */}
+            <Route
+              path="/devenir-professionnel"
+              element={
+                <ProtectedRoute>
+                  <ErrorBoundary><DevenirProfessionnel /></ErrorBoundary>
+                </ProtectedRoute>
+              }
+            />
+
             {/* Dashboard Visiteur */}
             <Route 
               path="/dashboard-user" 

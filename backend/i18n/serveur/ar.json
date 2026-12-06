@@ -710,5 +710,21 @@
   "Les comptes de l’équipe se connectent avec leur adresse e-mail et leur mot de passe": "حسابات الفريق تسجّل الدخول بالبريد الإلكتروني وكلمة المرور",
   "Votre compte ne partage pas d’adresse e-mail : inscrivez-vous avec le formulaire": "حسابك لا يشارك عنوان بريد إلكتروني: سجّل عبر الاستمارة",
   "Acceptez les conditions d’utilisation pour créer votre compte": "اقبل شروط الاستخدام لإنشاء حسابك",
-  "Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »": "يوجد حساب بهذا البريد الإلكتروني: سجّل الدخول بكلمة المرور، أو اختر واحدة عبر « نسيت كلمة المرور »"
+  "Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »": "يوجد حساب بهذا البريد الإلكتروني: سجّل الدخول بكلمة المرور، أو اختر واحدة عبر « نسيت كلمة المرور »",
+  "Votre compte est déjà un compte professionnel": "حسابك حساب مهني بالفعل",
+  "Votre compte doit être actif pour faire cette demande": "يجب أن يكون حسابك مفعّلًا لتقديم هذا الطلب",
+  "Confirmez d’abord votre adresse e-mail": "أكّد بريدك الإلكتروني أولًا",
+  "Votre demande est déjà envoyée : l’équipe vous répondra bientôt": "طلبك مُرسل بالفعل: سيردّ عليك الفريق قريبًا",
+  "Choisissez votre métier": "اختر مهنتك",
+  "Présentez-vous en 50 caractères au moins": "قدّم نفسك في 50 حرفًا على الأقل",
+  "Présentation : 5000 caractères au plus": "التقديم: 5000 حرف كحد أقصى",
+  "Numéro de téléphone invalide (format international, ex. +213…)": "رقم هاتف غير صالح (بالصيغة الدولية، مثل +213…)",
+  "Adresse du site web invalide": "عنوان الموقع غير صالح",
+  "Commune introuvable": "البلدية غير موجودة",
+  "Métier demandé invalide": "المهنة المطلوبة غير صالحة",
+  "Votre compte professionnel est validé !": "تم اعتماد حسابك المهني!",
+  "Demande de compte professionnel refusée": "رُفض طلب الحساب المهني",
+  "Félicitations ! Votre compte est maintenant un compte professionnel : votre tableau de bord professionnel est ouvert.": "تهانينا! أصبح حسابك الآن حسابًا مهنيًا: لوحة التحكم المهنية مفتوحة لك.",
+  "Demande refusée": "تم رفض الطلب",
+  "Demande de compte professionnel": "طلب حساب مهني"
 }

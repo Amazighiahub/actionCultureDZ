@@ -31,7 +31,10 @@ class DashboardUserManagementService {
     const { search, type_user, statut, page = 1, limit = 20 } = options;
     const where = {};
 
-    if (statut && statut !== 'tous') where.statut = statut;
+    // « En attente » : comptes professionnels à valider ET visiteurs qui demandent à devenir professionnels
+    if (statut === 'en_attente_validation') {
+      where[Op.and] = [{ [Op.or]: [{ statut }, { demande_pro_le: { [Op.ne]: null } }] }];
+    } else if (statut && statut !== 'tous') where.statut = statut;
     if (type_user && type_user !== 'tous') where.id_type_user = parseInt(type_user);
     if (search && search.trim().length >= 2) {
       const { sanitizeLike } = require('../../utils/sanitize');
@@ -261,6 +264,20 @@ class DashboardUserManagementService {
    * compte actif. Jamais pour un compte d'administration ni pour son propre compte ; pas pour un compte
    * suspendu, banni ou refusé (le réactiver d'abord).
    */
+  /** Rôle « Professionnel » ou « User » selon le type (Administrateur et Moderateur jamais touchés) */
+  async _rolesDuType(userId, versPro, transaction) {
+    if (!this.models.UserRole || !this.models.Role) return;
+    const roles = await this.models.Role.findAll({ where: { nom_role: ['Professionnel', 'User'] }, attributes: ['id_role', 'nom_role'], transaction });
+    const idRole = (nom) => roles.find((r) => r.nom_role === nom)?.id_role;
+    const [garder, retirer] = versPro ? ['Professionnel', 'User'] : ['User', 'Professionnel'];
+    if (idRole(retirer)) await this.models.UserRole.destroy({ where: { id_user: userId, id_role: idRole(retirer) }, transaction });
+    if (idRole(garder)) {
+      await this.models.UserRole.findOrCreate({ where: { id_user: userId, id_role: idRole(garder) }, defaults: { id_user: userId, id_role: idRole(garder) }, transaction });
+    } else {
+      logger.warn(`Changement de type : rôle « ${garder} » absent de la base, seul le type est changé`);
+    }
+  }
+
   async changerTypeCompte(userId, idType, adminId) {
     await this._refuserSiAdministration(userId, adminId, 'changer le type de');
     const nouveau = Number(idType);
@@ -279,17 +296,9 @@ class DashboardUserManagementService {
     // à son type OU à son rôle « Professionnel » ; un ancien pro repassé visiteur qui garderait ce rôle
     // resterait « professionnel ». Les rôles Administrateur et Moderateur ne sont jamais touchés.
     await this.userRepo.withTransaction(async (transaction) => {
-      await this.userRepo.update(userId, { id_type_user: nouveau, statut }, { transaction });
-      if (!this.models.UserRole || !this.models.Role) return;
-      const roles = await this.models.Role.findAll({ where: { nom_role: ['Professionnel', 'User'] }, attributes: ['id_role', 'nom_role'], transaction });
-      const idRole = (nom) => roles.find((r) => r.nom_role === nom)?.id_role;
-      const [garder, retirer] = versPro ? ['Professionnel', 'User'] : ['User', 'Professionnel'];
-      if (idRole(retirer)) await this.models.UserRole.destroy({ where: { id_user: userId, id_role: idRole(retirer) }, transaction });
-      if (idRole(garder)) {
-        await this.models.UserRole.findOrCreate({ where: { id_user: userId, id_role: idRole(garder) }, defaults: { id_user: userId, id_role: idRole(garder) }, transaction });
-      } else {
-        logger.warn(`Changement de type : rôle « ${garder} » absent de la base, seul le type est changé`);
-      }
+      // Une demande « Devenir professionnel » en cours est close par ce changement
+      await this.userRepo.update(userId, { id_type_user: nouveau, statut, demande_pro_type: null, demande_pro_le: null }, { transaction });
+      await this._rolesDuType(userId, versPro, transaction);
     });
     await this._invalidateUserCache(userId);
 
@@ -522,6 +531,10 @@ class DashboardUserManagementService {
 
     const user = await this.userRepo.findById(userId);
     if (!user) throw erreurHttp('Utilisateur non trouvé', 404);
+    // Visiteur qui a demandé à devenir professionnel (« Devenir professionnel », 2026-12-06)
+    if (user.id_type_user === TYPE_USER_IDS.VISITEUR && user.demande_pro_le) {
+      return this._deciderDemandePro(user, { valide, validateur_id, raison });
+    }
     if (user.id_type_user === TYPE_USER_IDS.VISITEUR) throw erreurHttp('Les visiteurs n\'ont pas besoin de validation', 400);
     if (user.statut !== 'en_attente_validation') throw erreurHttp(`Cet utilisateur a déjà été traité (statut: ${user.statut})`, 409);
     await require('../../utils/estAdministrateur').refuserSiSonPropreContenu(this.models, validateur_id, userId, 'votre propre compte');
@@ -567,6 +580,64 @@ class DashboardUserManagementService {
       success: true,
       message: valide ? 'Utilisateur validé' : 'Utilisateur rejeté',
       data: { id_user: user.id_user, nom: user.nom, prenom: user.prenom, email: user.email, id_type_user: user.id_type_user, statut: user.statut }
+    };
+  }
+
+  /**
+   * Décision sur la demande « Devenir professionnel » d'un visiteur. Validée : le compte devient le type
+   * demandé, actif, avec le rôle « Professionnel » (une seule transaction). Refusée : la demande est effacée,
+   * le compte reste un compte visiteur actif (jamais bloqué), la raison est gardée pour la personne.
+   */
+  async _deciderDemandePro(user, { valide, validateur_id, raison }) {
+    const userId = user.id_user;
+    await require('../../utils/estAdministrateur').refuserSiSonPropreContenu(this.models, validateur_id, userId, 'votre propre compte');
+    if (user.statut !== 'actif') throw erreurHttp(`Compte ${user.statut} : réactivez-le avant de traiter sa demande`, 409);
+    const nouveau = Number(user.demande_pro_type);
+    if (valide && (!REGISTRABLE_TYPE_USER_IDS.has(nouveau) || nouveau === TYPE_USER_IDS.VISITEUR)) throw erreurHttp('Métier demandé invalide', 400);
+
+    const fin = { demande_pro_type: null, demande_pro_le: null };
+    if (valide) {
+      await this.userRepo.withTransaction(async (transaction) => {
+        await this.userRepo.update(userId, { ...fin, id_type_user: nouveau, statut: 'actif', date_validation: new Date(), id_user_validate: validateur_id, raison_rejet: null }, { transaction });
+        await this._rolesDuType(userId, true, transaction);
+      });
+    } else {
+      await this.userRepo.update(userId, { ...fin, raison_rejet: raison || null });
+    }
+    await this._invalidateUserCache(userId);
+    logger.info('Demande professionnelle traitée', { action: 'DEMANDE_PRO', targetUserId: userId, valide: !!valide, type: nouveau, adminId: validateur_id });
+
+    const prenom = texteLisible(user.prenom);
+    const site = process.env.FRONTEND_URL || 'https://taladz.com';
+    if (this.models.Notification) {
+      try {
+        await this.models.Notification.create({
+          id_user: userId,
+          type_notification: valide ? 'validation_compte' : 'message_admin',
+          titre: valide ? 'Votre compte professionnel est validé !' : 'Demande de compte professionnel refusée',
+          message: valide
+            ? 'Félicitations ! Votre compte est maintenant un compte professionnel : votre tableau de bord professionnel est ouvert.'
+            : `Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.${raison ? ` Raison : ${raison}` : ''}`,
+          lu: false
+        });
+      } catch (err) { logger.error('Notification demande pro :', err.message); }
+    }
+    try {
+      const emailService = require('../emailService');
+      if (emailService?.sendEmail) {
+        const { escapeHtml } = require('../../utils/sanitize');
+        const subject = valide ? 'Votre compte professionnel est validé - Tala DZ' : 'Votre demande de compte professionnel - Tala DZ';
+        const html = valide
+          ? `<h2>Félicitations ${escapeHtml(prenom)} !</h2><p>Votre compte est maintenant un compte professionnel. Vous pouvez publier vos œuvres, événements et services.</p><p><a href="${site}/dashboard-pro">Accéder à votre tableau de bord</a></p>`
+          : `<h2>Bonjour ${escapeHtml(prenom)}</h2><p>Votre demande de compte professionnel n’a pas été acceptée.${raison ? ` Raison : ${escapeHtml(raison)}` : ''}</p><p>Votre compte visiteur reste actif. Vous pouvez compléter votre demande depuis votre espace, ou nous écrire à contact@taladz.com.</p>`;
+        emailService.sendEmail(user.email, subject, html).catch((err) => logger.error('E-mail demande pro :', err.message));
+      }
+    } catch (err) { logger.error('Service e-mail indisponible :', err.message); }
+
+    return {
+      success: true,
+      message: valide ? 'Utilisateur validé' : 'Demande refusée',
+      data: { id_user: userId, nom: user.nom, prenom: user.prenom, email: user.email, id_type_user: valide ? nouveau : TYPE_USER_IDS.VISITEUR, statut: 'actif' }
     };
   }
 

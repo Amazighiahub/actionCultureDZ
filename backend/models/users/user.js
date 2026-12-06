@@ -214,6 +214,10 @@ module.exports = (sequelize) => {
     // Connexion avec Google / Facebook (migration 20261243) : identifiant de la personne chez le fournisseur
     google_id: { type: DataTypes.STRING(64), allowNull: true, unique: 'uq_user_google_id' },
     facebook_id: { type: DataTypes.STRING(64), allowNull: true, unique: 'uq_user_facebook_id' },
+    // « Devenir professionnel » (2026-12-06) : métier demandé par un visiteur et date de la demande ;
+    // le compte reste visiteur actif jusqu'à la décision de l'équipe (migration 20261245)
+    demande_pro_type: { type: DataTypes.INTEGER, allowNull: true },
+    demande_pro_le: { type: DataTypes.DATE, allowNull: true },
     telephone_verifie: {
       type: DataTypes.BOOLEAN,
       defaultValue: false

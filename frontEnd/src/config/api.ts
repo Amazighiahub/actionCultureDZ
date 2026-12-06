@@ -193,6 +193,9 @@ export const API_ENDPOINTS = { // Documentation complète de l'API
     // Connexion avec Google / Facebook (2026-12-05)
     connexionSociale: '/users/connexion-sociale',
     configSociale: '/users/connexion-sociale/config',
+    // « Devenir professionnel » : demande d'un visiteur (2026-12-06)
+    demandePro: '/users/professional/submit',
+    etatDemandePro: '/users/professional/status',
     // Sous /refresh-token : seul chemin où le navigateur envoie le cookie de cette connexion
     logout: '/users/refresh-token/deconnexion',
     verifyEmail: (token: string) => `/email-verification/verify/${token}`,

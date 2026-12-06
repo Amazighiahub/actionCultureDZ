@@ -1561,7 +1561,7 @@
     "grez_votre_profil": "! Manage your profile and favorites",
     "compte_visiteur": "Visitor account",
     "tant_que_visiteur": "As a visitor, you can browse content and add favorites. \n              To create works or organize events,",
-    "inscrivezvous_comme_professionnel": "register as a professional",
+    "inscrivezvous_comme_professionnel": "ask to become a professional",
     "total_favoris": "Total favorites",
     "uvres_favorites": "Favorite works",
     "vnements_suivis": "Followed events",
@@ -3148,7 +3148,8 @@
       "worksDesc": "Submitted works to validate",
       "noWorks": "No pending works",
       "viewAll": "View all ({{count}})",
-      "viewAllWorks": "View all ({{count}})"
+      "viewAllWorks": "View all ({{count}})",
+      "demandePro": "Visitor: asks to become a professional"
     },
     "activity": {
       "title": "Today's Activity",
@@ -3249,7 +3250,9 @@
         "envoyee_one": "Notification sent to {{count}} professional",
         "envoyee_other": "Notification sent to {{count}} professionals"
       },
-      "raisonSuspensionTemporaire": "Temporary suspension"
+      "raisonSuspensionTemporaire": "Temporary suspension",
+      "demandePro": "Request: become {{metier}}",
+      "professionnel": "professional"
     },
     "oeuvres": {
       "pendingCount": "{{count}} work(s) to validate",
@@ -7151,5 +7154,19 @@
       "existe": "already exists, not imported",
       "echec": "not imported"
     }
+  },
+  "devenirPro": {
+    "titre": "Become a professional",
+    "intro": "Writer, artist, craftsperson, guide… A professional account lets you publish your works, events and services, and have your public page. The team checks every request.",
+    "dejaPro": "Your account is already a professional account.",
+    "tableauPro": "Open my professional dashboard",
+    "envoyee": "Your request has been sent",
+    "envoyeeTexte": "“{{metier}}” request sent on {{date}}. The team will reply with a notification and an e-mail. Meanwhile, your visitor account stays active.",
+    "refusee": "Your previous request was not accepted",
+    "raison": "Reason: {{raison}}",
+    "bioCompteur": "{{n}} / at least 50 characters",
+    "residence": "Where do you live?",
+    "pendant": "While the team reviews your request, your visitor account stays active.",
+    "envoyer": "Send my request"
   }
 }

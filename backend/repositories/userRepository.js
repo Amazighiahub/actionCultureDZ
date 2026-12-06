@@ -505,7 +505,7 @@ class UserRepository extends BaseRepository {
       limit,
       attributes: ['id_user', 'nom', 'prenom', 'email', 'telephone', 'photo_url',
         'entreprise', 'id_type_user', 'statut', 'wilaya_residence',
-        'date_creation', 'derniere_connexion', 'email_verifie'],
+        'date_creation', 'derniere_connexion', 'email_verifie', 'demande_pro_type', 'demande_pro_le'],
       include: [{ model: this.models.TypeUser, as: 'TypeUser', attributes: ['id_type_user', 'nom_type'], required: false }],
       order: [['date_creation', 'DESC']]
     });
@@ -537,15 +537,18 @@ class UserRepository extends BaseRepository {
   async findPendingNonVisiteurs(options = {}) {
     const { page = 1, limit = 10 } = options;
     return this.findAll({
+      // Comptes professionnels à valider, et visiteurs qui demandent à devenir professionnels (2026-12-06)
       where: {
-        id_type_user: { [Op.ne]: 1 },
-        statut: 'en_attente_validation'
+        [Op.or]: [
+          { id_type_user: { [Op.ne]: 1 }, statut: 'en_attente_validation' },
+          { demande_pro_le: { [Op.ne]: null } }
+        ]
       },
       page,
       limit,
       attributes: ['id_user', 'nom', 'prenom', 'email', 'photo_url',
         'entreprise', 'id_type_user', 'statut', 'wilaya_residence',
-        'date_creation', 'email_verifie'],
+        'date_creation', 'email_verifie', 'demande_pro_type', 'demande_pro_le'],
       order: [['date_creation', 'DESC']]
     });
   }

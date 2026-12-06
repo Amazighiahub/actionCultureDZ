@@ -52,8 +52,10 @@ const VALIDATION_OPTIONS = ['tous', 'en_attente', 'valide', 'rejete'];
 
 // La colonne statut_validation n'existe plus (fusionnée dans statut, migration 20260312) :
 // l'état de validation se déduit du statut du compte
-const etatValidation = (user: { statut?: string; statut_validation?: string }): string =>
-  user.statut_validation
+const etatValidation = (user: { statut?: string; statut_validation?: string; demande_pro_le?: string | null }): string =>
+  // Visiteur qui demande à devenir professionnel (« Devenir professionnel ») : à valider, compte actif
+  (user.demande_pro_le ? 'en_attente' : '')
+  || user.statut_validation
   || (user.statut === 'en_attente_validation' ? 'en_attente'
     : user.statut === 'actif' ? 'valide'
     : user.statut === 'rejete' ? 'rejete' : (user.statut || ''));
@@ -88,6 +90,11 @@ const AdminUsersTabContent: React.FC = () => {
   const [confirmDelete, setConfirmDelete] = useState<{ open: boolean; userId?: number }>({ open: false });
   const [confirmSuspend, setConfirmSuspend] = useState<{ open: boolean; userId?: number }>({ open: false });
   // Changer le type de compte (ex. inscrite comme visiteuse, ou dans le mauvais métier)
+  // Métier d'après son identifiant (demande « Devenir professionnel »)
+  const nomTypeCompte = (id?: number | null) => {
+    const cle = Object.keys(SECTEUR_TYPE_USER_MAP).find((k) => SECTEUR_TYPE_USER_MAP[k] === Number(id));
+    return cle ? t(`auth.sectors.${cle}`, cle) : t('admin.users.professionnel', 'professionnel');
+  };
   const [typeCompte, setTypeCompte] = useState<{ userId: number; nom: string; typeActuel: number } | null>(null);
   const [nouveauType, setNouveauType] = useState<number>(2);
   const [envoiType, setEnvoiType] = useState(false);
@@ -411,6 +418,11 @@ const AdminUsersTabContent: React.FC = () => {
                       <Badge variant="outline" className="text-xs">
                         {getLocalizedText(user.TypeUser?.nom_type || user.type_user, 'fr', 'visiteur')}
                       </Badge>
+                      {user.demande_pro_le && (
+                        <Badge className="bg-amber-100 text-amber-900 text-xs hover:bg-amber-100">
+                          {t('admin.users.demandePro', 'Demande : devenir {{metier}}', { metier: nomTypeCompte(user.demande_pro_type) })}
+                        </Badge>
+                      )}
                       <span className="text-xs text-muted-foreground">
                         {t('admin.users.registeredOn', 'Inscrit le {{date}}', {
                           date: formatDate(user.date_creation || user.date_inscription)
