@@ -65,6 +65,8 @@ export interface UseAuthReturn {
   
   // Actions - ✅ retournent maintenant AuthResult
   login: (credentials: LoginCredentials) => Promise<AuthResult>;
+  /** Connexion avec Google ou Facebook (2026-12-05) */
+  connexionSociale: (data: import('@/services/auth.service').ConnexionSocialeData) => Promise<AuthResult>;
   /** retour : page où revenir après la reconnexion (déconnexion pour inactivité) */
   logout: (options?: { retour?: string }) => Promise<void>;
   registerVisitor: (data: RegisterVisitorData) => Promise<AuthResult>;

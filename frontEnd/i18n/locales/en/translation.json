@@ -437,6 +437,15 @@
     "refuse": {
       "titre": "Your professional account request was not accepted",
       "texte": "The reason was sent to you by e-mail. To discuss it or add details, write to us at"
+    },
+    "sociale": {
+      "titre": "Sign in with another account",
+      "facebook": "Continue with Facebook",
+      "ou": "or",
+      "indisponible": "Sign-in with Google or Facebook is unavailable at the moment.",
+      "nouveauCompte": "Create your account",
+      "nouveauCompteTexte": "No Tala DZ account with this address yet: a visitor account will be created.",
+      "creer": "Create my account"
     }
   },
   "categories": {
@@ -2149,7 +2158,8 @@
       "cookies": "7. Cookies",
       "cookiesText": "The Platform only uses cookies that are strictly necessary for it to work (authentication, language preference, CSRF security). No advertising or third-party tracking cookies are used.",
       "reclamation": "8. Right to lodge a complaint",
-      "reclamationText": "If you believe that the processing of your data does not comply with the regulations, you can lodge a complaint with the data protection authority in your country (in France: CNIL — cnil.fr, in Algeria: ANPDP)."
+      "reclamationText": "If you believe that the processing of your data does not comply with the regulations, you can lodge a complaint with the data protection authority in your country (in France: CNIL — cnil.fr, in Algeria: ANPDP).",
+      "soustraitantSociale": "Google and Facebook (Meta) — only if you choose “Continue with Google / Facebook”: we receive your name, e-mail address and your ID with that service, nothing else. To delete this data, delete your account in “My data” (after choosing a password with “Forgot password”) or write to contact@taladz.com."
     },
     "mentionsLegales": "Legal notice",
     "mentions": {

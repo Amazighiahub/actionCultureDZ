@@ -241,7 +241,7 @@ class EmailService {
    * @param {object} user - L'objet utilisateur (doit contenir prenom, email).
    * @param {string} token - Le jeton de vérification.
    */
-  async sendVerificationEmail(user, token) {
+  async sendVerificationEmail(user, token, { viaFacebook = false } = {}) {
     try {
       const verificationUrl = `${process.env.FRONTEND_URL}/verify-email/${token}`;
       
@@ -249,6 +249,9 @@ class EmailService {
       const html = template({
         prenom: this._prenom(user),
         verificationUrl: verificationUrl,
+        // Compte créé avec Facebook (adresse non certifiée par Facebook) : la personne qui reçoit le lien
+        // est prévenue, pour ne pas confirmer un compte créé par quelqu'un d'autre (audit V13)
+        viaFacebook,
       });
 
       return await this.sendEmail(user.email, 'Vérifiez votre compte Tala DZ', html, null, null, { type: 'verification' });

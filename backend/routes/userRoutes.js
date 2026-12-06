@@ -71,6 +71,16 @@ const initUserRoutes = (models, authMiddleware) => {
     handleValidationErrors,
     asyncHandler((req, res) => authController.login(req, res)));
 
+  // Connexion avec Google / Facebook (2026-12-05). Limite : app.js (même limite que /login)
+  router.get('/connexion-sociale/config', (req, res) => authController.configSociale(req, res));
+  router.post('/connexion-sociale',
+    [
+      body('fournisseur').isIn(['google', 'facebook']).withMessage(msg('validation.fournisseurInvalide')),
+      body('jeton').isString().isLength({ min: 20, max: 4096 }).withMessage(msg('validation.jetonInvalide')),
+    ],
+    handleValidationErrors,
+    asyncHandler((req, res) => authController.connexionSociale(req, res)));
+
   router.post('/refresh-token',
     endpointLimiters.refreshToken,
     asyncHandler((req, res) => authController.refreshToken(req, res)));

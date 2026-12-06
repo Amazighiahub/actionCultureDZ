@@ -2,6 +2,7 @@
 import { useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '@/services/auth.service';
+import type { ConnexionSocialeData } from '@/services/auth.service';
 import { permissionsService } from '@/services/permissions.service';
 import { usePermissionsContext } from '@/providers/PermissionsProvider';
 import type { 
@@ -54,16 +55,13 @@ export function useAuth(): UseAuthReturn {
   /**
    * ✅ CORRIGÉ: Connexion - retourne maintenant AuthResult
    */
-  const login = useCallback(async (credentials: LoginCredentials): Promise<AuthResult> => {
-    try {
-      setLoginLoading(true);
-      
-      const response = await authService.login(credentials);
-      
-      if (response.success && response.data) {
-        // Le token est stocké par authService.login via setAuthData. Une seule lecture de /users/me :
-        // celle du fournisseur, qui renvoie la personne chargée (avant : une 2e lecture et 100 ms
-        // d'attente, audit V11 COD-23). null = session non confirmée par le serveur : pas de redirection.
+  /**
+   * Après une connexion réussie (mot de passe, Google ou Facebook) : page demandée, sinon selon le rôle.
+   * Le token est stocké par authService via setAuthData. Une seule lecture de /users/me :
+   * celle du fournisseur, qui renvoie la personne chargée (avant : une 2e lecture et 100 ms
+   * d'attente, audit V11 COD-23). null = session non confirmée par le serveur : pas de redirection.
+   */
+  const apresConnexion = useCallback(async () => {
         const currentUser = await refreshPermissions();
         if (currentUser) {
           const depuis = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
@@ -88,10 +86,19 @@ export function useAuth(): UseAuthReturn {
             }
           }
         }
-        
+  }, [location.search, location.state, navigate, refreshPermissions]);
+
+  const login = useCallback(async (credentials: LoginCredentials): Promise<AuthResult> => {
+    try {
+      setLoginLoading(true);
+
+      const response = await authService.login(credentials);
+
+      if (response.success && response.data) {
+        await apresConnexion();
         return { success: true };
       }
-      
+
       return echecAuth(response, i18next.t('auth.errors.invalidCredentials', 'Email ou mot de passe incorrect'));
     } catch (error: unknown) {
       return {
@@ -100,7 +107,31 @@ export function useAuth(): UseAuthReturn {
     } finally {
       setLoginLoading(false);
     }
-  }, [location.search, location.state, navigate, refreshPermissions]);
+  }, [apresConnexion]);
+
+  /**
+   * Connexion avec Google ou Facebook (2026-12-05). Nouveau compte Facebook : l'adresse doit d'abord être
+   * vérifiée (page « e-mail envoyé »). Code CONDITIONS_REQUISES : la page demande l'accord puis renvoie.
+   */
+  const connexionSociale = useCallback(async (data: ConnexionSocialeData): Promise<AuthResult> => {
+    try {
+      setLoginLoading(true);
+      const response = await authService.connexionSociale(data);
+      if (response.success && response.data) {
+        if ('verificationEnvoyee' in response.data && response.data.verificationEnvoyee) {
+          navigate('/verification-email-envoyee', { state: { email: response.data.email } });
+          return { success: true };
+        }
+        await apresConnexion();
+        return { success: true };
+      }
+      return echecAuth(response, i18next.t('auth.errors.loginError', 'Erreur lors de la connexion'));
+    } catch (error: unknown) {
+      return echecAuth(error, i18next.t('auth.errors.loginError', 'Erreur lors de la connexion'));
+    } finally {
+      setLoginLoading(false);
+    }
+  }, [apresConnexion, navigate]);
 
   /**
    * Déconnexion. « retour » : page où revenir après la reconnexion (déconnexion pour inactivité :
@@ -224,6 +255,7 @@ export function useAuth(): UseAuthReturn {
     
     // Actions - ✅ retournent maintenant AuthResult
     login,
+    connexionSociale,
     logout,
     registerVisitor,
     registerProfessional,

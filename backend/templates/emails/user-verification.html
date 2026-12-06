@@ -28,6 +28,9 @@
             <p style="text-align: center;">
                 <a href="{{verificationUrl}}" class="button">Vérifier mon compte</a>
             </p>
+            {{#if viaFacebook}}
+            <p><strong>Ce compte a été créé avec un compte Facebook qui utilise votre adresse.</strong> Si vous n’avez pas créé de compte Tala DZ avec Facebook, ne cliquez pas : ignorez simplement ce message.</p>
+            {{/if}}
             <p>Ce lien de vérification est valable 24 heures.</p>
             <div class="link-fallback">
                 Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :<br>

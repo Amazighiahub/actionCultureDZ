@@ -11,6 +11,7 @@
  */
 
 const BaseService = require('../core/baseService');
+const AppError = require('../../utils/appError');
 const UserDTO = require('../../dto/user/userDTO');
 const CreateUserDTO = require('../../dto/user/createUserDTO');
 const UpdateUserDTO = require('../../dto/user/updateUserDTO');
@@ -94,20 +95,7 @@ class UserService extends BaseService {
 
     this.logger.info(`Nouvel utilisateur inscrit: ${result.userId}`);
 
-    // Envoyer l'email de vérification (fire-and-forget)
-    if (process.env.SKIP_EMAIL_VERIFICATION !== 'true') {
-      try {
-        const container = require('../serviceContainer');
-        const evService = container.emailVerificationService;
-        if (evService) {
-          evService.sendVerificationEmail(result.userId, '0.0.0.0').catch(err => {
-            this.logger.error('Erreur envoi email vérification:', err.message);
-          });
-        }
-      } catch (err) {
-        this.logger.error('Email verification service non disponible:', err.message);
-      }
-    }
+    this._envoyerVerificationEmail(result.userId);
 
     return {
       user: result.user,
@@ -137,7 +125,16 @@ class UserService extends BaseService {
       throw this._unauthorizedError('Email ou mot de passe incorrect');
     }
 
-    // 3. Vérifier le statut (mot de passe prouvé : les messages précis sont légitimes)
+    // 3 à 6 : statut du compte, puis ouverture de la session (communs avec la connexion Google / Facebook)
+    this._verifierStatutConnexion(user);
+    return this._ouvrirSession(user);
+  }
+
+  /**
+   * Compte autorisé à se connecter ? (identité déjà prouvée : les messages précis sont légitimes)
+   * Commun à la connexion par mot de passe et à la connexion Google / Facebook.
+   */
+  _verifierStatutConnexion(user) {
     if (user.statut === 'inactif' || user.statut === 'banni') {
       throw this._forbiddenError('Votre compte est désactivé');
     }
@@ -162,7 +159,127 @@ class UserService extends BaseService {
     if (user.statut === 'rejete') {
       throw this._forbiddenError('Votre demande de compte professionnel a été refusée', 'COMPTE_REFUSE');
     }
+  }
 
+  /** E-mail de vérification de l'adresse (sans attendre, jamais bloquant) */
+  _envoyerVerificationEmail(userId) {
+    if (process.env.SKIP_EMAIL_VERIFICATION === 'true') return;
+    try {
+      const container = require('../serviceContainer');
+      const evService = container.emailVerificationService;
+      if (evService) {
+        evService.sendVerificationEmail(userId, '0.0.0.0').catch(err => {
+          this.logger.error('Erreur envoi email vérification:', err.message);
+        });
+      }
+    } catch (err) {
+      this.logger.error('Email verification service non disponible:', err.message);
+    }
+  }
+
+  /**
+   * Connexion avec Google ou Facebook (2026-12-05). Le profil a déjà été vérifié auprès du fournisseur
+   * (services/auth/connexionSociale.js). Règles de sécurité :
+   * - compte déjà relié à cet identifiant : connexion ;
+   * - sinon, compte existant avec la même adresse : relié SEULEMENT si le fournisseur certifie l'adresse
+   *   (Google « email_verified ») ; Facebook ne le certifie pas → il faut se connecter avec le mot de passe ;
+   * - comptes de l'équipe (administration, modération) : jamais par Google / Facebook, mot de passe seulement ;
+   * - nouveau compte : visiteur, après acceptation des conditions et attestation de l'âge minimum ; adresse non
+   *   certifiée (Facebook) → e-mail de vérification, connexion après le clic, comme une inscription classique.
+   * @returns {Promise<{user, token, refreshToken, nouveau}|{verificationEnvoyee: true, email: string}>}
+   */
+  async connexionSociale(profil, { accepteConditions = false, attesteAgeMinimum = false, ip = null } = {}) {
+    const { COLONNES } = require('../auth/connexionSociale');
+    const colonne = COLONNES[profil?.fournisseur];
+    if (!colonne || !profil.id) throw this._unauthorizedError('Connexion refusée par le fournisseur, veuillez réessayer');
+
+    let user = await this.repository.findByFournisseur(colonne, profil.id);
+    let relier = false;
+    if (!user && profil.email) {
+      const existant = await this.repository.findByEmail(profil.email, { includeRoles: true, includeAuth: true });
+      if (existant) {
+        if (!profil.emailVerifie || (existant[colonne] && existant[colonne] !== profil.id)) {
+          throw AppError.conflict('Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »', 'COMPTE_EXISTANT');
+        }
+        user = existant;
+        relier = true;
+      }
+    }
+
+    if (user) {
+      if (aRoleEquipe(user.Roles)) {
+        throw this._forbiddenError('Les comptes de l’équipe se connectent avec leur adresse e-mail et leur mot de passe', 'CONNEXION_EQUIPE');
+      }
+      // Statut contrôlé avant toute écriture : un compte banni, suspendu ou refusé n'est jamais modifié.
+      // Liaison : l'adresse devient vérifiée (certifiée par le fournisseur) ; un visiteur qui n'attendait
+      // que cette vérification devient actif, comme au clic sur le lien de vérification
+      const statut = relier && !user.email_verifie && user.id_type_user === TYPE_USER_IDS.VISITEUR && user.statut === 'en_attente_validation'
+        ? 'actif' : user.statut;
+      this._verifierStatutConnexion({ Roles: user.Roles, statut, email_verifie: user.email_verifie || relier });
+      // Compte créé pour la personne (liste d'inscription importée) : conditions jamais acceptées
+      if (!user.accepte_conditions && (!accepteConditions || !attesteAgeMinimum)) {
+        throw AppError.badRequest('Acceptez les conditions d’utilisation pour créer votre compte', 'CONDITIONS_REQUISES');
+      }
+      const maj = user.accepte_conditions ? {} : { accepte_conditions: true, date_acceptation_conditions: new Date() };
+      if (relier && !user.email_verifie) {
+        /*
+         * Adresse jamais vérifiée : le compte a pu être créé par quelqu'un d'autre avec cette adresse
+         * (audit V13). Google certifie qu'elle appartient à cette personne : elle reprend le compte seule.
+         * Nouveau mot de passe inconnu de tous (« Mot de passe oublié » pour en choisir un), connexions
+         * ouvertes coupées, liens e-mail annulés, autre fournisseur détaché.
+         */
+        const autre = colonne === 'google_id' ? 'facebook_id' : 'google_id';
+        const motDePasse = await bcrypt.hash(`${crypto.randomBytes(24).toString('base64url')}Aa1!`, this.bcryptRounds);
+        await this.repository.withTransaction(async (transaction) => {
+          await user.update({
+            ...maj, [colonne]: profil.id, [autre]: null, email_verifie: true, ...(statut !== user.statut ? { statut } : {}),
+            password: motDePasse, password_changed_at: new Date(), refresh_token: null, refresh_token_expires: null,
+          }, { transaction });
+          await this.models.SessionConnexion.couper({ id_user: user.id_user }, { transaction });
+        });
+        await invalidateUserSession(user.id_user);
+        await this.models.EmailVerification?.invalidateUserTokens?.(user.id_user);
+      } else if (relier) {
+        // Adresse déjà vérifiée et certifiée par le fournisseur : le compte est relié
+        await user.update({ ...maj, [colonne]: profil.id });
+      } else if (Object.keys(maj).length) {
+        await user.update(maj);
+      }
+      return { ...(await this._ouvrirSession(user)), nouveau: false };
+    }
+
+    // Nouveau compte
+    if (!profil.email) {
+      throw AppError.badRequest('Votre compte ne partage pas d’adresse e-mail : inscrivez-vous avec le formulaire', 'EMAIL_REQUIS');
+    }
+    if (!accepteConditions || !attesteAgeMinimum) {
+      throw AppError.badRequest('Acceptez les conditions d’utilisation pour créer votre compte', 'CONDITIONS_REQUISES');
+    }
+    const prenom = profil.prenom || profil.nom || profil.email.split('@')[0];
+    // Mot de passe aléatoire jamais communiqué : la personne peut en choisir un avec « Mot de passe oublié »
+    const motDePasse = `${crypto.randomBytes(24).toString('base64url')}Aa1!`;
+    const createDTO = CreateUserDTO.fromRequest({
+      email: profil.email, password: motDePasse, nom: profil.nom || prenom, prenom,
+      accepte_conditions: true, atteste_age_minimum: true, id_type_user: TYPE_USER_IDS.VISITEUR, _ipClient: ip,
+    });
+    const validation = createDTO.validate();
+    if (!validation.valid) throw this._validationError('Données invalides', validation.errors);
+    const entityData = createDTO.toEntity();
+    entityData.password = await bcrypt.hash(motDePasse, this.bcryptRounds);
+    entityData[colonne] = profil.id;
+    entityData.email_verifie = profil.emailVerifie === true;
+
+    const nouveau = await this.repository.withTransaction((transaction) => this.repository.create(entityData, { transaction }));
+    this.logger.info(`Nouvel utilisateur inscrit (${profil.fournisseur}): ${nouveau.id_user}`);
+    if (!entityData.email_verifie) {
+      this._envoyerVerificationEmail(nouveau.id_user);
+      return { verificationEnvoyee: true, email: profil.email };
+    }
+    return { ...(await this._ouvrirSession(nouveau)), nouveau: true };
+  }
+
+  /** Ouvre une session (dernière connexion, clé de renouvellement, jeton d'accès) */
+  async _ouvrirSession(user) {
     // 4. Mettre à jour la dernière connexion
     await this.repository.updateLastLogin(user.id_user);
 

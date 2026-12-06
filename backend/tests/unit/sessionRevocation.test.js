@@ -72,3 +72,43 @@ describe('EmailVerificationService.resetPassword', () => {
     expect(mockDel).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * Audit V13 : adresse prouvée par « Mot de passe oublié » sur un compte jamais vérifié = les liaisons
+ * Google / Facebook faites avant (non prouvées) sont retirées, toutes les connexions coupées ;
+ * changement d'adresse = connexions de tous les appareils coupées.
+ */
+describe('liaisons non prouvées et connexions de tous les appareils (audit V13)', () => {
+  const EmailVerificationService = require('../../services/emailVerificationService');
+  const fabriquer = (user, type = 'password_reset') => {
+    const models = {
+      EmailVerification: { verifyToken: jest.fn(async () => ({ success: true, user })), invalidateUserTokens: jest.fn(async () => true) },
+      SessionConnexion: { couper: jest.fn(async () => 1) },
+    };
+    const service = new EmailVerificationService(models);
+    service.models = models;
+    return { service, models, type };
+  };
+
+  it('compte jamais vérifié : Google / Facebook détachés, connexions coupées', async () => {
+    const user = { id_user: 42, email: 'a@b.dz', email_verifie: false, update: jest.fn(async () => true) };
+    const { service, models } = fabriquer(user);
+    await service.resetPassword('tok', 'Azerty123456!', '127.0.0.1');
+    expect(user.update).toHaveBeenCalledWith(expect.objectContaining({ google_id: null, facebook_id: null, email_verifie: true }));
+    expect(models.SessionConnexion.couper).toHaveBeenCalledWith({ id_user: 42 });
+  });
+
+  it('compte déjà vérifié : liaisons gardées', async () => {
+    const user = { id_user: 43, email: 'c@d.dz', email_verifie: true, update: jest.fn(async () => true) };
+    const { service } = fabriquer(user);
+    await service.resetPassword('tok', 'Azerty123456!', '127.0.0.1');
+    expect(user.update.mock.calls[0][0]).not.toHaveProperty('facebook_id');
+  });
+
+  it('changement d’adresse : connexions de tous les appareils coupées', async () => {
+    const user = { id_user: 44, email: 'n@d.dz', update: jest.fn(async () => true) };
+    const { service, models } = fabriquer(user);
+    await service.confirmEmailChange('tok', '127.0.0.1');
+    expect(models.SessionConnexion.couper).toHaveBeenCalledWith({ id_user: 44 });
+  });
+});

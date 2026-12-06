@@ -359,6 +359,18 @@ const endpointLimiters = {
     handler: authRateLimitHandler,
   })),
 
+  // Connexion avec Google / Facebook : comme la connexion (échecs seulement), mais la demande d'accord
+  // d'un nouveau compte (« acceptez les conditions », étape normale) n'est pas un échec (audit V13)
+  connexionSociale: rateLimit(withStore('social', {
+    windowMs: 60 * 60 * 1000,
+    max: IS_PRODUCTION ? 50 : 100,
+    requestWasSuccessful: (req, res) => res.statusCode < 400 || res.locals?.accordDemande === true,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: authRateLimitHandler,
+  })),
+
   register: rateLimit(withStore('register', {
     windowMs: 60 * 60 * 1000,           // 1 heure
     // 30 inscriptions/h par adresse : une adresse mobile partagée regroupe de nombreux visiteurs

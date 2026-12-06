@@ -6,6 +6,12 @@ import { httpClient, doRefreshToken } from './httpClient';
 // Types d'inscription : définis une seule fois, dans types/models/auth.types
 import type { RegisterVisitorData, RegisterProfessionalData } from '@/types/models/auth.types';
 export type { RegisterVisitorData, RegisterProfessionalData };
+export interface ConnexionSocialeData {
+  fournisseur: 'google' | 'facebook';
+  jeton: string;
+  accepte_conditions?: boolean;
+  atteste_age_minimum?: boolean;
+}
 
 // Interface mise à jour pour correspondre au backend
 export interface CurrentUser {
@@ -74,6 +80,21 @@ class AuthService {
     if (tokenData.user) {
       this.userCache = tokenData.user;
     }
+  }
+
+  /** Connexion avec Google ou Facebook : le serveur vérifie lui-même la preuve d'identité (2026-12-05) */
+  async connexionSociale(data: ConnexionSocialeData) {
+    const response = await httpClient.post<AuthTokenData | { verificationEnvoyee: true; email: string }>(API_ENDPOINTS.auth.connexionSociale, data);
+    if (response.success && response.data && !('verificationEnvoyee' in response.data)) {
+      rattacherAppareil().catch(() => undefined);
+      this.setAuthData(response.data);
+    }
+    return response;
+  }
+
+  /** Boutons à afficher : identifiants publics (null = fournisseur non réglé sur le serveur) */
+  async configSociale() {
+    return httpClient.get<{ google: string | null; facebook: string | null }>(API_ENDPOINTS.auth.configSociale);
   }
 
   async login(credentials: LoginCredentials) {

@@ -586,7 +586,9 @@
     "unescoInvalide": "Statut UNESCO invalide",
     "parcCulturelInvalide": "Parc culturel invalide",
     "dateProtectionInvalide": "Date du texte de protection invalide",
-    "referenceProtectionTropLongue": "Référence du texte de protection : 200 caractères au plus"
+    "referenceProtectionTropLongue": "Référence du texte de protection : 200 caractères au plus",
+    "fournisseurInvalide": "Fournisseur de connexion inconnu",
+    "jetonInvalide": "Connexion refusée par le fournisseur, veuillez réessayer"
   },
   "article": {
     "blockCreated": "Bloc créé avec succès",

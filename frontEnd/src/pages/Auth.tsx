@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRTL } from '@/hooks/useRTL';
 import LoginFormComponent from '@/pages/auth/LoginForm';
 import RegisterFormComponent from '@/pages/auth/RegisterForm';
+import ConnexionSociale from '@/components/auth/ConnexionSociale';
 
 /** Onglet demandé par l'adresse : /auth?tab=inscription (ou « register ») ouvre l'inscription */
 const ongletDepuisAdresse = (search: string) =>
@@ -53,6 +54,9 @@ const Auth = () => {
               {t('auth.subtitle')}
             </p>
           </div>
+
+          {/* Google / Facebook (2026-12-05) : affichés seulement si le serveur est réglé */}
+          <ConnexionSociale />
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList className="grid w-full grid-cols-2">

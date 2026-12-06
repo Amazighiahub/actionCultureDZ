@@ -701,5 +701,14 @@
   "Boucle entre deux fiches (ECOMP)": "Loop between two records (ECOMP)",
   "Publication impossible sans le consentement (écrit ou oral) de la communauté": "Cannot publish without the community's consent (written or oral)",
   "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "Cannot publish: the record has a usage restriction (RESTR field)",
-  "Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral": "Shared element: practitioners are named (PRAT), their written or oral consent is required"
+  "Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral": "Shared element: practitioners are named (PRAT), their written or oral consent is required",
+  "Connexion refusée par le fournisseur, veuillez réessayer": "Sign-in refused by the provider, please try again",
+  "Service de connexion momentanément indisponible, réessayez plus tard": "Sign-in service temporarily unavailable, please try again later",
+  "Connexion avec Google non disponible": "Sign-in with Google is not available",
+  "Connexion avec Facebook non disponible": "Sign-in with Facebook is not available",
+  "Fournisseur de connexion inconnu": "Unknown sign-in provider",
+  "Les comptes de l’équipe se connectent avec leur adresse e-mail et leur mot de passe": "Team accounts sign in with their e-mail address and password",
+  "Votre compte ne partage pas d’adresse e-mail : inscrivez-vous avec le formulaire": "Your account does not share an e-mail address: sign up with the form",
+  "Acceptez les conditions d’utilisation pour créer votre compte": "Accept the terms of use to create your account",
+  "Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »": "An account already exists with this e-mail address: sign in with your password, or choose one with “Forgot password”"
 }

@@ -66,6 +66,9 @@ class UserDTO extends BaseDTO {
       raison_rejet,
       documents_fournis,
       rappel_verification_envoye,
+      // Identifiants Google / Facebook : jamais renvoyés (connexion sociale, 2026-12-05)
+      google_id,
+      facebook_id,
       ...safeData
     } = data;
 

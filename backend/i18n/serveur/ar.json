@@ -701,5 +701,14 @@
   "Boucle entre deux fiches (ECOMP)": "حلقة بين بطاقتين (ECOMP)",
   "Publication impossible sans le consentement (écrit ou oral) de la communauté": "لا يمكن النشر دون موافقة المجتمع (كتابية أو شفوية)",
   "Publication impossible : la fiche a une restriction d’utilisation (champ RESTR)": "لا يمكن النشر: للبطاقة قيد استعمال (الحقل RESTR)",
-  "Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral": "عنصر مشترك: هناك ممارسون مذكورون بالاسم (PRAT)، ويجب الحصول على موافقتهم الكتابية أو الشفوية"
+  "Élément partagé : des praticiens sont nommés (PRAT), il faut leur consentement écrit ou oral": "عنصر مشترك: هناك ممارسون مذكورون بالاسم (PRAT)، ويجب الحصول على موافقتهم الكتابية أو الشفوية",
+  "Connexion refusée par le fournisseur, veuillez réessayer": "رفض المزوّد تسجيل الدخول، يُرجى المحاولة مجددًا",
+  "Service de connexion momentanément indisponible, réessayez plus tard": "خدمة تسجيل الدخول غير متاحة مؤقتًا، حاول لاحقًا",
+  "Connexion avec Google non disponible": "تسجيل الدخول عبر Google غير متاح",
+  "Connexion avec Facebook non disponible": "تسجيل الدخول عبر Facebook غير متاح",
+  "Fournisseur de connexion inconnu": "مزود تسجيل الدخول غير معروف",
+  "Les comptes de l’équipe se connectent avec leur adresse e-mail et leur mot de passe": "حسابات الفريق تسجّل الدخول بالبريد الإلكتروني وكلمة المرور",
+  "Votre compte ne partage pas d’adresse e-mail : inscrivez-vous avec le formulaire": "حسابك لا يشارك عنوان بريد إلكتروني: سجّل عبر الاستمارة",
+  "Acceptez les conditions d’utilisation pour créer votre compte": "اقبل شروط الاستخدام لإنشاء حسابك",
+  "Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre mot de passe, ou choisissez-en un avec « Mot de passe oublié »": "يوجد حساب بهذا البريد الإلكتروني: سجّل الدخول بكلمة المرور، أو اختر واحدة عبر « نسيت كلمة المرور »"
 }

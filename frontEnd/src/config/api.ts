@@ -190,6 +190,9 @@ export const API_ENDPOINTS = { // Documentation complète de l'API
     // Authentification
     register: '/users/register',
     login: '/users/login',
+    // Connexion avec Google / Facebook (2026-12-05)
+    connexionSociale: '/users/connexion-sociale',
+    configSociale: '/users/connexion-sociale/config',
     // Sous /refresh-token : seul chemin où le navigateur envoie le cookie de cette connexion
     logout: '/users/refresh-token/deconnexion',
     verifyEmail: (token: string) => `/email-verification/verify/${token}`,

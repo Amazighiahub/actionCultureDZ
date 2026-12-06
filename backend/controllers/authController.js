@@ -116,6 +116,47 @@ class AuthController extends BaseController {
   }
 
   // ============================================================================
+  // CONNEXION AVEC GOOGLE / FACEBOOK (2026-12-05)
+  // ============================================================================
+
+  /** Identifiants publics des boutons (absents = bouton caché) */
+  configSociale(req, res) {
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ success: true, data: require('../services/auth/connexionSociale').configPublique() });
+  }
+
+  async connexionSociale(req, res) {
+    try {
+      const { verifierJeton } = require('../services/auth/connexionSociale');
+      const profil = await verifierJeton(req.body.fournisseur, req.body.jeton);
+      const result = await this.userService.connexionSociale(profil, {
+        accepteConditions: req.body.accepte_conditions === true || req.body.accepte_conditions === 'true',
+        attesteAgeMinimum: req.body.atteste_age_minimum === true || req.body.atteste_age_minimum === 'true',
+        ip: req.ip,
+      });
+
+      // Nouveau compte dont l'adresse n'est pas certifiée (Facebook) : vérification par e-mail d'abord
+      if (result.verificationEnvoyee) {
+        return res.status(201).json({ success: true, data: { verificationEnvoyee: true, email: result.email } });
+      }
+      res.status(result.nouveau ? 201 : 200).json({
+        success: true,
+        message: req.t(result.nouveau ? 'auth.registerSuccess' : 'auth.loginSuccess'),
+        data: {
+          user: this._translateUser(result.user, req.lang),
+          nouveau: result.nouveau,
+          expiresIn: authCookies.getTokenExpirySeconds(),
+          ...this._remettreCles(req, res, result)
+        }
+      });
+    } catch (error) {
+      // Demande d'accord (nouveau compte) : étape normale, pas un échec pour la limite de connexion
+      if (error?.code === 'CONDITIONS_REQUISES') res.locals.accordDemande = true;
+      this._handleError(res, error);
+    }
+  }
+
+  // ============================================================================
   // LOGOUT
   // ============================================================================
 

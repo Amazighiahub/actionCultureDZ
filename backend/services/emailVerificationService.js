@@ -74,7 +74,12 @@ class EmailVerificationService {
       ip
     );
 
-    const emailResult = await emailService.sendVerificationEmail(user, verification.token);
+    // Compte créé avec Facebook : avertissement dans l'e-mail (lecture impossible : e-mail sans avertissement)
+    let viaFacebook = false;
+    try {
+      viaFacebook = (await this.models.User.unscoped().count({ where: { id_user: userId, facebook_id: { [Op.ne]: null } } })) > 0;
+    } catch { /* colonne absente ou modèle simulé */ }
+    const emailResult = await emailService.sendVerificationEmail(user, verification.token, { viaFacebook });
 
     if (!emailResult.success) {
       await verification.destroy();
@@ -293,6 +298,10 @@ class EmailVerificationService {
     const bcrypt = require('bcrypt');
     const rounds = parseInt(process.env.BCRYPT_ROUNDS) || 12;
     const hashedPassword = await bcrypt.hash(newPassword, rounds);
+    // Adresse jamais vérifiée : un compte Google / Facebook relié avant cette preuve a pu être relié par
+    // quelqu'un d'autre (Facebook ne certifie pas l'adresse) ; la personne qui prouve qu'elle reçoit les
+    // e-mails reprend le compte seule (audit V13)
+    const liaisonsNonProuvees = result.user.email_verifie ? {} : { google_id: null, facebook_id: null };
 
     // Nouveau mot de passe => toutes les sessions existantes sont coupées :
     // refresh token effacé (plus de renouvellement) et cache de session invalidé.
@@ -305,8 +314,10 @@ class EmailVerificationService {
       refresh_token_expires: null,
       email_verifie: true,
       accepte_conditions: true,
+      ...liaisonsNonProuvees,
       ...(result.user.accepte_conditions ? {} : { date_acceptation_conditions: new Date() })
     });
+    if (this.models.SessionConnexion) await this.models.SessionConnexion.couper({ id_user: result.user.id_user });
     await invalidateUserSession(result.user.id_user);
 
     await this.models.EmailVerification.invalidateUserTokens(result.user.id_user);
@@ -413,6 +424,8 @@ class EmailVerificationService {
     // Adresse changée : les connexions ouvertes ailleurs sont coupées (un voleur de session ne garde
     // pas l'accès) et la session en cache est effacée (analyse sécurité 2026-11-30)
     await result.user.update({ refresh_token: null, refresh_token_expires: null });
+    // Connexions de tous les appareils (table session_connexion ; avant, seule l'ancienne colonne était vidée)
+    if (this.models.SessionConnexion) await this.models.SessionConnexion.couper({ id_user: result.user.id_user });
     await invalidateUserSession(result.user.id_user);
 
     return { newEmail: result.user.email };

@@ -488,6 +488,10 @@ class App {
     // Rate limiting par endpoint (un seul limiter approprié par route)
     this.app.use('/api/users/login', rateLimitMiddleware.endpointLimiters.login);
     this.app.use('/api/users/register', rateLimitMiddleware.endpointLimiters.register);
+    // Connexion avec Google / Facebook : limite des échecs comme la connexion (la page de réglages est
+    // exemptée) ; une création de compte (accord donné) compte aussi comme une inscription (audit V13)
+    this.app.post('/api/users/connexion-sociale', rateLimitMiddleware.endpointLimiters.connexionSociale,
+      (req, res, next) => (req.body?.accepte_conditions ? rateLimitMiddleware.endpointLimiters.register(req, res, next) : next()));
     this.app.use('/api/email-verification/request-password-reset', rateLimitMiddleware.endpointLimiters.forgotPassword);
     this.app.use('/api/email-verification/reset-password', rateLimitMiddleware.endpointLimiters.forgotPassword);
 

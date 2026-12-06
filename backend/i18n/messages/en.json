@@ -586,7 +586,9 @@
     "unescoInvalide": "Invalid UNESCO status",
     "parcCulturelInvalide": "Invalid cultural park",
     "dateProtectionInvalide": "Invalid date of the protection text",
-    "referenceProtectionTropLongue": "Protection text reference: 200 characters at most"
+    "referenceProtectionTropLongue": "Protection text reference: 200 characters at most",
+    "fournisseurInvalide": "Unknown sign-in provider",
+    "jetonInvalide": "Sign-in refused by the provider, please try again"
   },
   "article": {
     "blockCreated": "Block created successfully",

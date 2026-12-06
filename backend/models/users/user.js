@@ -211,6 +211,9 @@ module.exports = (sequelize) => {
       type: DataTypes.BOOLEAN,
       defaultValue: false
     },
+    // Connexion avec Google / Facebook (migration 20261243) : identifiant de la personne chez le fournisseur
+    google_id: { type: DataTypes.STRING(64), allowNull: true, unique: 'uq_user_google_id' },
+    facebook_id: { type: DataTypes.STRING(64), allowNull: true, unique: 'uq_user_facebook_id' },
     telephone_verifie: {
       type: DataTypes.BOOLEAN,
       defaultValue: false
@@ -393,7 +396,9 @@ module.exports = (sequelize) => {
         exclude: ['password', 'refresh_token', 'refresh_token_expires',
                   'ip_inscription', 'ip_acceptation_conditions',
                   // Coordonnées de paiement : lues seulement par services/paiementDirect.js
-                  'moyens_paiement']
+                  'moyens_paiement',
+                  // Identifiants Google / Facebook : lus seulement par la connexion sociale
+                  'google_id', 'facebook_id']
       }
     },
 

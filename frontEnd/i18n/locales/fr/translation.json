@@ -437,6 +437,15 @@
     "refuse": {
       "titre": "Votre demande de compte professionnel n’a pas été acceptée",
       "texte": "La raison vous a été envoyée par e-mail. Pour en parler ou envoyer une précision, écrivez-nous à"
+    },
+    "sociale": {
+      "titre": "Se connecter avec un autre compte",
+      "facebook": "Continuer avec Facebook",
+      "ou": "ou",
+      "indisponible": "Connexion avec Google ou Facebook indisponible pour le moment.",
+      "nouveauCompte": "Créer votre compte",
+      "nouveauCompteTexte": "Pas encore de compte Tala DZ avec cette adresse : un compte visiteur va être créé.",
+      "creer": "Créer mon compte"
     }
   },
   "categories": {
@@ -2198,7 +2207,8 @@
       "cookies": "7. Cookies",
       "cookiesText": "La Plateforme utilise uniquement des cookies strictement nécessaires au fonctionnement (authentification, préférence de langue, sécurité CSRF). Aucun cookie publicitaire ou de traçage tiers n'est utilisé.",
       "reclamation": "8. Droit de réclamation",
-      "reclamationText": "Si vous estimez que le traitement de vos données ne respecte pas la réglementation, vous pouvez introduire une réclamation auprès de l'autorité de protection des données de votre pays (en France : CNIL — cnil.fr, en Algérie : ANPDP)."
+      "reclamationText": "Si vous estimez que le traitement de vos données ne respecte pas la réglementation, vous pouvez introduire une réclamation auprès de l'autorité de protection des données de votre pays (en France : CNIL — cnil.fr, en Algérie : ANPDP).",
+      "soustraitantSociale": "Google et Facebook (Meta) — seulement si vous choisissez « Continuer avec Google / Facebook » : nous recevons votre nom, votre adresse e-mail et votre identifiant chez ce service, rien d'autre. Pour supprimer ces données, supprimez votre compte dans « Mes données » (après avoir choisi un mot de passe avec « Mot de passe oublié ») ou écrivez à contact@taladz.com."
     },
     "mentionsLegales": "Mentions légales",
     "mentions": {

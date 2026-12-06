@@ -54,6 +54,16 @@ class UserRepository extends BaseRepository {
   }
 
   /**
+   * Connexion avec Google / Facebook : compte relié à cet identifiant du fournisseur, avec ses rôles.
+   * @param {'google_id'|'facebook_id'} colonne
+   */
+  async findByFournisseur(colonne, idFournisseur) {
+    if (!['google_id', 'facebook_id'].includes(colonne) || typeof idFournisseur !== 'string' || !idFournisseur) return null;
+    const include = this.models.Role ? [{ model: this.models.Role, as: 'Roles', through: { attributes: [] }, required: false }] : [];
+    return this.model.unscoped().findOne({ where: { [colonne]: idFournisseur }, include });
+  }
+
+  /**
    * Trouve les utilisateurs en attente de validation
    */
   async findPendingValidation(options = {}) {
