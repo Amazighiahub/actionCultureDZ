@@ -199,6 +199,22 @@ Réponse d'un parcours (création, ajout d'étape, lecture) : les noms des champ
 Pour changer l'ordre, envoyer les `id_parcours_lieu` des étapes (pas les `id_lieu`). Les étapes d'un
 parcours ne peuvent être que des sites publiés : sinon, réponse 400.
 
+## Nouveautés du serveur (7 décembre 2026)
+
+Rien de ce qui précède n'a changé : les adresses ci-dessus marchent comme avant (vérifié en ligne).
+Trois ajouts, facultatifs pour l'application :
+
+- **Filtre « protégé » sur la liste et la recherche des sites** : ajouter `protection=unesco` (sites
+  inscrits à l'UNESCO) ou `protection=protege` (sites classés au niveau national), par exemple
+  `GET /patrimoine?protection=unesco` ou `GET /patrimoine/search?q=ksar&protection=protege`.
+- **Patrimoine vivant** (savoir-faire, fêtes, musiques…), en lecture seule :
+  `GET /patrimoine-vivant` (liste), `GET /patrimoine-vivant/{id}` (fiche),
+  `GET /patrimoine-vivant/cible/lieu/{id_lieu}` (éléments liés à un site, à montrer sur sa fiche).
+  La liste est encore vide : prévoir l'écran « aucun élément ».
+- **Connexion avec Google ou Facebook** : seulement sur le site pour l'instant, pas dans l'application.
+  Une personne qui a créé son compte avec Google se connecte dans l'application avec son e-mail et un
+  mot de passe, après l'avoir choisi sur le site avec « Mot de passe oublié ».
+
 ## Bonnes pratiques
 
 - Mettre en cache les réponses (TanStack Query) : ne pas redemander la même fiche à chaque écran.
