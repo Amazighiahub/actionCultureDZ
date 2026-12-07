@@ -223,9 +223,10 @@ class ProfessionnelController extends BaseController {
 
   async exportData(req, res) {
     try {
-      const { type, format = 'csv', evenementId } = req.query;
+      const { type, format = 'csv', evenementId, statut } = req.query;
       const data = await this.professionnelService.getExportData(req.user.id_user, type, {
-        evenementId: evenementId ? parseInt(evenementId, 10) : undefined
+        evenementId: evenementId ? parseInt(evenementId, 10) : undefined,
+        statut: typeof statut === 'string' ? statut : undefined
       });
 
       if (data === null) {

@@ -397,7 +397,8 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
   // Liste des inscrits avec leurs réponses au formulaire, au format Excel
   const handleExport = async () => {
     setExporting(true);
-    const response = await professionnelService.exportParticipants(evenementId, 'excel');
+    // Le fichier suit le filtre de statut de l'écran (ex. seulement les confirmés)
+    const response = await professionnelService.exportParticipants(evenementId, 'excel', filterStatut);
     setExporting(false);
     if (!response.success) {
       toast({
@@ -589,7 +590,9 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
             {exporting
               ? <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" />
               : <Download className="h-4 w-4 me-2" aria-hidden="true" />}
-            {t('pro.participants.exportExcel', 'Télécharger en Excel')}
+            {filterStatut !== 'all'
+              ? t('pro.participants.exportExcelFiltre', 'Télécharger en Excel : {{statut}}', { statut: libelleStatut(filterStatut, t) })
+              : t('pro.participants.exportExcel', 'Télécharger en Excel')}
           </Button>
           {aRelancer > 0 && (
             <Button variant="outline" onClick={() => setRelanceOuverte(true)} disabled={relanceEnCours}>

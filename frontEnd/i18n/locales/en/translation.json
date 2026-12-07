@@ -4205,7 +4205,8 @@
         "de": "Residence of {{nom}}",
         "nonIndiquee": "Not given (price in dinars)",
         "aVerifier": "Chose “In Algeria”, but registered from a connection abroad (travel, VPN… or ask for the price for abroad)."
-      }
+      },
+      "exportExcelFiltre": "Download as Excel: {{statut}}"
     }
   },
   "programmePages": {

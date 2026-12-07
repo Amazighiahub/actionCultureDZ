@@ -4210,7 +4210,8 @@
         "de": "Résidence de {{nom}}",
         "nonIndiquee": "Non indiquée (prix en dinars)",
         "aVerifier": "A choisi « En Algérie », mais s’est inscrit(e) depuis une connexion à l’étranger (voyage, VPN… ou prix pour l’étranger à demander)."
-      }
+      },
+      "exportExcelFiltre": "Télécharger en Excel : {{statut}}"
     }
   },
   "programmePages": {

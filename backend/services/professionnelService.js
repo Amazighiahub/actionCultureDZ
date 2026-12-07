@@ -10,6 +10,9 @@ const logger = require('../utils/logger');
 const { listerChamps, libelle, valeurExport } = require('./evenement/formulaireInscription');
 const { configAvecProfil, tarificationDe } = require('./evenement/tarification');
 
+/** Statuts de participation qu'on peut demander dans un export (filtre de l'écran Participants) */
+const STATUTS_EXPORT = ['invitation', 'inscrit', 'confirme', 'present', 'absent', 'annule'];
+
 class ProfessionnelService {
   constructor(models, { notificationService } = {}) {
     this.models = models;
@@ -369,11 +372,11 @@ class ProfessionnelService {
   // EXPORT
   // ========================================================================
 
-  async getExportData(userId, type, { evenementId } = {}) {
+  async getExportData(userId, type, { evenementId, statut } = {}) {
     const EXPORT_LIMIT = 10000;
     switch (type) {
       case 'participants':
-        return this._exportParticipants(userId, evenementId, EXPORT_LIMIT);
+        return this._exportParticipants(userId, evenementId, EXPORT_LIMIT, statut);
       case 'oeuvres':
         return this.models.Oeuvre.findAll({ where: { saisi_par: userId }, raw: true, limit: EXPORT_LIMIT });
       case 'evenements':
@@ -394,7 +397,11 @@ class ProfessionnelService {
    * Participants d'un événement de l'organisateur, une colonne par question du formulaire.
    * Les en-têtes sont en français, comme les valeurs des choix.
    */
-  async _exportParticipants(userId, evenementId, limit) {
+  /**
+   * Participants d'un événement en tableau. `statut` (facultatif) : seulement ce statut, comme le filtre de
+   * l'écran (2026-12-07, demande de la responsable : « télécharger seulement les confirmés »).
+   */
+  async _exportParticipants(userId, evenementId, limit, statut) {
     const evenement = await this.models.Evenement.findOne({
       where: { id_evenement: evenementId, id_user: userId },
       attributes: ['id_evenement', 'tarif', 'tarification'],
@@ -403,7 +410,7 @@ class ProfessionnelService {
     if (!evenement) return [];
 
     const participations = await this.models.EvenementUser.findAll({
-      where: { id_evenement: evenementId },
+      where: { id_evenement: evenementId, ...(STATUTS_EXPORT.includes(statut) ? { statut_participation: statut } : {}) },
       include: [{ model: this.models.User, as: 'User', attributes: ['nom', 'prenom', 'email', 'telephone'] }],
       order: [['date_inscription', 'ASC']],
       limit

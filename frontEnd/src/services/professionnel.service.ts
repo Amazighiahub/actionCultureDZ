@@ -167,10 +167,12 @@ class ProfessionnelService {
     return httpClient.get<EntityStatsResponse>(API_ENDPOINTS.professionnel.evenementStats(id));
   }
 
-  async exportParticipants(evenementId: number, format: 'excel' | 'csv' = 'excel'): Promise<ApiResponse<Blob>> {
+  /** statut : seulement ce statut (filtre de l'écran), sinon tous les participants */
+  async exportParticipants(evenementId: number, format: 'excel' | 'csv' = 'excel', statut?: string): Promise<ApiResponse<Blob>> {
+    const filtre = statut && statut !== 'all' ? `&statut=${encodeURIComponent(statut)}` : '';
     return httpClient.download(
-      API_ENDPOINTS.professionnel.exportParticipants(evenementId) + `?format=${format}`,
-      `participants_evenement_${evenementId}.${format === 'excel' ? 'xlsx' : 'csv'}`
+      API_ENDPOINTS.professionnel.exportParticipants(evenementId) + `?format=${format}${filtre}`,
+      `participants_evenement_${evenementId}${filtre ? `_${statut}` : ''}.${format === 'excel' ? 'xlsx' : 'csv'}`
     );
   }
 }

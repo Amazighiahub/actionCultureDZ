@@ -328,7 +328,11 @@ const initProfessionnelRoutes = (models) => {
 
   router.get('/export/participants/:evenementId',
     validationMiddleware.validateId('evenementId'),
-    [query('format').optional().isIn(['csv', 'excel']).withMessage((value, { req }) => req.t('validation.invalidFormat'))],
+    [
+      query('format').optional().isIn(['csv', 'excel']).withMessage((value, { req }) => req.t('validation.invalidFormat')),
+      // Seulement un statut (filtre de l'écran) : confirmés, présents…
+      query('statut').optional().isIn(['invitation', 'inscrit', 'confirme', 'present', 'absent', 'annule']).withMessage((value, { req }) => req.t('validation.invalidFormat'))
+    ],
     validationMiddleware.handleValidationErrors,
     requireOwnership('Evenement', 'evenementId', 'id_user'),
     rateLimitMiddleware.sensitiveActions,
