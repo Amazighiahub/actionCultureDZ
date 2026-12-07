@@ -611,7 +611,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
             {t('pro.participants.messages.bouton', 'Écrire aux participants')}
           </Button>
           {/* Message libre envoyé depuis la messagerie de l'organisateur (sans quota du site) */}
-          <EcrireAvecMessagerie participants={participants} evenementNom={evenementNom} />
+          <EcrireAvecMessagerie participants={participants} evenementNom={evenementNom} statut={filterStatut} />
         </div>
         <MessageParticipantsDialog
           evenementId={evenementId}

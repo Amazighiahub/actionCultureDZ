@@ -22,17 +22,19 @@ interface ParticipantMinimal {
 interface Props {
   participants: ParticipantMinimal[];
   evenementNom: string;
+  /** Filtre de statut de l'écran (ex. « confirme ») : seulement ces personnes (2026-12-07) */
+  statut?: string;
 }
 
-const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom }) => {
+const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom, statut }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [copie, setCopie] = useState(false);
 
   const adresses = useMemo(() => Array.from(new Set(participants
-    .filter((p) => STATUTS_CONCERNES.includes(p.statut_participation))
+    .filter((p) => (statut && statut !== 'all' ? p.statut_participation === statut : STATUTS_CONCERNES.includes(p.statut_participation)))
     .map((p) => (p.User?.email || '').trim())
-    .filter((e) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(e)))), [participants]);
+    .filter((e) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(e)))), [participants, statut]);
 
   if (!adresses.length) return null;
 

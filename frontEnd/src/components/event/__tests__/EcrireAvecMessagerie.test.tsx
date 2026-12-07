@@ -33,6 +33,14 @@ describe('écrire aux participants avec sa messagerie', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('personne0@example.com, personne1@example.com')));
   });
 
+  it('filtre « Confirmé » de l’écran : seulement les confirmés (2026-12-07)', () => {
+    render(<EcrireAvecMessagerie evenementNom="Chantier" statut="confirme" participants={[
+      P('inscrit', 'a@example.com'), P('confirme', 'b@example.com'), P('present', 'c@example.com'),
+    ]} />);
+    const lien = screen.getByText('Écrire avec ma messagerie (1)').closest('a') as HTMLAnchorElement;
+    expect(lien.getAttribute('href')).toBe('mailto:?bcc=b%40example.com&subject=Chantier');
+  });
+
   it('aucun inscrit : rien n’est affiché', () => {
     const { container } = render(<EcrireAvecMessagerie evenementNom="X" participants={[P('invitation', 'x@example.com')]} />);
     expect(container.textContent).toBe('');
