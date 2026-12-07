@@ -157,6 +157,44 @@ describe('ordre des étapes d’un parcours', () => {
   });
 });
 
+describe('services et événements proches (2026-12-07)', () => {
+  const { servicesProches, evenementsProches } = require('../../services/patrimoine/proximite');
+  const demande = { lat: 35.0971, lng: 6.2228, rayonKm: 40, limite: 5 };
+
+  test('services : seulement validés, position du service sinon de son lieu, triés par distance', async () => {
+    const query = jest.fn(async () => [
+      { id: 4, nom: '{"fr":"Gîte Ghoufi","ar":"نزل غوفي"}', type_service: 'hotel', disponible: 1, photo_url: null, telephone: '+213555', whatsapp: null, latitude: '35.05', longitude: '6.17', distance_km: 6.84 },
+    ]);
+    const r = await servicesProches({ query, QueryTypes: { SELECT: 'SELECT' } }, demande, 'ar');
+    const [sql, opts] = query.mock.calls[0];
+    expect(sql).toMatch(/WHERE s\.statut = 'valide'/);
+    expect(sql).toMatch(/COALESCE\(s\.latitude, l\.latitude\)/);
+    expect(sql).toMatch(/ORDER BY distance_km ASC\s+LIMIT 5/);
+    expect(opts.replacements).toMatchObject({ lat: 35.0971, lng: 6.2228, rayon: 40 });
+    expect(r).toEqual([{ id: 4, nom: 'نزل غوفي', type: 'hotel', disponible: true, latitude: 35.05, longitude: 6.17, distance_km: 6.8, photo: null, telephone: '+213555', whatsapp: null }]);
+  });
+
+  test('événements : publiés et pas terminés, dans un lieu, triés par distance', async () => {
+    const query = jest.fn(async () => [
+      { id_evenement: 2, nom_evenement: { fr: 'Chantier-école Ghoufi' }, date_debut: '2026-12-22', date_fin: '2027-01-02', image_url: 'https://res.cloudinary.com/a.jpg', statut: 'planifie', id_lieu: 719, lieu_nom: { fr: 'Ghoufi' }, latitude: '35.049', longitude: '6.167', distance_km: 7.23 },
+    ]);
+    const maintenant = new Date('2026-12-07T10:00:00Z');
+    const r = await evenementsProches({ query, QueryTypes: { SELECT: 'SELECT' } }, demande, 'fr', maintenant);
+    const [sql, opts] = query.mock.calls[0];
+    expect(sql).toMatch(/JOIN lieu l ON l\.id_lieu = e\.id_lieu/);
+    expect(sql).toMatch(/e\.statut IN \(:statuts\)/);
+    expect(opts.replacements.statuts).toEqual(['publie', 'planifie', 'en_cours']);
+    expect(opts.replacements.maintenant).toBe(maintenant);
+    expect(sql).toContain('> :maintenant');
+    expect(r[0]).toMatchObject({ id_evenement: 2, nom: 'Chantier-école Ghoufi', en_cours: false, lieu: 'Ghoufi', distance_km: 7.2, image: 'https://res.cloudinary.com/a.jpg' });
+  });
+
+  test('la réponse « autour de moi » contient sites, communes, services et événements', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../../controllers/patrimoineController.js'), 'utf8');
+    expect(src).toMatch(/data: \{ sites, communes, services, evenements, rayon_km/);
+  });
+});
+
 describe('corrections de la relecture de sécurité', () => {
   test('nginx convertit /api/v1 avant ses limites ; le serveur aussi l’adresse d’origine', () => {
     const nginx = fs.readFileSync(path.join(__dirname, '../../../nginx/prod.conf'), 'utf8');

@@ -88,6 +88,28 @@ Réponse :
 }
 ```
 
+La réponse contient aussi (depuis le 7 décembre 2026) `services` et `evenements`, eux aussi triés du plus
+proche au plus loin, dans le même rayon et avec la même limite :
+
+```json
+"services": [
+  { "id": 4, "nom": "Gîte de Ghoufi", "type": "hotel", "disponible": true, "latitude": 35.05,
+    "longitude": 6.17, "distance_km": 6.8, "photo": null, "telephone": "+213555…", "whatsapp": null }
+],
+"evenements": [
+  { "id_evenement": 2, "nom": "Chantier-école Ghoufi", "date_debut": "2026-12-22T00:00:00.000Z",
+    "date_fin": "2027-01-02T00:00:00.000Z", "en_cours": false, "id_lieu": 719, "lieu": "Ghoufi",
+    "latitude": 35.049, "longitude": 6.167, "distance_km": 7.2, "image": "https://res.cloudinary.com/…" }
+]
+```
+
+- `services` : seulement les services validés par l'équipe (restaurant, hôtel, guide, transport,
+  artisanat, location, autre). `disponible: false` = fermé pour le moment : l'afficher grisé.
+  Fiche complète : `GET /services/{id}`.
+- `evenements` : seulement les événements publiés et **pas encore terminés** (à venir ou en cours) qui
+  ont lieu dans un lieu ; les événements uniquement en ligne n'y sont pas. Fiche : `GET /evenements/{id_evenement}`.
+- Une date sans heure (`…T00:00:00.000Z`) veut dire « toute la journée » : afficher seulement le jour.
+
 - `sites` est **trié du plus proche au plus loin**.
 - `communes` = les villes et villages proches qui ont au moins un site à visiter, à la distance de leur
   site le plus proche. En arabe (`Accept-Language: ar`), le nom de la commune est en arabe.

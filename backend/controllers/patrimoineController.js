@@ -591,12 +591,18 @@ class PatrimoineController extends BaseController {
    * 500 sites les plus récents, sans tri ni distance.
    */
   async getMobileNearby(req, res) {
-    const { lireDemande, lieuxProches } = require('../services/patrimoine/proximite');
+    const { lireDemande, lieuxProches, servicesProches, evenementsProches } = require('../services/patrimoine/proximite');
     const demande = lireDemande(req.query);
-    const { sites, communes } = await lieuxProches(this._models.sequelize, demande, req.lang);
+    const sequelize = this._models.sequelize;
+    // Services et événements proches aussi (2026-12-07), lus en même temps que les sites
+    const [{ sites, communes }, services, evenements] = await Promise.all([
+      lieuxProches(sequelize, demande, req.lang),
+      servicesProches(sequelize, demande, req.lang),
+      evenementsProches(sequelize, demande, req.lang),
+    ]);
     res.json({
       success: true,
-      data: { sites, communes, rayon_km: demande.rayonKm, parcours_suggeres: [] }
+      data: { sites, communes, services, evenements, rayon_km: demande.rayonKm, parcours_suggeres: [] }
     });
   }
 

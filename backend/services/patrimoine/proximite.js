@@ -12,6 +12,8 @@
  */
 const { texteLisible } = require('../../helpers/i18n');
 const AppError = require('../../utils/appError');
+const { finSql } = require('../../helpers/finEvenement');
+const { EVENEMENT_OUVERT } = require('../../constants/statuts');
 
 const RAYON_MAX_KM = 200;
 const LIMITE_MAX = 50;
@@ -111,4 +113,87 @@ async function lieuxProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr
   return { sites, communes: [...parCommune.values()].slice(0, limite) };
 }
 
-module.exports = { lireDemande, lieuxProches, RAYON_MAX_KM, LIMITE_MAX };
+/** Distance en km (haversine) entre la position demandée et les colonnes `lat`, `lng` */
+const distanceSql = (lat, lng) => `(6371 * 2 * ASIN(SQRT(
+  POW(SIN(RADIANS(${lat} - :lat) / 2), 2)
+  + COS(RADIANS(:lat)) * COS(RADIANS(${lat})) * POW(SIN(RADIANS(${lng} - :lng) / 2), 2))))`;
+
+/** Carré autour de la position (la base écarte tout de suite ce qui est loin) */
+function carre({ lat, lng, rayonKm }) {
+  const dLat = rayonKm / KM_PAR_DEGRE;
+  const dLng = rayonKm / (KM_PAR_DEGRE * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
+  return { lat, lng, rayon: rayonKm, latMin: lat - dLat, latMax: lat + dLat, lngMin: lng - dLng, lngMax: lng + dLng };
+}
+
+/**
+ * Services des professionnels proches (restaurant, hôtel, guide…), 2026-12-07 : seulement les services
+ * validés par l'équipe (comme l'annuaire public). Position : celle du service, sinon celle de son lieu.
+ */
+async function servicesProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr') {
+  const sLat = 'COALESCE(s.latitude, l.latitude)';
+  const sLng = 'COALESCE(s.longitude, l.longitude)';
+  const lignes = await sequelize.query(`
+    SELECT s.id, s.nom, s.type_service, s.disponible, s.photo_url, s.telephone, s.whatsapp,
+           ${sLat} AS latitude, ${sLng} AS longitude, ${distanceSql(sLat, sLng)} AS distance_km
+    FROM services s
+    LEFT JOIN lieu l ON l.id_lieu = s.id_lieu
+    WHERE s.statut = 'valide'
+      AND ${sLat} BETWEEN :latMin AND :latMax
+      AND ${sLng} BETWEEN :lngMin AND :lngMax
+    HAVING distance_km <= :rayon
+    ORDER BY distance_km ASC
+    LIMIT ${Number(limite)}`, {
+    replacements: carre({ lat, lng, rayonKm }),
+    type: sequelize.QueryTypes.SELECT,
+  });
+  return lignes.map((s) => ({
+    id: Number(s.id),
+    nom: texteLisible(s.nom, lang),
+    type: s.type_service,
+    disponible: s.disponible !== 0 && s.disponible !== false,
+    latitude: Number(s.latitude),
+    longitude: Number(s.longitude),
+    distance_km: arrondi(s.distance_km),
+    photo: s.photo_url || null,
+    telephone: s.telephone || null,
+    whatsapp: s.whatsapp || null,
+  }));
+}
+
+/**
+ * Événements proches pas encore terminés (2026-12-07) : publiés, à venir ou en cours, dans un lieu
+ * (les événements seulement en ligne n'ont pas de position). Triés par distance ; la date est donnée.
+ */
+async function evenementsProches(sequelize, { lat, lng, rayonKm, limite }, lang = 'fr', maintenant = new Date()) {
+  const lignes = await sequelize.query(`
+    SELECT e.id_evenement, e.nom_evenement, e.date_debut, e.date_fin, e.image_url, e.statut,
+           l.id_lieu, l.nom AS lieu_nom, l.latitude, l.longitude,
+           ${distanceSql('l.latitude', 'l.longitude')} AS distance_km
+    FROM evenement e
+    JOIN lieu l ON l.id_lieu = e.id_lieu
+    WHERE e.statut IN (:statuts)
+      AND ${finSql('e')} > :maintenant
+      AND l.latitude BETWEEN :latMin AND :latMax
+      AND l.longitude BETWEEN :lngMin AND :lngMax
+    HAVING distance_km <= :rayon
+    ORDER BY distance_km ASC, e.date_debut ASC
+    LIMIT ${Number(limite)}`, {
+    replacements: { ...carre({ lat, lng, rayonKm }), statuts: [...EVENEMENT_OUVERT], maintenant },
+    type: sequelize.QueryTypes.SELECT,
+  });
+  return lignes.map((e) => ({
+    id_evenement: Number(e.id_evenement),
+    nom: texteLisible(e.nom_evenement, lang),
+    date_debut: e.date_debut || null,
+    date_fin: e.date_fin || null,
+    en_cours: e.statut === 'en_cours',
+    id_lieu: Number(e.id_lieu),
+    lieu: texteLisible(e.lieu_nom, lang),
+    latitude: Number(e.latitude),
+    longitude: Number(e.longitude),
+    distance_km: arrondi(e.distance_km),
+    image: e.image_url || null,
+  }));
+}
+
+module.exports = { lireDemande, lieuxProches, servicesProches, evenementsProches, RAYON_MAX_KM, LIMITE_MAX };
