@@ -50,6 +50,8 @@ interface EtatDemandePro {
   professionnel: boolean;
   demande: { id_type_user: number; le: string } | null;
   raison_refus: string | null;
+  /** Dernière demande refusée (avec ou sans raison) */
+  refusee?: boolean;
   /** Adresse e-mail confirmée (obligatoire pour envoyer la demande) */
   email_verifie?: boolean;
 }

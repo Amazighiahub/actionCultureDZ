@@ -191,7 +191,26 @@ describe('services et événements proches (2026-12-07)', () => {
 
   test('la réponse « autour de moi » contient sites, communes, services et événements', () => {
     const src = fs.readFileSync(path.join(__dirname, '../../controllers/patrimoineController.js'), 'utf8');
-    expect(src).toMatch(/data: \{ sites, communes, services, evenements, rayon_km/);
+    expect(src).toMatch(/const data = \{ sites, communes, services, evenements, rayon_km/);
+  });
+
+  test('position arrondie à 0,001° et réponse gardée 60 s : deux appels au même endroit, une seule lecture (audit V14)', async () => {
+    const { lireDemande } = require('../../services/patrimoine/proximite');
+    expect(lireDemande({ latitude: '35.12345', longitude: '6.98765' })).toMatchObject({ lat: 35.123, lng: 6.988 });
+    const controleur = require('../../controllers/patrimoineController');
+    const sequelize = { query: jest.fn(async () => []), QueryTypes: { SELECT: 'SELECT' } };
+    const appeler = async (lat) => {
+      const res = { json: jest.fn() };
+      await controleur.getMobileNearby.call({ _models: { sequelize } }, { query: { latitude: lat, longitude: '6.2' }, lang: 'fr' }, res);
+      return res.json.mock.calls[0][0];
+    };
+    const r1 = await appeler('36.70001');
+    const lectures = sequelize.query.mock.calls.length;
+    expect(lectures).toBeGreaterThan(0);
+    const r2 = await appeler('36.70002');
+    expect(sequelize.query.mock.calls.length).toBe(lectures);
+    expect(r2).toEqual(r1);
+    expect(r1.data).toMatchObject({ sites: [], services: [], evenements: [], rayon_km: 20 });
   });
 });
 

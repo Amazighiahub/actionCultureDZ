@@ -60,6 +60,8 @@ En cas d'erreur :
 | `rayon` | non | Kilomètres, de 0,1 à 200 (20 par défaut) |
 | `limite` | non | Nombre de sites et de communes renvoyés, de 1 à 50 (20 par défaut) |
 
+Le serveur arrondit la position à environ 100 m et garde la réponse 60 secondes. Inutile de rappeler cette adresse à chaque petit mouvement : une fois par minute, ou quand la personne s'est déplacée de plusieurs centaines de mètres, suffit.
+
 Réponse :
 
 ```json

@@ -217,8 +217,9 @@ class UserService extends BaseService {
         ? 'actif' : user.statut;
       this._verifierStatutConnexion({ Roles: user.Roles, statut, email_verifie: user.email_verifie || relier });
       // Compte créé pour la personne (liste d'inscription importée) : conditions jamais acceptées
+      // Code distinct : l'écran dit « ouvrir votre compte », pas « un compte va être créé » (audit V14 M11)
       if (!user.accepte_conditions && (!accepteConditions || !attesteAgeMinimum)) {
-        throw AppError.badRequest('Acceptez les conditions d’utilisation pour créer votre compte', 'CONDITIONS_REQUISES');
+        throw AppError.badRequest('Acceptez les conditions d’utilisation pour ouvrir votre compte', 'CONDITIONS_A_ACCEPTER');
       }
       const maj = user.accepte_conditions ? {} : { accepte_conditions: true, date_acceptation_conditions: new Date() };
       if (relier && !user.email_verifie) {

@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CalendarDays, FileText, MapPin, Pencil, Users, Volume2 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import SEOHead from '@/components/SEOHead';
+import SEOHead, { SITE_URL, buildBreadcrumbJsonLd } from '@/components/SEOHead';
 import TexteLocalise from '@/components/shared/TexteLocalise';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -54,11 +54,12 @@ const PatrimoineVivantDetail: React.FC = () => {
   // Communes, daïras et wilayas en arabe sur le site arabe (avant : toujours en lettres latines)
   const geo = (o?: { nom?: string | null; nom_latin?: string | null } | null) => (lang.startsWith('ar') && o?.nom) || o?.nom_latin || o?.nom || '';
 
-  if (isLoading) return <div className="min-h-screen bg-background"><Header /><main className="container py-8"><LoadingSkeleton /></main><Footer /></div>;
+  // Titre de l'onglet pendant le chargement (avant : celui de la page précédente, audit V14 G3)
+  if (isLoading) return <div className="min-h-screen bg-background"><SEOHead title={t('patrimoineVivant.page.titre', 'Patrimoine vivant d’Algérie')} noindex /><Header /><main className="container py-8"><LoadingSkeleton /></main><Footer /></div>;
   if (isError || !f) {
     return (
       <div className="min-h-screen bg-background">
-        <SEOHead title={t('patrimoineVivant.fiche.introuvable', 'Cette fiche n’existe pas ou n’est pas publiée.')} noindex />
+        <SEOHead title={t('patrimoineVivant.fiche.introuvableTitre', 'Fiche introuvable')} noindex />
         <Header />
         <main className="container py-16 text-center">
           <p className="mb-4">{t('patrimoineVivant.fiche.introuvable', 'Cette fiche n’existe pas ou n’est pas publiée.')}</p>
@@ -74,7 +75,9 @@ const PatrimoineVivantDetail: React.FC = () => {
   const lieuxGeo = [
     ...f.wilayas_detail.map((w) => `${String(w.code).padStart(2, '0')} ${lang.startsWith('ar') ? w.nom : w.nom_latin}`),
   ];
-  const communes = f.communes_detail.map((c) => [geo(c), geo(c.daira), geo(c.wilaya)].filter(Boolean).join(lang.startsWith('ar') ? '، ' : ', '));
+  // Virgule arabe sur le site arabe pour toutes les listes, comme pour les communes (audit V14 G3)
+  const virgule = lang.startsWith('ar') ? '، ' : ', ';
+  const communes = f.communes_detail.map((c) => [geo(c), geo(c.daira), geo(c.wilaya)].filter(Boolean).join(virgule));
   const menacesP = (f.menaces_pratique || []).filter((m) => m !== 'aucune');
   const menacesT = (f.menaces_transmission || []).filter((m) => m !== 'aucune');
   const listeLiens = (items: LienContenu[]) => (
@@ -87,7 +90,17 @@ const PatrimoineVivantDetail: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={tx(f.nom)} description={tx(f.description).slice(0, 160)} type="article" image={photos[0]?.url} />
+      {/* Adresse canonique = celle du plan du site (/patrimoine-vivant/12-ahellil) : /12 ou /12-autre-chose ne
+          se déclarent plus canoniques ; fil d'Ariane pour Google (audit V14 G1) */}
+      <SEOHead
+        title={tx(f.nom)} description={tx(f.description).slice(0, 160)} type="article" image={photos[0]?.url}
+        url={`${SITE_URL}${f.url}`}
+        jsonLd={buildBreadcrumbJsonLd([
+          { name: t('nav.home', 'Accueil'), url: '/' },
+          { name: t('patrimoineVivant.page.titre', 'Patrimoine vivant d’Algérie'), url: '/patrimoine-vivant' },
+          { name: tx(f.nom), url: f.url },
+        ])}
+      />
       <Header />
       <main className="container max-w-5xl py-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -104,7 +117,7 @@ const PatrimoineVivantDetail: React.FC = () => {
 
         <header className="mb-6 space-y-3">
           <TexteLocalise as="h1" valeur={f.nom} className="font-serif text-4xl font-bold" />
-          {!!f.autres_noms?.length && <p className="text-muted-foreground">{t('patrimoineVivant.fiche.aussiAppele', 'Aussi appelé :')} {f.autres_noms.join(', ')}</p>}
+          {!!f.autres_noms?.length && <p className="text-muted-foreground">{t('patrimoineVivant.fiche.aussiAppele', 'Aussi appelé :')} {f.autres_noms.join(virgule)}</p>}
           <div className="flex flex-wrap gap-2">
             {f.etat && <span className={`rounded-full px-3 py-1 text-sm font-medium ${COULEUR_ETAT[f.etat] || ''}`}>{lib(ref?.etats, f.etat, lang)}</span>}
             {(f.typologie || []).map((c) => <Badge key={c} variant="secondary">{libTerme(index, c, lang)}</Badge>)}
@@ -142,8 +155,8 @@ const PatrimoineVivantDetail: React.FC = () => {
             {(f.changements || menacesP.length || menacesT.length || f.menaces_precisions || f.sauvegarde) && (
               <Bloc titre={t('patrimoineVivant.fiche.viabilite', 'Viabilité et sauvegarde')}>
                 {f.changements && <p><strong>{nomChamp('CHANG', lang)}{dp}</strong> <TexteLocalise valeur={f.changements} /></p>}
-                {menacesP.length > 0 && <p className="mt-2"><strong>{nomChamp('MENP', lang)}{dp}</strong> {menacesP.map((m) => lib(ref?.menaces_pratique, m, lang)).join(', ')}</p>}
-                {menacesT.length > 0 && <p className="mt-2"><strong>{nomChamp('MENV', lang)}{dp}</strong> {menacesT.map((m) => lib(ref?.menaces_transmission, m, lang)).join(', ')}</p>}
+                {menacesP.length > 0 && <p className="mt-2"><strong>{nomChamp('MENP', lang)}{dp}</strong> {menacesP.map((m) => lib(ref?.menaces_pratique, m, lang)).join(virgule)}</p>}
+                {menacesT.length > 0 && <p className="mt-2"><strong>{nomChamp('MENV', lang)}{dp}</strong> {menacesT.map((m) => lib(ref?.menaces_transmission, m, lang)).join(virgule)}</p>}
                 {f.menaces_precisions && <TexteLocalise as="p" className="mt-2" valeur={f.menaces_precisions} />}
                 {f.sauvegarde && <p className="mt-2"><strong>{nomChamp('SAUV', lang)}{dp}</strong> <TexteLocalise valeur={f.sauvegarde} /></p>}
               </Bloc>
@@ -182,7 +195,7 @@ const PatrimoineVivantDetail: React.FC = () => {
             <Card>
               <CardHeader><CardTitle as="h2" className="flex items-center gap-2 text-lg"><MapPin className="h-5 w-5 text-primary" aria-hidden="true" />{t('patrimoineVivant.fiche.ouVit', 'Où la pratique vit')}</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
-                {lieuxGeo.length > 0 && <p><strong>{nomChamp('WIL', lang)}{dp}</strong> {lieuxGeo.join(', ')}</p>}
+                {lieuxGeo.length > 0 && <p><strong>{nomChamp('WIL', lang)}{dp}</strong> {lieuxGeo.join(virgule)}</p>}
                 {communes.length > 0 && <p><strong>{nomChamp('COM', lang)}{dp}</strong> {communes.join(' ; ')}</p>}
                 {f.village && <p><strong>{nomChamp('VILL', lang)}{dp}</strong> {f.village}</p>}
                 {f.zones && <p><strong>{nomChamp('ZONE', lang)}{dp}</strong> <TexteLocalise valeur={f.zones} /></p>}

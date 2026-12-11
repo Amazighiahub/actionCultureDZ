@@ -151,7 +151,7 @@ class AuthController extends BaseController {
       });
     } catch (error) {
       // Demande d'accord (nouveau compte) : étape normale, pas un échec pour la limite de connexion
-      if (error?.code === 'CONDITIONS_REQUISES') res.locals.accordDemande = true;
+      if (error?.code === 'CONDITIONS_REQUISES' || error?.code === 'CONDITIONS_A_ACCEPTER') res.locals.accordDemande = true;
       this._handleError(res, error);
     }
   }

@@ -603,7 +603,9 @@ class DashboardUserManagementService {
         await this._rolesDuType(userId, true, transaction);
       });
     } else {
-      await this.userRepo.update(userId, { ...fin, raison_rejet: raison || null });
+      // Refus sans raison : raison vide (pas null), pour que la page dise quand même que la demande n'a pas
+      // été acceptée (audit V14 M13)
+      await this.userRepo.update(userId, { ...fin, raison_rejet: raison || '' });
     }
     await this._invalidateUserCache(userId);
     logger.info('Demande professionnelle traitée', { action: 'DEMANDE_PRO', targetUserId: userId, valide: !!valide, type: nouveau, adminId: validateur_id });

@@ -106,12 +106,13 @@ const initSitemapRoutes = (models) => {
       urls += urlBlock('/tamazight', 'weekly', '0.8');
       urls += urlBlock('/donnees-ouvertes', 'monthly', '0.6');
       // Patrimoine vivant (audit V13) : la liste et chaque fiche publique (publiée, sans restriction)
-      urls += urlBlock('/patrimoine-vivant', 'weekly', '0.8');
+      // La liste n'y figure que s'il y a au moins une fiche publique (pas de page vide, audit V14 G2)
       if (models.PatrimoineVivant) {
         const { PUBLIC_PV, elementPath } = require('../services/patrimoineVivant');
         const fiches = await safeQuery('patrimoine-vivant', () => models.PatrimoineVivant.findAll({
           where: PUBLIC_PV, attributes: ['id_element', 'nom', 'updatedAt'], order: [['updatedAt', 'DESC']], limit: 50000, raw: true
         }));
+        if (fiches.length) urls += urlBlock('/patrimoine-vivant', 'weekly', '0.8');
         fiches.forEach((e) => { urls += urlBlock(elementPath(e.id_element, e.nom), 'monthly', '0.7', e.updatedAt); });
       }
       // Liste des wilayas (les pages de chaque wilaya suivent ; analyse V12, R11)

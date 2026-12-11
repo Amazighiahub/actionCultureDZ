@@ -445,7 +445,11 @@
       "indisponible": "Connexion avec Google ou Facebook indisponible pour le moment.",
       "nouveauCompte": "Créer votre compte",
       "nouveauCompteTexte": "Pas encore de compte Tala DZ avec cette adresse : un compte visiteur va être créé.",
-      "creer": "Créer mon compte"
+      "creer": "Créer mon compte",
+      "navigateurIntegre": "Pour continuer avec Google, ouvrez cette page dans votre navigateur (Chrome, Safari…) : menu ⋯ puis « Ouvrir dans le navigateur ».",
+      "compteExistantTexte": "Votre compte Tala DZ existe déjà : acceptez les conditions pour l’ouvrir.",
+      "ouvrirCompte": "Ouvrir votre compte",
+      "ouvrir": "Ouvrir mon compte"
     }
   },
   "categories": {
@@ -3783,7 +3787,12 @@
       "nbPersonnes_one": "{{count}} personne",
       "nbPersonnes_other": "{{count}} personnes",
       "annule": "Cet événement est annulé : les inscriptions sont fermées.",
-      "reporte": "Cet événement est reporté : les inscriptions rouvriront avec la nouvelle date."
+      "reporte": "Cet événement est reporté : les inscriptions rouvriront avec la nouvelle date.",
+      "nombreReduit": "Nombre ramené à la limite.",
+      "placesMax_one": "Il reste 1 place : 1 personne au plus.",
+      "placesMax_other": "Il reste {{count}} places : {{count}} personnes au plus.",
+      "personnesMax_one": "1 personne au plus par inscription.",
+      "personnesMax_other": "{{count}} personnes au plus par inscription."
     },
     "registrationDeadline": "Date limite d'inscription",
     "relatedEvents": "Événements associés",
@@ -6626,7 +6635,8 @@
     "commentCaMarche": "Comment ça marche ?",
     "acheterSur": "Acheter sur {{site}}",
     "unAutreSite": "un autre site",
-    "prixEtranger": "Envoi à l’étranger : {{prix}} (payé en euros)"
+    "prixEtranger": "Envoi à l’étranger : {{prix}} (payé en euros)",
+    "seulementEtranger": "Cette œuvre est vendue seulement pour un envoi à l’étranger, payé en euros."
   },
   "paiement": {
     "mention": "Le paiement se fait directement auprès de l’organisateur. Tala DZ ne perçoit aucune somme.",
@@ -7029,7 +7039,8 @@
       "oeuvres": "Œuvres et objets liés",
       "associes": "Pratiques liées",
       "faitPartie": "Fait partie de :",
-      "photoN": "{{nom}} — photo {{n}}"
+      "photoN": "{{nom}} — photo {{n}}",
+      "introuvableTitre": "Fiche introuvable"
     },
     "form": {
       "manque": "Champs du ministère encore vides :",
@@ -7110,7 +7121,8 @@
       "ajouterX": "Ajouter : {{nom}}",
       "retirerLigne": "Retirer la ligne {{n}}",
       "latitude": "Latitude",
-      "longitude": "Longitude"
+      "longitude": "Longitude",
+      "lienSource": "Adresse du lien de la source"
     },
     "page": {
       "titre": "Patrimoine vivant d’Algérie",

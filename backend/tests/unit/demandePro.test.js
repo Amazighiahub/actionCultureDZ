@@ -108,6 +108,16 @@ describe('décision de l’équipe', () => {
     expect(etat).toMatchObject({ professionnel: false, demande: null, raison_refus: 'Présentation à compléter' });
   });
 
+  test('refusée SANS raison : la page dit quand même que la demande n’a pas été acceptée (audit V14 M13)', async () => {
+    const u = visiteur({ demande_pro_type: 2, demande_pro_le: new Date() });
+    const { service } = fabriquer(u);
+    await service.validateUserAction(8, { valide: false, validateur_id: 75 });
+    expect(u.raison_rejet).toBe('');
+    expect(await demandePro.etat(modeles(u), 8)).toMatchObject({ refusee: true, raison_refus: null });
+    // Jamais refusée : rien à afficher
+    expect(await demandePro.etat(modeles(visiteur()), 8)).toMatchObject({ refusee: false });
+  });
+
   test('visiteur sans demande : toujours refusé comme avant', async () => {
     const { service } = fabriquer(visiteur());
     await expect(service.validateUserAction(8, { valide: true, validateur_id: 75 })).rejects.toMatchObject({ statusCode: 400 });

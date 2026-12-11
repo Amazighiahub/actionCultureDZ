@@ -154,7 +154,8 @@ describe('règles du compte', () => {
   test('compte importé par un organisateur (conditions jamais acceptées) : accord demandé, puis enregistré (audit V13)', async () => {
     const u = compte({ email_verifie: true, accepte_conditions: false });
     const { service } = fabriquer({ parEmail: u });
-    await expect(service.connexionSociale(GOOGLE)).rejects.toMatchObject({ code: 'CONDITIONS_REQUISES' });
+    // Code distinct d'un nouveau compte : l'écran ne dit pas « un compte va être créé » (audit V14 M11)
+    await expect(service.connexionSociale(GOOGLE)).rejects.toMatchObject({ code: 'CONDITIONS_A_ACCEPTER' });
     expect(u.update).not.toHaveBeenCalled();
     await service.connexionSociale(GOOGLE, { accepteConditions: true, attesteAgeMinimum: true });
     expect(u.update.mock.calls[0][0]).toMatchObject({ google_id: 'g1', accepte_conditions: true });
@@ -244,7 +245,7 @@ describe('limites et e-mail (audit V13)', () => {
     const app = fs.readFileSync(path.join(__dirname, '../../app.js'), 'utf8');
     expect(app).toMatch(/connexion-sociale', rateLimitMiddleware\.endpointLimiters\.connexionSociale,\s*\(req, res, next\) => \(req\.body\?\.accepte_conditions \? rateLimitMiddleware\.endpointLimiters\.register/);
     const ctrl = fs.readFileSync(path.join(__dirname, '../../controllers/authController.js'), 'utf8');
-    expect(ctrl).toContain("if (error?.code === 'CONDITIONS_REQUISES') res.locals.accordDemande = true;");
+    expect(ctrl).toContain("if (error?.code === 'CONDITIONS_REQUISES' || error?.code === 'CONDITIONS_A_ACCEPTER') res.locals.accordDemande = true;");
   });
   test('e-mail de vérification d’un compte créé avec Facebook : la personne est prévenue', () => {
     const gabarit = fs.readFileSync(path.join(__dirname, '../../templates/emails/user-verification.html'), 'utf8');

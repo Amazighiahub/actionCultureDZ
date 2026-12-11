@@ -54,15 +54,17 @@ const Multilingue: React.FC<{ valeur?: Multi | null; onChange: (v: Multi) => voi
   const maj = (l: keyof Multi, texte: string) => onChange({ ...v, [l]: texte });
   const Zone = lignes > 1 ? Textarea : Input;
   const { t } = useTranslation();
+  // Nom de chaque langue traduit (avant : « français », « tz-ltn » lus tels quels, audit V14 F4)
+  const nomLangue = (l: string) => t(`programme.form.languages.${l}`, l);
   return (
     <div className="space-y-2">
-      <Zone aria-label={`${label} (français)`} placeholder="Français" value={v.fr || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj('fr', e.target.value)} rows={lignes} />
-      <Zone aria-label={`${label} (العربية)`} placeholder="العربية" dir="rtl" lang="ar" value={v.ar || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj('ar', e.target.value)} rows={lignes} />
+      <Zone aria-label={`${label} (${nomLangue('fr')})`} placeholder={nomLangue('fr')} value={v.fr || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj('fr', e.target.value)} rows={lignes} />
+      <Zone aria-label={`${label} (${nomLangue('ar')})`} placeholder={nomLangue('ar')} dir="rtl" lang="ar" value={v.ar || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj('ar', e.target.value)} rows={lignes} />
       <details>
         <summary className="flex min-h-[44px] cursor-pointer items-center text-xs text-muted-foreground">{t('patrimoineVivant.form.autresLangues', 'English, Tamazight')}</summary>
         <div className="mt-2 space-y-2">
           {AUTRES_LANGUES.map((l) => (
-            <Zone key={l} aria-label={`${label} (${l})`} placeholder={l} value={v[l] || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj(l, e.target.value)} rows={lignes} />
+            <Zone key={l} aria-label={`${label} (${nomLangue(l)})`} placeholder={nomLangue(l)} value={v[l] || ''} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => maj(l, e.target.value)} rows={lignes} />
           ))}
         </div>
       </details>
@@ -522,7 +524,7 @@ const PatrimoineVivantForm: React.FC = () => {
                     <Choix liste={ref.types_sources} valeur={s.type} onChange={(v) => majListe<Source>('sources', i, { type: v })} label={t('patrimoineVivant.form.typeSource', 'Type de source')} />
                     <div className="space-y-2">
                       <Textarea rows={2} value={s.texte} onChange={(e) => majListe<Source>('sources', i, { texte: e.target.value })} aria-label={nomChamp('BIBLIO', lang)} />
-                      <Input placeholder="https://…" value={s.url || ''} onChange={(e) => majListe<Source>('sources', i, { url: e.target.value })} aria-label="URL" />
+                      <Input placeholder="https://…" value={s.url || ''} onChange={(e) => majListe<Source>('sources', i, { url: e.target.value })} aria-label={t('patrimoineVivant.form.lienSource', 'Adresse du lien de la source')} />
                     </div>
                     <Button type="button" size="icon" variant="ghost" aria-label={t('patrimoineVivant.form.retirerLigne', 'Retirer la ligne {{n}}', { n: i + 1 })} onClick={() => retirerDe('sources', i)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
                   </div>

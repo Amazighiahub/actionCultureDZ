@@ -391,6 +391,11 @@ describe('commandes en euros (envoi à l’étranger)', () => {
     expect(b.lignes[0]).toMatchObject({ devise: 'EUR', montant_total: 40 });
   });
 
+  it('prix en euros saisi mais frais ou moyen en euros manquant : « sans moyen », jamais « sans prix » (audit V14 M8)', async () => {
+    expect((await commandes.offre(base({ oeuvre: { prix: null, prix_eur: 25 }, moyens: MOYENS }).models, 5)).raison).toBe('sans_moyen');
+    expect((await commandes.offre(base({ oeuvre: { prix: null, prix_eur: null } }).models, 5)).raison).toBe('sans_prix');
+  });
+
   it('œuvre vendue seulement ailleurs (liens d’achat) : pas de commande sur Tala DZ', async () => {
     expect((await commandes.offre(base({ oeuvre: { vente_sur_site: false } }).models, 5)).raison).toBe('ailleurs');
   });

@@ -244,6 +244,12 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
                     {t('commande.prixEtranger', 'Envoi à l’étranger : {{prix}} (payé en euros)', { prix: formatPrice(offre.euros.prix, 'EUR') })}
                   </span>
                 )}
+                {/* Pas de vente en dinars : dire pourquoi seul l'envoi à l'étranger est proposé (audit V14 E1) */}
+                {offre.euros && !offre.dinars && (
+                  <span className="block text-muted-foreground">
+                    {t('commande.seulementEtranger', 'Cette œuvre est vendue seulement pour un envoi à l’étranger, payé en euros.')}
+                  </span>
+                )}
               </p>
 
               <div className="space-y-1.5">

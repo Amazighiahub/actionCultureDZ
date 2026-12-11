@@ -11,6 +11,8 @@ const LRUCache = require('../utils/LRUCache');
 const { texteLisible } = require('../helpers/i18n');
 const { nomsSimilaires, textesNom } = require('../utils/nomLieu');
 const historique = require('../services/patrimoine/historiqueLieu');
+// « Autour de moi » (application mobile) : réponses gardées 60 s, 500 positions au plus
+const memoireAutourDeMoi = new Map();
 const elements = require('../services/patrimoine/elementsLieu');
 const propositions = require('../services/patrimoine/propositionsLieu');
 const importGeoAlgeria = require('../services/patrimoine/importGeoAlgeria');
@@ -600,15 +602,20 @@ class PatrimoineController extends BaseController {
       require('../utils/logger').error(`« Autour de moi » : ${quoi} non lus`, err?.message);
       return [];
     });
+    // Mémoire de 60 s par position (arrondie), rayon, limite et langue : un pic d'appels au même endroit
+    // (festival) ne lance pas 4 requêtes à chaque fois (audit V14, vitesse 2)
+    const cle = [demande.lat, demande.lng, demande.rayonKm, demande.limite, req.lang].join('|');
+    const garde = memoireAutourDeMoi.get(cle);
+    if (garde && Date.now() - garde.le < 60 * 1000) return res.json({ success: true, data: garde.data });
     const [{ sites, communes }, services, evenements] = await Promise.all([
       lieuxProches(sequelize, demande, req.lang),
       enPlus(servicesProches(sequelize, demande, req.lang), 'services'),
       enPlus(evenementsProches(sequelize, demande, req.lang), 'événements'),
     ]);
-    res.json({
-      success: true,
-      data: { sites, communes, services, evenements, rayon_km: demande.rayonKm, parcours_suggeres: [] }
-    });
+    const data = { sites, communes, services, evenements, rayon_km: demande.rayonKm, parcours_suggeres: [] };
+    if (memoireAutourDeMoi.size >= 500) memoireAutourDeMoi.delete(memoireAutourDeMoi.keys().next().value);
+    memoireAutourDeMoi.set(cle, { data, le: Date.now() });
+    res.json({ success: true, data });
   }
 
   async scanQRCode(req, res) {

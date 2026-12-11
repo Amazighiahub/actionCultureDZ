@@ -3,7 +3,7 @@
  * Fiches conformes au Système descriptif du Ministère de la Culture, classées selon son thésaurus.
  * Filtres : grand rapport du thésaurus, état, domaine UNESCO, langue (chaque variante du tamazight à part), wilaya.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +34,10 @@ const PatrimoineVivant: React.FC = () => {
     wilaya: Number(params.get('wilaya')) || undefined, page: Math.max(Number(params.get('page')) || 1, 1),
   };
   const [saisie, setSaisie] = useState(filtres.q || '');
+  // Retour arrière ou lien : la case de recherche suit l'adresse (avant : gardait l'ancien mot, audit V14 G3)
+  useEffect(() => { setSaisie(filtres.q || ''); }, [filtres.q]);
+  const avecFiltres = ['q', 'rapport', 'etat', 'domaine', 'langue', 'wilaya'].some((c) => params.has(c));
+  const effacerFiltres = () => { setSaisie(''); setParams(new URLSearchParams()); };
   const changer = (cle: keyof FiltresListe, valeur: string) => setParams((p) => {
     const n = new URLSearchParams(p);
     if (valeur) n.set(cle, valeur); else n.delete(cle);
@@ -62,6 +66,8 @@ const PatrimoineVivant: React.FC = () => {
         title={t('patrimoineVivant.page.titre', 'Patrimoine vivant d’Algérie')}
         description={t('patrimoineVivant.page.description', 'Musiques, danses, fêtes, rituels, savoir-faire, contes et langues : le patrimoine culturel immatériel d’Algérie, région par région.')}
         type="website"
+        // Aucune fiche publiée : page cachée à Google tant qu'elle est vide (audit V14 G2)
+        noindex={!!data && data.pagination.total === 0 && !avecFiltres}
         keywords={['patrimoine immatériel', 'Algérie', 'ahellil', 'imzad', 'fantasia', 'Yennayer', 'savoir-faire']}
       />
       <Header />
@@ -119,7 +125,10 @@ const PatrimoineVivant: React.FC = () => {
             <Button variant="outline" onClick={() => refetch()}>{t('common.retry', 'Réessayer')}</Button>
           </div>
         ) : elements.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">{t('patrimoineVivant.page.vide', 'Aucune fiche pour ces critères pour l’instant.')}</p>
+          <div className="rounded-lg border p-6 text-center text-muted-foreground">
+            <p>{t('patrimoineVivant.page.vide', 'Aucune fiche pour ces critères pour l’instant.')}</p>
+            {avecFiltres && <Button variant="outline" className="mt-3" onClick={effacerFiltres}>{t('common.resetFilters', 'Réinitialiser les filtres')}</Button>}
+          </div>
         ) : (
           <>
             <h2 className="sr-only">{t('patrimoineVivant.page.resultats', 'Résultats')}</h2>

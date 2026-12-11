@@ -445,7 +445,11 @@
       "indisponible": "Sign-in with Google or Facebook is unavailable at the moment.",
       "nouveauCompte": "Create your account",
       "nouveauCompteTexte": "No Tala DZ account with this address yet: a visitor account will be created.",
-      "creer": "Create my account"
+      "creer": "Create my account",
+      "navigateurIntegre": "To continue with Google, open this page in your browser (Chrome, Safari…): menu ⋯ then “Open in browser”.",
+      "compteExistantTexte": "Your Tala DZ account already exists: accept the terms to open it.",
+      "ouvrirCompte": "Open your account",
+      "ouvrir": "Open my account"
     }
   },
   "categories": {
@@ -3778,7 +3782,12 @@
       "nbPersonnes_one": "{{count}} person",
       "nbPersonnes_other": "{{count}} people",
       "annule": "This event is cancelled: registrations are closed.",
-      "reporte": "This event is postponed: registrations will reopen with the new date."
+      "reporte": "This event is postponed: registrations will reopen with the new date.",
+      "nombreReduit": "Number lowered to the limit.",
+      "placesMax_one": "1 place left: 1 person at most.",
+      "placesMax_other": "{{count}} places left: {{count}} people at most.",
+      "personnesMax_one": "1 person at most per registration.",
+      "personnesMax_other": "{{count}} people at most per registration."
     },
     "registrationDeadline": "Registration deadline",
     "relatedEvents": "Related events",
@@ -6626,7 +6635,8 @@
     "commentCaMarche": "How does it work?",
     "acheterSur": "Buy on {{site}}",
     "unAutreSite": "another site",
-    "prixEtranger": "Shipping abroad: {{prix}} (paid in euros)"
+    "prixEtranger": "Shipping abroad: {{prix}} (paid in euros)",
+    "seulementEtranger": "This work is sold only for shipping outside Algeria, paid in euros."
   },
   "paiement": {
     "mention": "Payment is made directly to the organiser. Tala DZ receives no money.",
@@ -7029,7 +7039,8 @@
       "oeuvres": "Related works and objects",
       "associes": "Related practices",
       "faitPartie": "Part of:",
-      "photoN": "{{nom}} — photo {{n}}"
+      "photoN": "{{nom}} — photo {{n}}",
+      "introuvableTitre": "Record not found"
     },
     "form": {
       "manque": "Ministry fields still empty:",
@@ -7110,7 +7121,8 @@
       "ajouterX": "Add: {{nom}}",
       "retirerLigne": "Remove row {{n}}",
       "latitude": "Latitude",
-      "longitude": "Longitude"
+      "longitude": "Longitude",
+      "lienSource": "Source link address"
     },
     "page": {
       "titre": "Living heritage of Algeria",

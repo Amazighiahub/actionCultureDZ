@@ -33,10 +33,14 @@ function nombre(v, { min, max, defaut, erreur }) {
 }
 
 /** Lit latitude, longitude, rayon (km, 20 par défaut) et limite (20 par défaut) de la demande */
+// Position arrondie à 0,001° (≈ 110 m) : sans effet sur les distances données (au dixième de km), et les
+// personnes au même endroit partagent la mémoire de 60 s (audit V14, vitesse 2)
+const auMillieme = (n) => Math.round(n * 1000) / 1000;
+
 function lireDemande(q = {}) {
   return {
-    lat: nombre(q.latitude ?? q.lat, { min: -90, max: 90, erreur: 'Position invalide : latitude de -90 à 90 requise' }),
-    lng: nombre(q.longitude ?? q.lng, { min: -180, max: 180, erreur: 'Position invalide : longitude de -180 à 180 requise' }),
+    lat: auMillieme(nombre(q.latitude ?? q.lat, { min: -90, max: 90, erreur: 'Position invalide : latitude de -90 à 90 requise' })),
+    lng: auMillieme(nombre(q.longitude ?? q.lng, { min: -180, max: 180, erreur: 'Position invalide : longitude de -180 à 180 requise' })),
     rayonKm: nombre(q.rayon ?? q.radius, { min: 0.1, max: RAYON_MAX_KM, defaut: 20, erreur: 'Rayon invalide : de 0,1 à 200 km' }),
     limite: Math.round(nombre(q.limite ?? q.limit, { min: 1, max: LIMITE_MAX, defaut: 20, erreur: 'Limite invalide : de 1 à 50' })),
   };

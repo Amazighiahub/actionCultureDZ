@@ -124,6 +124,8 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nombrePersonnes, setNombrePersonnes] = useState(1);
+  // Nombre tapé au-dessus de la limite : ramené à la limite ET dit à la personne (audit V14 D1, avant : en silence)
+  const [nombreReduit, setNombreReduit] = useState(false);
   const [commentaire, setCommentaire] = useState('');
   
   // États pour la soumission d'œuvres
@@ -723,13 +725,21 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                     min={1}
                     max={maxPersonnes}
                     value={nombrePersonnes || ''}
+                    aria-describedby="nombre-aide"
                     // Vidé pendant la saisie (avant : revenait à 1, taper 2 donnait 12), 1 s'il reste vide
                     onChange={(e) => {
                       const valeur = parseInt(e.target.value, 10);
+                      setNombreReduit(!Number.isNaN(valeur) && valeur > maxPersonnes);
                       setNombrePersonnes(Number.isNaN(valeur) ? 0 : Math.min(Math.max(valeur, 0), maxPersonnes));
                     }}
                     onBlur={() => setNombrePersonnes((n) => n || 1)}
                   />
+                  <p id="nombre-aide" role="status" className={nombreReduit ? 'text-sm text-amber-700 dark:text-amber-400' : 'text-sm text-muted-foreground'}>
+                    {nombreReduit && `${t('event.registration.nombreReduit', 'Nombre ramené à la limite.')} `}
+                    {maxPersonnes < NOMBRE_PERSONNES_MAX
+                      ? t('event.registration.placesMax', 'Il reste {{count}} place(s) : {{count}} personne(s) au plus.', { count: maxPersonnes })
+                      : t('event.registration.personnesMax', '{{count}} personnes au plus par inscription.', { count: maxPersonnes })}
+                  </p>
                   {tarification.mode === 'payant' && nombrePersonnes > 1 && (
                     <p className="text-sm text-muted-foreground">
                       {t('event.registration.total', 'Total')}: {formatPrice(montant ?? event.tarif * nombrePersonnes, devise)}

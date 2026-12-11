@@ -52,6 +52,8 @@ async function etat(models, idUser) {
     demande: u.demande_pro_le ? { id_type_user: u.demande_pro_type, le: u.demande_pro_le } : null,
     // Dernier refus (visiteur seulement) : la raison donnée par l'équipe, pour corriger la demande
     raison_refus: visiteur && !u.demande_pro_le ? (u.raison_rejet || null) : null,
+    // Refus enregistré, même sans raison (raison vide) : la page le dit (audit V14 M13)
+    refusee: visiteur && !u.demande_pro_le && u.raison_rejet !== null && u.raison_rejet !== undefined,
   };
 }
 

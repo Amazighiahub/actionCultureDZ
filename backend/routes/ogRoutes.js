@@ -659,6 +659,8 @@ const initOgRoutes = (models) => {
     res.set('Cache-Control', 'public, max-age=600');
     return res.send(buildOgHtml({
       title: r.titre, description: r.description, path, type: 'website',
+      // Rubrique encore vide (patrimoine vivant sans fiche publiée) : pas indexée (audit V14 G2)
+      noindex: liens.length === 0,
       corps: `<p>${escapeHtml(r.description)}</p>\n${sectionLiens(r.titre, liens)}`,
       jsonLd: {
         '@context': 'https://schema.org', '@type': 'CollectionPage', name: r.titre, description: r.description,

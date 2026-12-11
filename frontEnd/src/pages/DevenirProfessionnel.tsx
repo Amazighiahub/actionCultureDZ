@@ -151,10 +151,10 @@ const DevenirProfessionnel: React.FC = () => {
           <Card>
             <CardHeader><CardTitle as="h2" className="text-xl">{t('auth.register.professionalInfo', 'Informations professionnelles')}</CardTitle></CardHeader>
             <CardContent>
-              {etat?.raison_refus && (
+              {(etat?.refusee || etat?.raison_refus) && (
                 <Alert variant="destructive" className="mb-4">
                   <AlertTitle>{t('devenirPro.refusee', 'Votre demande précédente n’a pas été acceptée')}</AlertTitle>
-                  <AlertDescription>{t('devenirPro.raison', 'Raison : {{raison}}', { raison: etat.raison_refus })}</AlertDescription>
+                  {etat.raison_refus && <AlertDescription>{t('devenirPro.raison', 'Raison : {{raison}}', { raison: etat.raison_refus })}</AlertDescription>}
                 </Alert>
               )}
               {emailNonVerifie && (

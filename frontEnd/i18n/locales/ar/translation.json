@@ -450,7 +450,11 @@
       "indisponible": "تسجيل الدخول عبر Google أو Facebook غير متاح حاليًا.",
       "nouveauCompte": "إنشاء حسابك",
       "nouveauCompteTexte": "لا يوجد بعد حساب في ثالا بهذا البريد: سيُنشأ حساب زائر.",
-      "creer": "إنشاء حسابي"
+      "creer": "إنشاء حسابي",
+      "navigateurIntegre": "للمتابعة بحساب Google، افتح هذه الصفحة في متصفحك (Chrome أو Safari…): القائمة ⋯ ثم «فتح في المتصفح».",
+      "compteExistantTexte": "حسابك في ثالا موجود من قبل: اقبل الشروط لفتحه.",
+      "ouvrirCompte": "فتح حسابك",
+      "ouvrir": "افتح حسابي"
     }
   },
   "categories": {
@@ -3960,7 +3964,20 @@
       "nbPersonnes_many": "{{count}} شخصًا",
       "nbPersonnes_other": "{{count}} شخص",
       "annule": "هذه الفعالية ملغاة: التسجيلات مغلقة.",
-      "reporte": "هذه الفعالية مؤجلة: ستُفتح التسجيلات مع الموعد الجديد."
+      "reporte": "هذه الفعالية مؤجلة: ستُفتح التسجيلات مع الموعد الجديد.",
+      "nombreReduit": "خُفِّض العدد إلى الحد الأقصى.",
+      "placesMax_zero": "لم يبقَ أي مكان.",
+      "placesMax_one": "بقي مكان واحد: شخص واحد على الأكثر.",
+      "placesMax_two": "بقي مكانان: شخصان على الأكثر.",
+      "placesMax_few": "بقيت {{count}} أماكن: {{count}} أشخاص على الأكثر.",
+      "placesMax_many": "بقي {{count}} مكانًا: {{count}} شخصًا على الأكثر.",
+      "placesMax_other": "بقي {{count}} مكان: {{count}} شخص على الأكثر.",
+      "personnesMax_zero": "لا يمكن تسجيل أي شخص.",
+      "personnesMax_one": "شخص واحد على الأكثر في كل تسجيل.",
+      "personnesMax_two": "شخصان على الأكثر في كل تسجيل.",
+      "personnesMax_few": "{{count}} أشخاص على الأكثر في كل تسجيل.",
+      "personnesMax_many": "{{count}} شخصًا على الأكثر في كل تسجيل.",
+      "personnesMax_other": "{{count}} شخص على الأكثر في كل تسجيل."
     },
     "registrationDeadline": "الموعد النهائي للتسجيل",
     "relatedEvents": "الأحداث المرتبطة",
@@ -6910,7 +6927,8 @@
     "commentCaMarche": "كيف يعمل؟",
     "acheterSur": "اشترِ من {{site}}",
     "unAutreSite": "موقع آخر",
-    "prixEtranger": "الإرسال إلى الخارج: {{prix}} (يُدفع باليورو)"
+    "prixEtranger": "الإرسال إلى الخارج: {{prix}} (يُدفع باليورو)",
+    "seulementEtranger": "هذا العمل يُباع فقط للإرسال إلى خارج الجزائر، والدفع باليورو."
   },
   "paiement": {
     "mention": "يتم الدفع مباشرة للمنظّم. لا تتقاضى ثالا دي زد أي مبلغ.",
@@ -7313,7 +7331,8 @@
       "oeuvres": "الأعمال والأشياء المرتبطة",
       "associes": "ممارسات مرتبطة",
       "faitPartie": "جزء من:",
-      "photoN": "{{nom}} — صورة {{n}}"
+      "photoN": "{{nom}} — صورة {{n}}",
+      "introuvableTitre": "البطاقة غير موجودة"
     },
     "form": {
       "manque": "حقول الوزارة التي لا تزال فارغة:",
@@ -7394,7 +7413,8 @@
       "ajouterX": "إضافة: {{nom}}",
       "retirerLigne": "إزالة السطر {{n}}",
       "latitude": "خط العرض",
-      "longitude": "خط الطول"
+      "longitude": "خط الطول",
+      "lienSource": "رابط المصدر"
     },
     "page": {
       "titre": "التراث الحي في الجزائر",

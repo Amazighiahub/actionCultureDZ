@@ -133,7 +133,9 @@ async function offre(models, idOeuvre, { transaction = null } = {}) {
   // Prix en dinars facultatif quand l'œuvre se vend en euros (audit V13 : « pas de prix » alors que le
   // formulaire permet de vendre seulement à l'étranger) ; sans prix en dinars, pas de vente en dinars
   const aPrixDinars = prix > 0;
-  if (!aPrixDinars && !euros) return { ...base, commandable: false, raison: 'sans_prix' };
+  // Prix en euros saisi mais frais ou moyen en euros manquant : « pas encore de moyen de paiement », pas
+  // « pas de prix » (audit V14 M8)
+  if (!aPrixDinars && !euros) return { ...base, commandable: false, raison: prixEur > 0 ? 'sans_moyen' : 'sans_prix' };
   const dinars = aPrixDinars && vendeurEnRegle(vendeur) && aUnMoyen(moyens, 'DZD');
   // Ni moyen en dinars ni vente en euros : rien pour payer
   if (!dinars && !euros) return { ...base, commandable: false, raison: 'sans_moyen' };

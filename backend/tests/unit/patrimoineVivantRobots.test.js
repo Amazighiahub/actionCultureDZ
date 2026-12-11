@@ -62,9 +62,17 @@ test('liste : seulement les fiches publiques', async () => {
   expect(m.PatrimoineVivant.findAll.mock.calls[0][0].where).toEqual(PUBLIC_PV);
 });
 
+test('liste encore vide : non indexée par Google (audit V14 G2)', async () => {
+  const m = modeles();
+  m.PatrimoineVivant.findAll = jest.fn(async () => []);
+  const res = await request(app(m)).get('/api/og/liste/patrimoine-vivant');
+  expect(res.text).toContain('<meta name="robots" content="noindex, follow">');
+});
+
 test('plan du site et nginx', () => {
   const plan = fs.readFileSync(path.join(__dirname, '../../routes/sitemapRoutes.js'), 'utf8');
-  expect(plan).toContain("urlBlock('/patrimoine-vivant'");
+  // La liste n'est dans le plan du site qu'avec au moins une fiche publique (audit V14 G2)
+  expect(plan).toContain("if (fiches.length) urls += urlBlock('/patrimoine-vivant'");
   expect(plan).toMatch(/PatrimoineVivant\.findAll\(\{\s*where: PUBLIC_PV/);
   const nginx = fs.readFileSync(path.join(__dirname, '../../../nginx/prod.conf'), 'utf8');
   // « patrimoine-vivant » avant « patrimoine » : sinon /patrimoine-vivant/4 n'est jamais reconnu
