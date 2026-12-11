@@ -54,5 +54,5 @@ test('route : statut contrôlé ; écran : le filtre est envoyé au télécharge
   expect(ecran).toMatch(/const stats = useMemo\(/);
   expect(ecran).not.toMatch(/response as any\)\.stats/);
   // Les adresses copiées = les personnes affichées (statut, rôle, recherche)
-  expect(ecran).toContain('<EcrireAvecMessagerie participants={filteredParticipants}');
+  expect(ecran).toMatch(/<EcrireAvecMessagerie\s+participants=\{filteredParticipants\}/);
 });
