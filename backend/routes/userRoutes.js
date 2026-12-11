@@ -163,7 +163,9 @@ const initUserRoutes = (models, authMiddleware) => {
     asyncHandler((req, res) => userProfileController.changePassword(req, res)));
 
   // Demande statut professionnel
-  router.post('/professional/submit', authenticate, strictLimiter, asyncHandler((req, res) => userProfileController.submitProfessional(req, res)));
+  // La liste « en attente » de l'administration est gardée 3 min : vidée à chaque demande (audit V14 M5)
+  router.post('/professional/submit', authenticate, strictLimiter,
+    require('../middlewares/cacheMiddleware').invalidateCache(['/dashboard/users', '/dashboard/overview']), asyncHandler((req, res) => userProfileController.submitProfessional(req, res)));
   router.get('/professional/status', authenticate, asyncHandler((req, res) => userProfileController.getProfessionalStatus(req, res)));
 
   // Préférences et confidentialité

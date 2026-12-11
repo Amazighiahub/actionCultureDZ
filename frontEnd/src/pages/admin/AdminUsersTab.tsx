@@ -53,8 +53,9 @@ const VALIDATION_OPTIONS = ['tous', 'en_attente', 'valide', 'rejete'];
 // La colonne statut_validation n'existe plus (fusionnée dans statut, migration 20260312) :
 // l'état de validation se déduit du statut du compte
 const etatValidation = (user: { statut?: string; statut_validation?: string; demande_pro_le?: string | null }): string =>
-  // Visiteur qui demande à devenir professionnel (« Devenir professionnel ») : à valider, compte actif
-  (user.demande_pro_le ? 'en_attente' : '')
+  // Visiteur qui demande à devenir professionnel (« Devenir professionnel ») : à valider si son compte est
+  // actif (un compte suspendu ne peut pas être validé, audit V14 M9)
+  (user.demande_pro_le && user.statut === 'actif' ? 'en_attente' : '')
   || user.statut_validation
   || (user.statut === 'en_attente_validation' ? 'en_attente'
     : user.statut === 'actif' ? 'valide'
@@ -77,7 +78,7 @@ const AdminUsersTab: React.FC = () => {
 };
 
 const AdminUsersTabContent: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const { formatDate } = useFormatDate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -416,7 +417,7 @@ const AdminUsersTabContent: React.FC = () => {
                     <p className="text-sm text-muted-foreground truncate">{user.email}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge variant="outline" className="text-xs">
-                        {getLocalizedText(user.TypeUser?.nom_type || user.type_user, 'fr', 'visiteur')}
+                        {getLocalizedText(user.TypeUser?.nom_type || user.type_user, i18n.language, 'visiteur')}
                       </Badge>
                       {user.demande_pro_le && (
                         <Badge className="bg-amber-100 text-amber-900 text-xs hover:bg-amber-100">

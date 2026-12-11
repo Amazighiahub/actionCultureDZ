@@ -506,7 +506,8 @@
     "{l1} : adresse invalide": "{l1}: invalid address",
     "Montant : entre {n1} et {n2} € pour cette commande": "Amount: between {n1} and {n2} € for this order",
     "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "The seller set the amount for “{t1}”: {t2} €. You can cancel if you do not agree.",
-    "Champs obligatoires à remplir avant la publication : {t1}": "Required fields to fill in before publishing: {t1}"
+    "Champs obligatoires à remplir avant la publication : {t1}": "Required fields to fill in before publishing: {t1}",
+    "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "Your request was not accepted. Your visitor account remains active. Reason: {t1}"
   },
   "_libelles": {
     "Adresse": "Address",
@@ -726,5 +727,6 @@
   "Demande de compte professionnel refusée": "Professional account request declined",
   "Félicitations ! Votre compte est maintenant un compte professionnel : votre tableau de bord professionnel est ouvert.": "Congratulations! Your account is now a professional account: your professional dashboard is open.",
   "Demande refusée": "Request declined",
-  "Demande de compte professionnel": "Professional account request"
+  "Demande de compte professionnel": "Professional account request",
+  "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.": "Your request was not accepted. Your visitor account remains active."
 }

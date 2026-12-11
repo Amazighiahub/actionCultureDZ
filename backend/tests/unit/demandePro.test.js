@@ -114,9 +114,45 @@ describe('décision de l’équipe', () => {
   });
 });
 
-test('liste « en attente » de l’administration : demandes des visiteurs incluses', () => {
-  const fs = require('fs');
-  const path = require('path');
-  const repo = fs.readFileSync(path.join(__dirname, '../../repositories/userRepository.js'), 'utf8');
-  expect(repo).toMatch(/\{ demande_pro_le: \{ \[Op\.ne\]: null \} \}/);
+test('liste « en attente » de l’administration : demandes des comptes actifs, triées par date de demande', async () => {
+  const { Op } = require('sequelize');
+  const UserRepository = require('../../repositories/userRepository');
+  const repo = Object.create(UserRepository.prototype);
+  repo.findAll = jest.fn(async (o) => o);
+  const o = await repo.findPendingNonVisiteurs({});
+  expect(o.where[Op.or]).toContainEqual({ demande_pro_le: { [Op.ne]: null }, statut: 'actif' });
+  expect(JSON.stringify(o.order)).toMatch(/COALESCE.*demande_pro_le.*date_creation/);
+});
+
+describe('audit V14 (2026-12-11)', () => {
+  test('site sans https:// : ajouté (avant : refusé) ; adresse dangereuse toujours refusée', async () => {
+    expect(demandePro.avecProtocole('www.monsite.dz')).toBe('https://www.monsite.dz');
+    expect(demandePro.avecProtocole('https://x.dz')).toBe('https://x.dz');
+    const u = visiteur();
+    await demandePro.deposer(modeles(u), null, 8, { ...DEMANDE, site_web: 'monsite.dz' });
+    expect(u.update.mock.calls[0][0].site_web).toBe('https://monsite.dz');
+    await expect(demandePro.deposer(modeles(visiteur()), null, 8, { ...DEMANDE, site_web: 'javascript:alert(1)' })).rejects.toMatchObject({ code: 'SITE_INVALIDE' });
+  });
+
+  test('l’état dit si l’e-mail est confirmé (la page prévient avant le formulaire)', async () => {
+    expect(await demandePro.etat(modeles(visiteur({ email_verifie: false })), 8)).toMatchObject({ email_verifie: false });
+    expect(await demandePro.etat(modeles(visiteur()), 8)).toMatchObject({ email_verifie: true });
+  });
+
+  test('seuls les administrateurs sont prévenus (pas les modérateurs, qui ne peuvent pas décider)', async () => {
+    const u = visiteur();
+    const notifications = { sendToUser: jest.fn(async () => true) };
+    const m = modeles(u, { Role: {} });
+    m.User.findAll = jest.fn(async (q) => (q.where ? [{ id_user: 75 }] : [{ id_user: 75 }, { id_user: 90 }]));
+    await demandePro.deposer(m, notifications, 8, DEMANDE);
+    const parRole = m.User.findAll.mock.calls.find(([q]) => q.include)[0];
+    expect(parRole.include[0].where).toEqual({ nom_role: 'Administrateur' });
+  });
+
+  test('message de refus traduit en arabe et en anglais', () => {
+    const { traduireTexteServeur } = require('../../utils/traductionServeur');
+    const fr = 'Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.';
+    expect(traduireTexteServeur(fr, 'en')).toMatch(/not accepted/);
+    expect(traduireTexteServeur(`${fr} Raison : Présentation à compléter`, 'ar')).toMatch(/السبب: Présentation à compléter$/);
+  });
 });

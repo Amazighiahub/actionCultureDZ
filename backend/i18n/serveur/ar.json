@@ -506,7 +506,8 @@
     "{l1} : adresse invalide": "{l1}: عنوان غير صالح",
     "Montant : entre {n1} et {n2} € pour cette commande": "المبلغ: بين {n1} و{n2} € لهذا الطلب",
     "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "حدّد البائع مبلغ « {t1} »: {t2} €. يمكنكم الإلغاء إذا لم توافقوا.",
-    "Champs obligatoires à remplir avant la publication : {t1}": "حقول إلزامية يجب ملؤها قبل النشر: {t1}"
+    "Champs obligatoires à remplir avant la publication : {t1}": "حقول إلزامية يجب ملؤها قبل النشر: {t1}",
+    "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا. السبب: {t1}"
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -726,5 +727,6 @@
   "Demande de compte professionnel refusée": "رُفض طلب الحساب المهني",
   "Félicitations ! Votre compte est maintenant un compte professionnel : votre tableau de bord professionnel est ouvert.": "تهانينا! أصبح حسابك الآن حسابًا مهنيًا: لوحة التحكم المهنية مفتوحة لك.",
   "Demande refusée": "تم رفض الطلب",
-  "Demande de compte professionnel": "طلب حساب مهني"
+  "Demande de compte professionnel": "طلب حساب مهني",
+  "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا."
 }

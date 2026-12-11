@@ -259,7 +259,7 @@ const AdminOverview: React.FC = () => {
                     subtitle={user.demande_pro_le
                       ? t('admin.pending.demandePro', 'Visiteur : demande à devenir professionnel')
                       : getLocalizedText(user.type_user) || user.email}
-                    date={formatDate(user.date_creation || user.date_inscription)}
+                    date={formatDate(user.demande_pro_le || user.date_creation || user.date_inscription)}
                     imageUrl={user.photo_url}
                     onApprove={() => validateUser({ userId: user.id_user, validated: true })}
                     onReject={() => validateUser({ userId: user.id_user, validated: false })}

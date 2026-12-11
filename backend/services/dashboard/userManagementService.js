@@ -33,7 +33,8 @@ class DashboardUserManagementService {
 
     // « En attente » : comptes professionnels à valider ET visiteurs qui demandent à devenir professionnels
     if (statut === 'en_attente_validation') {
-      where[Op.and] = [{ [Op.or]: [{ statut }, { demande_pro_le: { [Op.ne]: null } }] }];
+      // Demande d'un compte actif seulement : un compte suspendu ne peut pas être validé (audit V14 M9)
+      where[Op.and] = [{ [Op.or]: [{ statut }, { demande_pro_le: { [Op.ne]: null }, statut: 'actif' }] }];
     } else if (statut && statut !== 'tous') where.statut = statut;
     if (type_user && type_user !== 'tous') where.id_type_user = parseInt(type_user);
     if (search && search.trim().length >= 2) {

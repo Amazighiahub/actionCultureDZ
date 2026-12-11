@@ -50,6 +50,8 @@ interface EtatDemandePro {
   professionnel: boolean;
   demande: { id_type_user: number; le: string } | null;
   raison_refus: string | null;
+  /** Adresse e-mail confirmée (obligatoire pour envoyer la demande) */
+  email_verifie?: boolean;
 }
 
 interface UserStatistics {

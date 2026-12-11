@@ -15,13 +15,30 @@ const { REGISTRABLE_TYPE_USER_IDS, TYPE_USER_IDS } = require('../../constants/ty
 const { mergeTranslations, texteLisible } = require('../../helpers/i18n');
 const BaseDTO = require('../../dto/baseDTO');
 const { erreurHttp } = require('../../utils/erreurHttp');
-const { idsAdministrateurs, notifier } = require('../../utils/notifierModeration');
+const { notifier } = require('../../utils/notifierModeration');
 
 const BIO_MIN = 50;
 const BIO_MAX = 5000;
 
 const ATTRIBUTS = ['id_user', 'nom', 'prenom', 'id_type_user', 'statut', 'email_verifie', 'biographie',
   'demande_pro_type', 'demande_pro_le', 'raison_rejet'];
+
+/** Site web saisi sans « http(s):// » (ex. www.monsite.dz) : https:// ajouté ; le reste inchangé */
+function avecProtocole(site) {
+  if (!site || /^[a-z][a-z0-9+.-]*:/i.test(site)) return site;
+  return /^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(site) ? `https://${site}` : site;
+}
+
+/** Administrateurs (rôle Administrateur ou type administrateur) : ceux qui peuvent valider une demande */
+async function idsDecideurs(models) {
+  const { User, Role } = models;
+  const parType = await User.findAll({ where: { id_type_user: TYPE_USER_IDS.ADMINISTRATEUR }, attributes: ['id_user'] });
+  const parRole = Role ? await User.findAll({
+    attributes: ['id_user'],
+    include: [{ model: Role, as: 'Roles', where: { nom_role: 'Administrateur' }, attributes: [], through: { attributes: [] } }],
+  }) : [];
+  return [...new Set([...parType, ...parRole].map((x) => x.id_user))];
+}
 
 /** État de la demande pour la personne connectée */
 async function etat(models, idUser) {
@@ -30,6 +47,8 @@ async function etat(models, idUser) {
   const visiteur = Number(u.id_type_user) === TYPE_USER_IDS.VISITEUR;
   return {
     professionnel: !visiteur,
+    // Adresse pas encore confirmée : la page le dit avant que la personne remplisse tout (audit V14 B1)
+    email_verifie: !!u.email_verifie,
     demande: u.demande_pro_le ? { id_type_user: u.demande_pro_type, le: u.demande_pro_le } : null,
     // Dernier refus (visiteur seulement) : la raison donnée par l'équipe, pour corriger la demande
     raison_refus: visiteur && !u.demande_pro_le ? (u.raison_rejet || null) : null,
@@ -58,7 +77,8 @@ async function deposer(models, notificationService, idUser, data = {}, lang = 'f
   const telephone = typeof data.telephone === 'string' ? data.telephone.replace(/[\s.()-]/g, '') : '';
   if (!/^\+\d{7,15}$/.test(telephone)) throw erreurHttp('Numéro de téléphone invalide (format international, ex. +213…)', 400, 'TELEPHONE_INVALIDE');
 
-  const siteWeb = typeof data.site_web === 'string' ? data.site_web.trim() : '';
+  // « www.monsite.dz » : https:// ajouté (audit V14 M12, avant : refusé)
+  const siteWeb = avecProtocole(typeof data.site_web === 'string' ? data.site_web.trim() : '');
   if (siteWeb && !BaseDTO.isHttpUrl(siteWeb)) throw erreurHttp('Adresse du site web invalide', 400, 'SITE_INVALIDE');
 
   // Résidence : commune obligatoire (comme à l'inscription professionnelle), sauf à l'étranger
@@ -92,7 +112,8 @@ async function deposer(models, notificationService, idUser, data = {}, lang = 'f
   const nom = `${texteLisible(u.prenom)} ${texteLisible(u.nom)}`.trim();
   const libelle = models.TypeUser ? texteLisible((await models.TypeUser.findByPk(type, { attributes: ['nom_type'] }))?.nom_type) : '';
   try {
-    const ids = await idsAdministrateurs(models);
+    // Seuls les administrateurs décident (requireAdmin) : les modérateurs ne sont pas prévenus (audit V14 M7)
+    const ids = await idsDecideurs(models);
     await Promise.all(ids.map((id) => notifier(notificationService, id, {
       titre: 'Demande de compte professionnel',
       message: `${nom || 'Un visiteur'} demande à devenir professionnel${libelle ? ` (${libelle})` : ''}.`,
@@ -105,4 +126,4 @@ async function deposer(models, notificationService, idUser, data = {}, lang = 'f
   return etat(models, idUser);
 }
 
-module.exports = { etat, deposer, BIO_MIN };
+module.exports = { etat, deposer, avecProtocole, BIO_MIN };

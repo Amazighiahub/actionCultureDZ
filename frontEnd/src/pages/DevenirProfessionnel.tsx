@@ -37,7 +37,7 @@ const DevenirProfessionnel: React.FC = () => {
   const { user, refreshUser } = useAuth();
   const { formatDate } = useFormatDate();
   const queryClient = useQueryClient();
-  const { data: etat, isLoading } = useQuery({
+  const { data: etat, isLoading, isError, refetch } = useQuery({
     queryKey: ['demande-pro'],
     queryFn: async () => {
       const r = await userService.etatDemandePro();
@@ -63,6 +63,14 @@ const DevenirProfessionnel: React.FC = () => {
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [erreurServeur, setErreurServeur] = useState('');
   const [envoi, setEnvoi] = useState(false);
+  const [renvoi, setRenvoi] = useState<'' | 'enCours' | 'envoye' | 'echec'>('');
+  // E-mail pas encore confirmé : dit avant de remplir le formulaire, qui reste grisé (audit V14 B1)
+  const emailNonVerifie = etat?.email_verifie === false;
+  const renvoyerEmail = async () => {
+    setRenvoi('enCours');
+    const r = await userService.sendVerificationEmail().catch(() => null);
+    setRenvoi(r?.success ? 'envoye' : 'echec');
+  };
 
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +124,14 @@ const DevenirProfessionnel: React.FC = () => {
           {t('devenirPro.intro', 'Écrivain, artiste, artisan, guide… Un compte professionnel vous permet de publier vos œuvres, vos événements et vos services, et d’avoir votre page publique. L’équipe vérifie chaque demande.')}
         </p>
 
-        {isLoading ? <LoadingSkeleton /> : etat?.professionnel ? (
+        {isLoading ? <LoadingSkeleton /> : isError ? (
+          <Alert variant="destructive" role="alert">
+            <AlertTitle>{t('common.errorOccurred', 'Une erreur est survenue')}</AlertTitle>
+            <AlertDescription>
+              <Button variant="outline" size="sm" className="mt-2" onClick={() => refetch()}>{t('common.retry', 'Réessayer')}</Button>
+            </AlertDescription>
+          </Alert>
+        ) : etat?.professionnel ? (
           <Alert>
             <CheckCircle className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>{t('devenirPro.dejaPro', 'Votre compte est déjà un compte professionnel.')}</AlertTitle>
@@ -142,6 +157,20 @@ const DevenirProfessionnel: React.FC = () => {
                   <AlertDescription>{t('devenirPro.raison', 'Raison : {{raison}}', { raison: etat.raison_refus })}</AlertDescription>
                 </Alert>
               )}
+              {emailNonVerifie && (
+                <Alert className="mb-4" role="status">
+                  <AlertTitle>{t('devenirPro.emailAConfirmer', 'Confirmez d’abord votre adresse e-mail')}</AlertTitle>
+                  <AlertDescription className="space-y-2">
+                    <p>{t('devenirPro.emailAConfirmerTexte', 'Ouvrez l’e-mail de confirmation que Tala DZ vous a envoyé et cliquez sur le lien. Vous pourrez ensuite envoyer votre demande.')}</p>
+                    <Button variant="outline" size="sm" onClick={renvoyerEmail} disabled={renvoi === 'enCours' || renvoi === 'envoye'}>
+                      {renvoi === 'envoye'
+                        ? t('devenirPro.emailRenvoye', 'E-mail envoyé : regardez votre boîte (et les indésirables)')
+                        : t('devenirPro.renvoyerEmail', 'Renvoyer l’e-mail de confirmation')}
+                    </Button>
+                    {renvoi === 'echec' && <p role="alert" className="text-sm text-destructive">{t('common.errorOccurred', 'Une erreur est survenue')}</p>}
+                  </AlertDescription>
+                </Alert>
+              )}
               <form className="space-y-5" onSubmit={envoyer} noValidate>
                 <div className="space-y-2">
                   <Label htmlFor="dp-secteur">{t('auth.register.sector', 'Secteur d’activité')} *</Label>
@@ -158,7 +187,7 @@ const DevenirProfessionnel: React.FC = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="dp-bio">{t('auth.register.biography', 'Biographie')} *</Label>
-                  <Textarea id="dp-bio" className="min-h-[120px]" value={bio} aria-required="true" aria-invalid={!!erreurs.bio}
+                  <Textarea id="dp-bio" className="min-h-[120px]" maxLength={5000} value={bio} aria-required="true" aria-invalid={!!erreurs.bio}
                     aria-describedby={`dp-bio-aide${erreurs.bio ? ' dp-bio-err' : ''}`}
                     placeholder={t('auth.register.biographyPlaceholder', 'Présentez votre parcours…')}
                     onChange={(e) => { setBio(e.target.value); setErreurs((x) => ({ ...x, bio: '' })); }} />
@@ -202,7 +231,7 @@ const DevenirProfessionnel: React.FC = () => {
                 {erreurServeur && <Alert variant="destructive" role="alert"><AlertDescription>{erreurServeur}</AlertDescription></Alert>}
 
                 <p className="text-sm text-muted-foreground">{t('devenirPro.pendant', 'Pendant que l’équipe étudie votre demande, votre compte visiteur reste actif.')}</p>
-                <Button type="submit" className="min-h-[44px] w-full sm:w-auto" disabled={envoi}>
+                <Button type="submit" className="min-h-[44px] w-full sm:w-auto" disabled={envoi || emailNonVerifie}>
                   {envoi && <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />}
                   {t('devenirPro.envoyer', 'Envoyer ma demande')}
                 </Button>

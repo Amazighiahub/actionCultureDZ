@@ -3003,7 +3003,7 @@
         "envoyee_other": "Notification envoyée à {{count}} professionnels"
       },
       "raisonSuspensionTemporaire": "Suspension temporaire",
-      "demandePro": "Demande : devenir {{metier}}",
+      "demandePro": "Demande pro : {{metier}}",
       "professionnel": "professionnel"
     },
     "oeuvres": {
@@ -7173,6 +7173,10 @@
     "bioCompteur": "{{n}} / 50 caractères au moins",
     "residence": "Où habitez-vous ?",
     "pendant": "Pendant que l’équipe étudie votre demande, votre compte visiteur reste actif.",
-    "envoyer": "Envoyer ma demande"
+    "envoyer": "Envoyer ma demande",
+    "emailAConfirmer": "Confirmez d’abord votre adresse e-mail",
+    "emailAConfirmerTexte": "Ouvrez l’e-mail de confirmation que Tala DZ vous a envoyé et cliquez sur le lien. Vous pourrez ensuite envoyer votre demande.",
+    "renvoyerEmail": "Renvoyer l’e-mail de confirmation",
+    "emailRenvoye": "E-mail envoyé : regardez votre boîte (et les indésirables)"
   }
 }

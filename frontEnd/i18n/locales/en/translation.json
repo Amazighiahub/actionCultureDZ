@@ -3251,7 +3251,7 @@
         "envoyee_other": "Notification sent to {{count}} professionals"
       },
       "raisonSuspensionTemporaire": "Temporary suspension",
-      "demandePro": "Request: become {{metier}}",
+      "demandePro": "Pro request: {{metier}}",
       "professionnel": "professional"
     },
     "oeuvres": {
@@ -7173,6 +7173,10 @@
     "bioCompteur": "{{n}} / at least 50 characters",
     "residence": "Where do you live?",
     "pendant": "While the team reviews your request, your visitor account stays active.",
-    "envoyer": "Send my request"
+    "envoyer": "Send my request",
+    "emailAConfirmer": "First confirm your e-mail address",
+    "emailAConfirmerTexte": "Open the confirmation e-mail Tala DZ sent you and click the link. You can then send your request.",
+    "renvoyerEmail": "Resend the confirmation e-mail",
+    "emailRenvoye": "E-mail sent: check your inbox (and spam)"
   }
 }

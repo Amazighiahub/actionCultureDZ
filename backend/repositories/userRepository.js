@@ -541,7 +541,8 @@ class UserRepository extends BaseRepository {
       where: {
         [Op.or]: [
           { id_type_user: { [Op.ne]: 1 }, statut: 'en_attente_validation' },
-          { demande_pro_le: { [Op.ne]: null } }
+          // Compte actif seulement : un compte suspendu ne peut pas être validé (audit V14 M9)
+          { demande_pro_le: { [Op.ne]: null }, statut: 'actif' }
         ]
       },
       page,
@@ -549,7 +550,9 @@ class UserRepository extends BaseRepository {
       attributes: ['id_user', 'nom', 'prenom', 'email', 'photo_url',
         'entreprise', 'id_type_user', 'statut', 'wilaya_residence',
         'date_creation', 'email_verifie', 'demande_pro_type', 'demande_pro_le'],
-      order: [['date_creation', 'DESC']]
+      // Par date de la demande (sinon d'inscription) : la demande d'un compte ancien n'est plus cachée
+      // en bas de la liste (audit V14 M4)
+      order: [[fn('COALESCE', col('demande_pro_le'), col('date_creation')), 'DESC']]
     });
   }
 
