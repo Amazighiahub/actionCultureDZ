@@ -594,11 +594,16 @@ class PatrimoineController extends BaseController {
     const { lireDemande, lieuxProches, servicesProches, evenementsProches } = require('../services/patrimoine/proximite');
     const demande = lireDemande(req.query);
     const sequelize = this._models.sequelize;
-    // Services et événements proches aussi (2026-12-07), lus en même temps que les sites
+    // Services et événements proches aussi (2026-12-07), lus en même temps que les sites. Si l'une de ces
+    // deux lectures échoue, les sites restent donnés (liste vide à la place, audit V14 M14)
+    const enPlus = (promesse, quoi) => promesse.catch((err) => {
+      require('../utils/logger').error(`« Autour de moi » : ${quoi} non lus`, err?.message);
+      return [];
+    });
     const [{ sites, communes }, services, evenements] = await Promise.all([
       lieuxProches(sequelize, demande, req.lang),
-      servicesProches(sequelize, demande, req.lang),
-      evenementsProches(sequelize, demande, req.lang),
+      enPlus(servicesProches(sequelize, demande, req.lang), 'services'),
+      enPlus(evenementsProches(sequelize, demande, req.lang), 'événements'),
     ]);
     res.json({
       success: true,

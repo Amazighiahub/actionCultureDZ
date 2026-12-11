@@ -2,7 +2,7 @@
  * ParticipantsManager - Gestion des participants d'un événement
  * Permet au professionnel de voir les participants, leurs œuvres soumises et leurs profils
  */
-import React, { useState, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { ConfirmDialog } from '@/components/shared';
 import StatusBadge, { libelleStatut } from '@/components/shared/StatusBadge';
 import { useTranslation } from 'react-i18next';
@@ -176,11 +176,6 @@ interface ParticipantProfil {
   }>;
 }
 
-interface Stats {
-  total: number;
-  par_statut: Record<string, number>;
-  par_role: Record<string, number>;
-}
 
 /** Actions proposées pour chaque statut d'une participation. Invitation : « Confirmer » l'accepte d'avance
  *  (confirmée dès que la personne répond) ; présent / absent attendent sa réponse */
@@ -221,7 +216,6 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
 
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [paiementEnCours, setPaiementEnCours] = useState<number | null>(null);
-  const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatut, setFilterStatut] = useState<string>('all');
@@ -376,7 +370,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
   const loadParticipants = async () => {
     try {
       setLoading(true);
-      const response = await httpClient.get<{ data: Participant[]; stats: Stats }>(
+      const response = await httpClient.get<{ data: Participant[] }>(
         `/professionnel/evenements/${evenementId}/participants`
       );
 
@@ -384,9 +378,6 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
         // response.data contient directement le tableau de participants
         const participantsList = Array.isArray(response.data) ? response.data : [];
         setParticipants(participantsList as Participant[]);
-        if ((response as any).stats) {
-          setStats((response as any).stats);
-        }
       }
     } catch (error) {
       console.error('Erreur chargement participants:', error);
@@ -525,6 +516,16 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
   const aRelancer = participants.filter(p => p.statut_participation !== 'annule'
     && (p.User?.email_verifie === false || p.statut_participation === 'invitation')).length;
 
+  // Compteurs calculés sur la liste reçue (2026-12-11 : le serveur ne les envoyait pas, le total et les
+  // cases par statut ne s'affichaient jamais). « inscrits » = places prises, sans invitations ni refus.
+  const stats = useMemo(() => {
+    const parStatut: Record<string, number> = {};
+    for (const p of participants) parStatut[p.statut_participation] = (parStatut[p.statut_participation] || 0) + 1;
+    const ordonnes = STATUTS_PARTICIPATION.filter((st) => parStatut[st]).map((st) => [st, parStatut[st]] as const);
+    const total = participants.filter((p) => !['invitation', 'annule'].includes(p.statut_participation)).length;
+    return participants.length ? { total, par_statut: ordonnes } : null;
+  }, [participants]);
+
   const filteredParticipants = participants.filter(p => {
     const matchSearch = !searchQuery || 
       texteRecherchable(p.User.nom, p.User.prenom, p.User.email).includes(searchQuery.toLowerCase());
@@ -586,7 +587,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
           <Button
             variant="outline"
             onClick={handleExport}
-            disabled={exporting || participants.length === 0}
+            disabled={exporting || !participants.some((p) => correspondAuStatut(p, filterStatut))}
           >
             {exporting
               ? <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" />
@@ -612,7 +613,8 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
             {t('pro.participants.messages.bouton', 'Écrire aux participants')}
           </Button>
           {/* Message libre envoyé depuis la messagerie de l'organisateur (sans quota du site) */}
-          <EcrireAvecMessagerie participants={participants} evenementNom={evenementNom} statut={filterStatut} />
+          {/* Adresses des personnes affichées (statut, rôle et recherche de l'écran, 2026-12-11) */}
+          <EcrireAvecMessagerie participants={filteredParticipants} evenementNom={evenementNom} statut={filterStatut} />
         </div>
         <MessageParticipantsDialog
           evenementId={evenementId}
@@ -637,7 +639,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
         {/* Statistiques rapides */}
         {stats && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            {Object.entries(stats.par_statut).map(([statut, count]) => (
+            {stats.par_statut.map(([statut, count]) => (
               <div key={statut} className="text-center p-2 bg-muted/50 rounded-lg">
                 <div className="text-lg font-bold">{count}</div>
                 <div className="text-xs text-muted-foreground">{libelleStatut(statut, t)}</div>

@@ -5,7 +5,7 @@
  * avec les mêmes informations que l'inscription professionnelle. Son compte reste un compte visiteur actif
  * pendant l'attente ; l'équipe valide ou refuse dans l'administration (liste des comptes en attente).
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +34,7 @@ const BIO_MIN = 50;
 
 const DevenirProfessionnel: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { formatDate } = useFormatDate();
   const queryClient = useQueryClient();
   const { data: etat, isLoading } = useQuery({
@@ -45,6 +45,13 @@ const DevenirProfessionnel: React.FC = () => {
       return r.data;
     },
   });
+
+  // Validé pendant que le site était ouvert : relire le compte, sinon le tableau de bord pro reste
+  // fermé (« Accès professionnel requis ») jusqu'au prochain chargement du site (audit V14, M1)
+  const estPro = etat?.professionnel;
+  useEffect(() => {
+    if (estPro) refreshUser().catch(() => undefined);
+  }, [estPro, refreshUser]);
 
   const profil = user as unknown as { telephone?: string; biographie?: unknown; site_web?: string } | null;
   const [secteur, setSecteur] = useState('');

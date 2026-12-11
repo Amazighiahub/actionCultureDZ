@@ -50,4 +50,9 @@ test('route : statut contrôlé ; écran : le filtre est envoyé au télécharge
   expect(route).toMatch(/query\('statut'\)\.optional\(\)\.isIn\(\['invitation', 'inscrit', 'confirme', 'present', 'absent', 'annule'\]\)/);
   const ecran = fs.readFileSync(path.join(__dirname, '../../../frontEnd/src/components/event/ParticipantsManager.tsx'), 'utf8');
   expect(ecran).toContain("professionnelService.exportParticipants(evenementId, 'excel', filterStatut)");
+  // Compteurs calculés sur la page (le serveur n'envoie pas « stats » : avant, ils ne s'affichaient jamais)
+  expect(ecran).toMatch(/const stats = useMemo\(/);
+  expect(ecran).not.toMatch(/response as any\)\.stats/);
+  // Les adresses copiées = les personnes affichées (statut, rôle, recherche)
+  expect(ecran).toContain('<EcrireAvecMessagerie participants={filteredParticipants}');
 });
