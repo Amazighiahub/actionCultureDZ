@@ -201,9 +201,18 @@ le code.**
 - [ ] « Autour de moi » demande l'autorisation, puis affiche villages et sites, triés par distance.
 - [ ] À Ghassira : Ghassira, T Kout… en villages ; le canyon du Ghoufi parmi les sites.
 - [ ] Changer le rayon recharge la liste.
+- [ ] À Ghassira : le Chantier-école de Ghoufi apparaît dans « Événements à venir ».
 - [ ] Refus de la position, mode avion, rayon sans résultat : chacun a son message, pas de plantage.
 
-## Exercice
+## Exercice 1 — Services et événements proches
+
+La même réponse contient aussi `services` et `evenements` (section « Sites proches » de `API.md`).
+Ajouter deux sections à la `SectionList` : **Services** (nom, type, distance, bouton « Appeler » avec
+`Linking.openURL('tel:' + telephone)` quand il y a un téléphone) et **Événements à venir** (nom, date
+avec `Intl.DateTimeFormat`, lieu, distance). Une section vide n'est pas affichée. Un toucher sur un
+événement ouvre `https://taladz.com/evenements/{id_evenement}` dans le navigateur, en attendant un écran.
+
+## Exercice 2
 
 Quand la personne refuse la position, proposer une liste de wilayas. Au choix d'une wilaya, appeler
 `GET /patrimoine/mobile/offline/{id_wilaya}` (section 4 de `API.md`) et afficher ses sites.

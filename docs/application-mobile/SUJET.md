@@ -21,11 +21,14 @@ demande de fusion relue (voir [README.md](README.md)). Les adresses du serveur s
   explique pourquoi.
 - Si la personne refuse : choisir une wilaya dans une liste, sans bloquer l'application.
 - Appel de `GET /patrimoine/mobile/nearby` avec un rayon réglable (10, 20, 50, 100 km).
-- Deux listes : **Villes et villages** (`communes`) et **Monuments et sites** (`sites`), avec la distance
-  et la photo.
+- Quatre listes, toutes dans la même réponse : **Villes et villages** (`communes`), **Monuments et
+  sites** (`sites`), **Services** (`services` : restaurant, hôtel, guide, transport…, avec un bouton
+  appeler / WhatsApp) et **Événements à venir** (`evenements`, avec la date). Distance et photo partout.
+- Une liste vide n'est pas affichée (aujourd'hui, aucun service n'est encore validé sur le site).
 - Chargement, liste vide (« rien dans ce rayon : élargissez ») et absence de réseau, chacun avec un message.
 
-**Attendu** : à Ghassira, le canyon du Ghoufi apparaît en tête des sites, avec sa distance.
+**Attendu** : à Ghassira, le canyon du Ghoufi apparaît en tête des sites, avec sa distance, et le
+Chantier-école de Ghoufi dans les événements (jusqu'au 2 janvier 2027).
 
 ## Étape 2 — Fiche d'un site
 
