@@ -4371,7 +4371,16 @@
         "copier": "نسخ العناوين ({{count}})",
         "copiees": "تم نسخ {{count}} عنوان",
         "collez": "افتحوا بريدكم والصقوها في خانة « نسخة مخفية » (Cci/Bcc)، لا في « إلى »: وإلا رأى كل واحد عناوين الآخرين.",
-        "copieImpossible": "تعذّر النسخ: حدّدوا العناوين يدويًا."
+        "copieImpossible": "تعذّر النسخ: حدّدوا العناوين يدويًا.",
+        "personne": "لا أحد للكتابة إليه بهذا الفرز",
+        "ouvrirFiltre": "الكتابة من بريدي: {{statut}} ({{count}})",
+        "copierFiltre": "نسخ العناوين: {{statut}} ({{count}})",
+        "copiees_zero": "لم يُنسخ أي عنوان",
+        "copiees_one": "تم نسخ عنوان واحد",
+        "copiees_two": "تم نسخ عنوانين",
+        "copiees_few": "تم نسخ {{count}} عناوين",
+        "copiees_many": "تم نسخ {{count}} عنوانًا",
+        "copiees_other": "تم نسخ {{count}} عنوان"
       },
       "filtreStatut": "الحالة",
       "filtreRole": "الدور",

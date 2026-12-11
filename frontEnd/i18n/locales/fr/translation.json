@@ -4190,7 +4190,10 @@
         "copier": "Copier les adresses ({{count}})",
         "copiees": "{{count}} adresse(s) copiée(s)",
         "collez": "Ouvrez votre messagerie et collez-les dans « Cci » (copie cachée), jamais dans « À » : chacun verrait les adresses des autres.",
-        "copieImpossible": "Copie impossible : sélectionnez les adresses à la main."
+        "copieImpossible": "Copie impossible : sélectionnez les adresses à la main.",
+        "personne": "Personne à qui écrire avec ce filtre",
+        "ouvrirFiltre": "Écrire avec ma messagerie : {{statut}} ({{count}})",
+        "copierFiltre": "Copier les adresses : {{statut}} ({{count}})"
       },
       "filtreStatut": "Statut",
       "filtreRole": "Rôle",

@@ -51,6 +51,14 @@ describe('écrire aux participants avec sa messagerie', () => {
     expect(lien.getAttribute('href')).toBe('mailto:?bcc=b%40example.com,d%40example.com&subject=Chantier');
   });
 
+  it('le filtre est écrit sur les boutons ; filtre sans personne : bouton grisé expliqué (audit V14 A4, A5)', () => {
+    render(<EcrireAvecMessagerie evenementNom="C" statut="confirme" libelleFiltre="Confirmé" filtreActif participants={[P('confirme', 'b@example.com')]} />);
+    expect(screen.getByText('Copier les adresses : Confirmé (1)')).toBeTruthy();
+    const vide = render(<EcrireAvecMessagerie evenementNom="C" statut="present" libelleFiltre="Présent" filtreActif participants={[P('confirme', 'b@example.com')]} />);
+    const bouton = vide.getByRole('button', { name: 'Personne à qui écrire avec ce filtre' }) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+  });
+
   it('aucun inscrit : rien n’est affiché', () => {
     const { container } = render(<EcrireAvecMessagerie evenementNom="X" participants={[P('invitation', 'x@example.com')]} />);
     expect(container.textContent).toBe('');

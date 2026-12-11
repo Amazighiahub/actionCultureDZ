@@ -56,7 +56,7 @@ import {
   Pencil
 } from 'lucide-react';
 import ImportInscriptionsDialog from './ImportInscriptionsDialog';
-import MessageParticipantsDialog, { cleMessageParticipants } from './MessageParticipantsDialog';
+import MessageParticipantsDialog, { cibleDuFiltre, cleMessageParticipants } from './MessageParticipantsDialog';
 import { saisieEnAttente } from '@/hooks/useSaisieConservee';
 import { useUtilisateurOptionnel } from '@/providers/PermissionsProvider';
 import EcrireAvecMessagerie from './EcrireAvecMessagerie';
@@ -556,6 +556,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder={t('pro.participants.search', 'Rechercher un participant...')}
+                aria-label={t('pro.participants.search', 'Rechercher un participant...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="ps-10"
@@ -563,7 +564,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
             </div>
           </div>
           <Select value={filterStatut} onValueChange={setFilterStatut}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-[150px]" aria-label={t('pro.participants.filtreStatut', 'Statut')}>
               <SelectValue placeholder={t('pro.participants.filtreStatut', 'Statut')} />
             </SelectTrigger>
             <SelectContent>
@@ -574,7 +575,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
             </SelectContent>
           </Select>
           <Select value={filterRole} onValueChange={setFilterRole}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-[150px]" aria-label={t('pro.participants.filtreRole', 'Rôle')}>
               <SelectValue placeholder={t('pro.participants.filtreRole', 'Rôle')} />
             </SelectTrigger>
             <SelectContent>
@@ -614,12 +615,19 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
           </Button>
           {/* Message libre envoyé depuis la messagerie de l'organisateur (sans quota du site) */}
           {/* Adresses des personnes affichées (statut, rôle et recherche de l'écran, 2026-12-11) */}
-          <EcrireAvecMessagerie participants={filteredParticipants} evenementNom={evenementNom} statut={filterStatut} />
+          <EcrireAvecMessagerie
+            participants={filteredParticipants}
+            evenementNom={evenementNom}
+            statut={filterStatut}
+            libelleFiltre={filterStatut !== 'all' ? libelleStatut(filterStatut, t) : undefined}
+            filtreActif={filterStatut !== 'all' || filterRole !== 'all' || !!searchQuery}
+          />
         </div>
         <MessageParticipantsDialog
           evenementId={evenementId}
           ouvert={messageOuvert}
           onFermer={() => setMessageOuvert(false)}
+          cibleInitiale={cibleDuFiltre(filterStatut)}
         />
         <ConfirmDialog
           open={relanceOuverte}

@@ -26,9 +26,13 @@ interface Props {
   evenementNom: string;
   /** Filtre de statut de l'écran (ex. « confirme », acceptées d'avance comprises) : seulement ces personnes */
   statut?: string;
+  /** Nom du statut filtré, montré sur les boutons (« Copier les adresses : Confirmé (12) », audit V14 A4) */
+  libelleFiltre?: string;
+  /** Un filtre de l'écran est choisi : sans adresse, les boutons restent visibles et grisés (audit V14 A5) */
+  filtreActif?: boolean;
 }
 
-const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom, statut }) => {
+const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom, statut, libelleFiltre, filtreActif }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [copie, setCopie] = useState(false);
@@ -38,7 +42,16 @@ const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom, sta
     .map((p) => (p.User?.email || '').trim())
     .filter((e) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(e)))), [participants, statut]);
 
-  if (!adresses.length) return null;
+  if (!adresses.length) {
+    // Filtre sans personne à qui écrire : le bouton reste, grisé, avec la raison (avant : il disparaissait)
+    if (!filtreActif) return null;
+    return (
+      <Button variant="outline" disabled title={t('pro.participants.messagerie.personne', 'Personne à qui écrire avec ce filtre')}>
+        <Mail className="h-4 w-4 me-2" aria-hidden="true" />
+        {t('pro.participants.messagerie.personne', 'Personne à qui écrire avec ce filtre')}
+      </Button>
+    );
+  }
 
   const sujet = encodeURIComponent(evenementNom || '');
   const lien = `mailto:?bcc=${adresses.map(encodeURIComponent).join(',')}&subject=${sujet}`;
@@ -64,13 +77,17 @@ const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom, sta
         <Button variant="outline" asChild>
           <a href={lien}>
             <Mail className="h-4 w-4 me-2" aria-hidden="true" />
-            {t('pro.participants.messagerie.ouvrir', 'Écrire avec ma messagerie ({{count}})', { count: adresses.length })}
+            {libelleFiltre
+              ? t('pro.participants.messagerie.ouvrirFiltre', 'Écrire avec ma messagerie : {{statut}} ({{count}})', { count: adresses.length, statut: libelleFiltre })
+              : t('pro.participants.messagerie.ouvrir', 'Écrire avec ma messagerie ({{count}})', { count: adresses.length })}
           </a>
         </Button>
       )}
       <Button variant="outline" onClick={copier}>
         {copie ? <Check className="h-4 w-4 me-2" aria-hidden="true" /> : <Copy className="h-4 w-4 me-2" aria-hidden="true" />}
-        {t('pro.participants.messagerie.copier', 'Copier les adresses ({{count}})', { count: adresses.length })}
+        {libelleFiltre
+          ? t('pro.participants.messagerie.copierFiltre', 'Copier les adresses : {{statut}} ({{count}})', { count: adresses.length, statut: libelleFiltre })
+          : t('pro.participants.messagerie.copier', 'Copier les adresses ({{count}})', { count: adresses.length })}
       </Button>
     </>
   );

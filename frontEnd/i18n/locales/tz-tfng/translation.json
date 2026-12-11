@@ -3411,7 +3411,12 @@
         "de": "ⴰⵎⴰⵖⵏⵓ ⵏ {{nom}}",
         "choisir": "ⴰⵔⴰ ⵢⴻⵜⵜⵡⴰⴼⴻⵔⵏⴻⵏ"
       },
-      "partielle": "ⵜⵉⵍⵉⵏ ⵜⴰⵎⴻⵛⵟⵓⵃⵜ"
+      "partielle": "ⵜⵉⵍⵉⵏ ⵜⴰⵎⴻⵛⵟⵓⵃⵜ",
+      "messagerie": {
+        "personne": "ⵓⵍⴰⵛ ⵡⵉⵏ ⴰⵔⴰ ⵢⴻⵜⵜⵡⴰⵔⵓ ⵙ ⵓⴼⵔⴰⵏ-ⴰ",
+        "ouvrirFiltre": "ⴰⵔⵓ ⵙ ⵢⵉⵎⴰⵢⵍ-ⵉⵡ: {{statut}} ({{count}})",
+        "copierFiltre": "ⵏⵖⴻⵍ ⵜⴰⵏⵙⵉⵡⵉⵏ: {{statut}} ({{count}})"
+      }
     }
   },
   "gestion": {

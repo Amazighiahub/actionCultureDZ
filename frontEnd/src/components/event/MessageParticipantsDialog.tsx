@@ -53,9 +53,15 @@ interface Props {
   evenementId: number;
   ouvert: boolean;
   onFermer: () => void;
+  /** Cible choisie à l'ouverture, d'après le filtre de l'écran (audit V14 A7) */
+  cibleInitiale?: Cible;
 }
 
-const MessageParticipantsDialog: React.FC<Props> = ({ evenementId, ouvert, onFermer }) => {
+/** Filtre « Statut » de l'écran des participants → cible de l'envoi par Tala DZ */
+export const cibleDuFiltre = (filtre: string): Cible =>
+  (filtre === 'confirme' ? 'confirme' : filtre === 'inscrit' ? 'en_attente' : 'tous');
+
+const MessageParticipantsDialog: React.FC<Props> = ({ evenementId, ouvert, onFermer, cibleInitiale }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { formatDate } = useFormatDate();
@@ -88,6 +94,11 @@ const MessageParticipantsDialog: React.FC<Props> = ({ evenementId, ouvert, onFer
   useEffect(() => {
     if (ouvert) charger();
   }, [ouvert, evenementId]);
+
+  // À l'ouverture, même cible que le filtre de l'écran (sauf brouillon retrouvé, qui garde la sienne)
+  useEffect(() => {
+    if (ouvert && !restauree && cibleInitiale) setCible(cibleInitiale);
+  }, [ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const changer = (cle: keyof typeof VIDE) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setChamps(c => ({ ...c, [cle]: e.target.value }));

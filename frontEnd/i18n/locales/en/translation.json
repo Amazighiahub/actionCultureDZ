@@ -4185,7 +4185,10 @@
         "copier": "Copy addresses ({{count}})",
         "copiees": "{{count}} address(es) copied",
         "collez": "Open your mailbox and paste them in “Bcc”, never in “To”: everyone would see the others’ addresses.",
-        "copieImpossible": "Copy failed: select the addresses by hand."
+        "copieImpossible": "Copy failed: select the addresses by hand.",
+        "personne": "No one to write to with this filter",
+        "ouvrirFiltre": "Write with my e-mail: {{statut}} ({{count}})",
+        "copierFiltre": "Copy addresses: {{statut}} ({{count}})"
       },
       "filtreStatut": "Status",
       "filtreRole": "Role",

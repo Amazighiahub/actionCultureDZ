@@ -3411,7 +3411,12 @@
         "de": "Amaɣnu n {{nom}}",
         "choisir": "Ara yettwafernen"
       },
-      "partielle": "tilin tamecṭuḥt"
+      "partielle": "tilin tamecṭuḥt",
+      "messagerie": {
+        "personne": "Ulac win ara yettwaru s ufran-a",
+        "ouvrirFiltre": "Aru s yimayl-iw: {{statut}} ({{count}})",
+        "copierFiltre": "Nɣel tansiwin: {{statut}} ({{count}})"
+      }
     }
   },
   "gestion": {
