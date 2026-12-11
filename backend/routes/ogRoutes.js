@@ -512,6 +512,8 @@ const initOgRoutes = (models) => {
     async services(id) {
       const s = await models.Service.findByPk(id, { attributes: ['id', 'nom', 'description', 'photo_url', 'statut', 'id_user'] });
       if (!s || (s.statut !== 'valide' && s.id_user !== null)) return null;
+      // Audit V14 S5 : professionnel suspendu ou banni → pas d'aperçu non plus
+      if (s.id_user !== null && !(await require('../utils/servicesVisibles').proprietaireVisible(models, s.id_user))) return null;
       return {
         title: text(s.nom), description: summary(s.description) || undefined, image: s.photo_url, type: 'place',
         path: servicePath(s.id, s.nom),

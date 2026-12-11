@@ -92,7 +92,10 @@ class ServiceController extends BaseController {
       const service = await this.serviceService.findWithFullDetails(parseInt(req.params.id));
       // Service en attente ou rejeté : visible seulement par son propriétaire et la modération
       const raw = service?._raw || service;
-      if (raw && raw.statut !== 'valide' && !this._canSeeUnpublished(req, raw.id_user)) {
+      // Audit V14 S5 : professionnel suspendu ou banni → sa fiche est cachée aussi
+      const visible = raw && raw.statut === 'valide'
+        && await require('../utils/servicesVisibles').proprietaireVisible(container.models, raw.id_user);
+      if (raw && !visible && !this._canSeeUnpublished(req, raw.id_user)) {
         return res.status(404).json({ success: false, error: req.t('common.notFound') });
       }
       const notes = await this._notes([raw.id]);

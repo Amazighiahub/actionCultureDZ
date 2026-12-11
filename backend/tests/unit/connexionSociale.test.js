@@ -7,7 +7,7 @@
  * - identifiants Google / Facebook jamais renvoyés (DTO, portée par défaut) ; colonnes migration = modèle.
  */
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'secret-de-test';
-jest.mock('../../services/emailService', () => ({}));
+jest.mock('../../services/emailService', () => ({ sendCompteRelie: jest.fn(async () => ({ success: true })) }));
 jest.mock('../../utils/sessionCache', () => ({ invalidateUserSession: jest.fn(async () => {}), noterSessionsCoupees: jest.fn(async () => {}) }));
 
 const crypto = require('crypto');
@@ -26,7 +26,7 @@ const reponse = (corps, status = 200, entetes = {}) => ({
   ok: status < 400, status, json: async () => corps, headers: { get: (k) => entetes[k.toLowerCase()] || null },
 });
 const jetonGoogle = (charge = {}, { cle = privateKey, kid = 'k1' } = {}) => jwt.sign(
-  { sub: '1234567890', email: 'Amel@Example.com', email_verified: true, given_name: 'Amel', family_name: 'B', ...charge },
+  { sub: '1234567890', email: 'Amel@Gmail.com', email_verified: true, given_name: 'Amel', family_name: 'B', ...charge },
   cle, { algorithm: 'RS256', keyid: kid, audience: CLIENT, issuer: 'https://accounts.google.com', expiresIn: '5m' },
 );
 
@@ -44,7 +44,7 @@ beforeEach(() => {
 describe('vérification Google', () => {
   test('jeton valide : profil, adresse en minuscules et certifiée', async () => {
     const p = await sociale.verifierJeton('google', jetonGoogle());
-    expect(p).toEqual({ fournisseur: 'google', id: '1234567890', email: 'amel@example.com', emailVerifie: true, prenom: 'Amel', nom: 'B' });
+    expect(p).toEqual({ fournisseur: 'google', id: '1234567890', email: 'amel@gmail.com', emailVerifie: true, prenom: 'Amel', nom: 'B' });
   });
   test('refus : autre destinataire, signé par une autre clé, expiré, autre émetteur', async () => {
     const autreClient = jwt.sign({ sub: '1' }, privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'autre-site', issuer: 'accounts.google.com' });
@@ -62,6 +62,46 @@ describe('vérification Google', () => {
   });
   test('adresse non certifiée par Google : emailVerifie faux', async () => {
     expect((await sociale.verifierJeton('google', jetonGoogle({ email_verified: false }))).emailVerifie).toBe(false);
+  });
+  test('audit V14 S1 : Google ne certifie que ses adresses (@gmail.com, @googlemail.com, domaine Workspace « hd »)', async () => {
+    const certifie = async (charge) => (await sociale.verifierJeton('google', jetonGoogle(charge))).emailVerifie;
+    // Adresse d'entreprise sans « hd » : vérifiée un jour par Google, mais a pu changer de propriétaire
+    expect(await certifie({ email: 'contact@galerie-x.dz' })).toBe(false);
+    expect(await certifie({ email: 'contact@galerie-x.dz', hd: 'autre.dz' })).toBe(false);
+    expect(await certifie({ email: 'x@gmail.com.pirate.dz' })).toBe(false);
+    expect(await certifie({ email: 'contact@galerie-x.dz', hd: 'galerie-x.dz' })).toBe(true);
+    expect(await certifie({ email: 'amel@googlemail.com' })).toBe(true);
+    expect(await certifie({ email: 'amel@gmail.com', email_verified: 'true' })).toBe(true);
+  });
+  test('audit V14 S2 : clé inconnue (faux jeton) → clés de Google rechargées une fois par minute au plus', async () => {
+    let maintenant = 1_000_000_000_000;
+    const horloge = jest.spyOn(Date, 'now').mockImplementation(() => maintenant);
+    try {
+      await sociale.verifierJeton('google', jetonGoogle());
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      for (let i = 0; i < 5; i++) {
+        await expect(sociale.verifierJeton('google', jetonGoogle({}, { kid: `invente-${i}` }))).rejects.toMatchObject({ statusCode: 401 });
+      }
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      maintenant += 61 * 1000;
+      await expect(sociale.verifierJeton('google', jetonGoogle({}, { kid: 'invente' }))).rejects.toMatchObject({ statusCode: 401 });
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      // Le vrai jeton passe toujours, sans nouvel appel
+      await sociale.verifierJeton('google', jetonGoogle());
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      horloge.mockRestore();
+    }
+  });
+  test('audit V14 S2 : demandes simultanées → un seul téléchargement des clés', async () => {
+    await Promise.all([1, 2, 3].map(() => sociale.verifierJeton('google', jetonGoogle())));
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+  test('audit V14 S2 : Google ne répond pas → pas de nouvel essai avant une minute', async () => {
+    global.fetch = jest.fn(async () => { throw new Error('panne'); });
+    await expect(sociale.verifierJeton('google', jetonGoogle())).rejects.toMatchObject({ statusCode: 503 });
+    await expect(sociale.verifierJeton('google', jetonGoogle())).rejects.toMatchObject({ statusCode: 503 });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
   test('sans réglage : fournisseur inactif, bouton caché', async () => {
     delete process.env.GOOGLE_CLIENT_ID;
@@ -89,6 +129,12 @@ describe('vérification Facebook', () => {
   test('jeton valide pour notre application : profil, adresse NON certifiée', async () => {
     brancher();
     expect(await sociale.verifierJeton('facebook', JETON)).toEqual({ fournisseur: 'facebook', id: '99', email: 'n@example.com', emailVerifie: false, prenom: 'Nadia', nom: 'K' });
+  });
+  test('audit V14 S2 : jeton de forme impossible → refusé sans appeler Facebook', async () => {
+    brancher();
+    await expect(sociale.verifierJeton('facebook', `${JETON}<script>`)).rejects.toMatchObject({ statusCode: 401 });
+    await expect(sociale.verifierJeton('facebook', `${JETON} x`)).rejects.toMatchObject({ statusCode: 401 });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
   test('jeton émis pour une autre application, ou invalide : refusé', async () => {
     brancher({ appId: '222' });
@@ -131,6 +177,16 @@ describe('règles du compte', () => {
     expect(u.update).toHaveBeenCalledWith({ google_id: 'g1' });
     expect(service.models.SessionConnexion.couper).not.toHaveBeenCalled();
     expect(r).toMatchObject({ token: 't', nouveau: false });
+    // Audit V14 S1 : la personne est prévenue par e-mail de toute liaison
+    expect(require('../../services/emailService').sendCompteRelie).toHaveBeenCalledWith(u, 'google');
+  });
+  test('audit V14 S1 : connexion d’un compte DÉJÀ relié → pas d’e-mail de liaison', async () => {
+    const emailService = require('../../services/emailService');
+    emailService.sendCompteRelie.mockClear();
+    const u = compte({ email_verifie: true, google_id: 'g1' });
+    const { service } = fabriquer({ parFournisseur: u });
+    await service.connexionSociale(GOOGLE);
+    expect(emailService.sendCompteRelie).not.toHaveBeenCalled();
   });
   test('compte JAMAIS vérifié (créé d’avance par un tiers ?) : repris par Google — ancien mot de passe et connexions coupés (audit V13)', async () => {
     const u = compte({ password: 'hash-du-tiers', facebook_id: 'fb-du-tiers' });

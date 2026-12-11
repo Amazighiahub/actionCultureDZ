@@ -77,8 +77,39 @@ describe('Création et décision', () => {
 });
 
 describe('Visibilité publique', () => {
-  it('services validés, ou équipements d’un site (sans propriétaire)', () => {
-    expect(whereServicesVisibles()).toEqual({ [Op.or]: [{ statut: 'valide' }, { id_user: null }] });
+  it('services validés d’un professionnel ACTIF, ou équipements d’un site (sans propriétaire)', () => {
+    const w = whereServicesVisibles();
+    expect(w[Op.or][0]).toEqual({ id_user: null });
+    const [valide, actif] = w[Op.or][1][Op.and];
+    expect(valide).toEqual({ statut: 'valide' });
+    expect(actif.id_user[Op.in].val).toMatch(/statut = 'actif'/);
+  });
+
+  // Audit V14 S5 : le téléphone d'un professionnel suspendu ou banni n'est plus donné aux visiteurs
+  it('audit V14 S5 : toutes les lectures publiques passent par la règle commune', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const lire = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+    const { whereServicesValides, sqlProprietaireActif } = require('../../utils/servicesVisibles');
+    const v = whereServicesValides()[Op.and];
+    expect(v[0]).toEqual({ statut: 'valide' });
+    expect(v[1][Op.or][0]).toEqual({ id_user: null });
+    expect(sqlProprietaireActif('s')).toMatch(/s\.id_user IS NULL OR s\.id_user IN \(SELECT .*statut = 'actif'\)/);
+    // Plus aucun « statut: 'valide' » seul dans une lecture du dépôt (annuaire, recherche, listes) ;
+    // le chiffre de l'administration (this.count) compte tous les services validés
+    expect(lire('repositories/serviceRepository.js')).not.toMatch(/(where|additionalWhere):\s*\{[^}]*statut:\s*'valide'/);
+    expect(lire('services/patrimoine/proximite.js')).toMatch(/sqlProprietaireActif\('s'\)/);
+    expect(lire('controllers/serviceController.js')).toMatch(/proprietaireVisible\(/);
+    expect(lire('routes/ogRoutes.js')).toMatch(/proprietaireVisible\(/);
+    expect(lire('routes/sitemapRoutes.js')).toMatch(/whereServicesVisibles\(\)/);
+  });
+
+  it('audit V14 S5 : fiche d’un service — propriétaire actif ou absent seulement', async () => {
+    const { proprietaireVisible } = require('../../utils/servicesVisibles');
+    const models = { User: { count: jest.fn(async ({ where }) => (where.id_user === 5 && where.statut === 'actif' ? 1 : 0)) } };
+    expect(await proprietaireVisible(models, null)).toBe(true);
+    expect(await proprietaireVisible(models, 5)).toBe(true);
+    expect(await proprietaireVisible(models, 6)).toBe(false);
   });
 });
 

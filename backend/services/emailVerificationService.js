@@ -298,10 +298,10 @@ class EmailVerificationService {
     const bcrypt = require('bcrypt');
     const rounds = parseInt(process.env.BCRYPT_ROUNDS) || 12;
     const hashedPassword = await bcrypt.hash(newPassword, rounds);
-    // Adresse jamais vérifiée : un compte Google / Facebook relié avant cette preuve a pu être relié par
-    // quelqu'un d'autre (Facebook ne certifie pas l'adresse) ; la personne qui prouve qu'elle reçoit les
-    // e-mails reprend le compte seule (audit V13)
-    const liaisonsNonProuvees = result.user.email_verifie ? {} : { google_id: null, facebook_id: null };
+    // La personne qui prouve qu'elle reçoit les e-mails reprend le compte seule : Google et Facebook sont
+    // détachés, même si l'adresse était déjà vérifiée (audit V13, puis V14 S1 : l'e-mail « Connexion avec
+    // Google ajoutée » renvoie ici si ce n'est pas elle). Elle les relie de nouveau en se connectant avec eux.
+    const liaisonsNonProuvees = { google_id: null, facebook_id: null };
 
     // Nouveau mot de passe => toutes les sessions existantes sont coupées :
     // refresh token effacé (plus de renouvellement) et cache de session invalidé.

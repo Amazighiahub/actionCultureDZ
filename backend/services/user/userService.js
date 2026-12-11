@@ -182,7 +182,7 @@ class UserService extends BaseService {
    * (services/auth/connexionSociale.js). Règles de sécurité :
    * - compte déjà relié à cet identifiant : connexion ;
    * - sinon, compte existant avec la même adresse : relié SEULEMENT si le fournisseur certifie l'adresse
-   *   (Google « email_verified ») ; Facebook ne le certifie pas → il faut se connecter avec le mot de passe ;
+   *   (Google : @gmail.com ou domaine Workspace) et un e-mail l'annonce à la personne ; Facebook ne le certifie pas → il faut se connecter avec le mot de passe ;
    * - comptes de l'équipe (administration, modération) : jamais par Google / Facebook, mot de passe seulement ;
    * - nouveau compte : visiteur, après acceptation des conditions et attestation de l'âge minimum ; adresse non
    *   certifiée (Facebook) → e-mail de vérification, connexion après le clic, comme une inscription classique.
@@ -245,6 +245,12 @@ class UserService extends BaseService {
         await user.update({ ...maj, [colonne]: profil.id });
       } else if (Object.keys(maj).length) {
         await user.update(maj);
+      }
+      // Toute liaison est annoncée à l'adresse du compte : si ce n'est pas la personne, elle reprend la main
+      // avec « Mot de passe oublié », qui détache Google et Facebook (audit V14 S1). Jamais bloquant.
+      if (relier) {
+        require('../emailService').sendCompteRelie(user, profil.fournisseur)
+          .catch(err => this.logger.error('E-mail de liaison non envoyé:', err.message));
       }
       return { ...(await this._ouvrirSession(user)), nouveau: false };
     }

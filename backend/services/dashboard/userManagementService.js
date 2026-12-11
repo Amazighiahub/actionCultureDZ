@@ -542,7 +542,9 @@ class DashboardUserManagementService {
 
     const updateData = { statut: valide ? 'actif' : 'rejete', date_validation: new Date(), id_user_validate: validateur_id };
     if (!valide && raison) updateData.raison_rejet = raison;
-    await this.userRepo.update(userId, updateData);
+    // Écriture sous condition : deux administrateurs en même temps, un seul décide (audit V14 S3)
+    const [traites] = await this.userRepo.updateMany({ id_user: userId, statut: 'en_attente_validation' }, updateData);
+    if (!traites) throw erreurHttp('Cet utilisateur vient d’être traité par un autre administrateur', 409);
     await this._invalidateUserCache(userId);
     await user.reload();
 
@@ -597,15 +599,21 @@ class DashboardUserManagementService {
     if (valide && (!REGISTRABLE_TYPE_USER_IDS.has(nouveau) || nouveau === TYPE_USER_IDS.VISITEUR)) throw erreurHttp('Métier demandé invalide', 400);
 
     const fin = { demande_pro_type: null, demande_pro_le: null };
+    // Écriture sous condition (demande toujours ouverte) : si deux administrateurs décident en même temps,
+    // le second reçoit « déjà traitée », sans rien écrire ni prévenir la personne (audit V14 S3)
+    const ouverte = { id_user: userId, id_type_user: TYPE_USER_IDS.VISITEUR, statut: 'actif', demande_pro_le: { [Op.ne]: null } };
+    const dejaTraitee = () => erreurHttp('Cette demande vient d’être traitée par un autre administrateur', 409);
     if (valide) {
       await this.userRepo.withTransaction(async (transaction) => {
-        await this.userRepo.update(userId, { ...fin, id_type_user: nouveau, statut: 'actif', date_validation: new Date(), id_user_validate: validateur_id, raison_rejet: null }, { transaction });
+        const [traites] = await this.userRepo.updateMany(ouverte, { ...fin, id_type_user: nouveau, statut: 'actif', date_validation: new Date(), id_user_validate: validateur_id, raison_rejet: null }, { transaction });
+        if (!traites) throw dejaTraitee();
         await this._rolesDuType(userId, true, transaction);
       });
     } else {
       // Refus sans raison : raison vide (pas null), pour que la page dise quand même que la demande n'a pas
       // été acceptée (audit V14 M13)
-      await this.userRepo.update(userId, { ...fin, raison_rejet: raison || '' });
+      const [traites] = await this.userRepo.updateMany(ouverte, { ...fin, raison_rejet: raison || '' });
+      if (!traites) throw dejaTraitee();
     }
     await this._invalidateUserCache(userId);
     logger.info('Demande professionnelle traitée', { action: 'DEMANDE_PRO', targetUserId: userId, valide: !!valide, type: nouveau, adminId: validateur_id });

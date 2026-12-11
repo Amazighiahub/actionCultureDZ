@@ -99,7 +99,9 @@ async function deposer(models, notificationService, idUser, data = {}, lang = 'f
     }
   }
 
-  await u.update({
+  // Écriture sous condition (aucune demande en cours) : deux envois simultanés n'en font qu'une, et
+  // l'équipe n'est prévenue qu'une fois (audit V14 S4)
+  const [ecrites] = await models.User.update({
     biographie: mergeTranslations(u.biographie, { [String(lang).split('-')[0] || 'fr']: bio }),
     telephone,
     site_web: siteWeb || null,
@@ -108,7 +110,8 @@ async function deposer(models, notificationService, idUser, data = {}, lang = 'f
     demande_pro_type: type,
     demande_pro_le: new Date(),
     raison_rejet: null,
-  });
+  }, { where: { id_user: idUser, id_type_user: TYPE_USER_IDS.VISITEUR, statut: 'actif', demande_pro_le: null } });
+  if (!ecrites) throw erreurHttp('Votre demande est déjà envoyée : l’équipe vous répondra bientôt', 409, 'DEMANDE_EN_COURS');
 
   // L'équipe est prévenue (une notification manquée n'annule jamais la demande)
   const nom = `${texteLisible(u.prenom)} ${texteLisible(u.nom)}`.trim();

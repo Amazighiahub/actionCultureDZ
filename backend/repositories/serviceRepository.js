@@ -7,6 +7,7 @@ const BaseRepository = require('./baseRepository');
 const { PUBLIC_USER_ATTRIBUTES } = require('../constants/publicAttributes');
 const { Op } = require('sequelize');
 const { conditionRecherche } = require('../utils/multiLangSearchBuilder');
+const { whereServicesValides } = require('../utils/servicesVisibles');
 
 class ServiceRepository extends BaseRepository {
   constructor(models) {
@@ -45,7 +46,8 @@ class ServiceRepository extends BaseRepository {
    */
   async findValidated(options = {}) {
     const { page = 1, limit = 20, type, lieuId } = options;
-    const where = { statut: 'valide' };
+    // Audit V14 S5 : propriétaire actif seulement (règle commune utils/servicesVisibles)
+    const where = whereServicesValides();
     if (type) where.type_service = type;
     if (lieuId) where.id_lieu = parseInt(lieuId);
 
@@ -74,7 +76,7 @@ class ServiceRepository extends BaseRepository {
       });
     }
     if (User) include.push({ model: User, as: 'Professionnel', attributes: PUBLIC_USER_ATTRIBUTES, required: false });
-    return this.model.findAll({ where: { statut: 'valide' }, include, order: [['createdAt', 'DESC']], limit: 500 });
+    return this.model.findAll({ where: whereServicesValides(), include, order: [['createdAt', 'DESC']], limit: 500 });
   }
 
   /**
@@ -89,7 +91,7 @@ class ServiceRepository extends BaseRepository {
         include: [{ model: Daira, required: false, attributes: ['id_daira'],
           include: [{ model: Wilaya, required: false, attributes: ['id_wilaya', 'nom', 'wilaya_name_ascii'] }] }] }]
     }] : [];
-    const lignes = await this.model.findAll({ where: { statut: 'valide' }, attributes: ['id', 'type_service'], include });
+    const lignes = await this.model.findAll({ where: whereServicesValides(), attributes: ['id', 'type_service'], include });
     return lignes.map((s) => {
       const p = s.get({ plain: true });
       return { id: p.id, type_service: p.type_service, wilaya: p.Lieu?.Commune?.Daira?.Wilaya || null };
@@ -131,7 +133,7 @@ class ServiceRepository extends BaseRepository {
   async findByLieu(lieuId, options = {}) {
     return this.findAll({
       ...options,
-      where: { ...options.where, id_lieu: parseInt(lieuId), statut: 'valide' },
+      where: { ...options.where, id_lieu: parseInt(lieuId), ...whereServicesValides() },
       include: this._defaultIncludes(),
       order: [['createdAt', 'DESC']]
     });
@@ -156,7 +158,7 @@ class ServiceRepository extends BaseRepository {
     // Recherche publique : services validés uniquement
     return this.search(query, ['nom', 'description'], {
       ...options,
-      additionalWhere: { ...options.additionalWhere, statut: 'valide' },
+      additionalWhere: { ...options.additionalWhere, ...whereServicesValides() },
       include: this._defaultIncludes(),
       // Les services ont createdAt (timestamps Sequelize), pas date_creation : le tri par défaut de
       // findAll faisait échouer la recherche (« Unknown column 'Service.date_creation' », erreur 500)

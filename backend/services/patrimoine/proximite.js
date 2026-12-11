@@ -14,6 +14,8 @@ const { texteLisible } = require('../../helpers/i18n');
 const AppError = require('../../utils/appError');
 const { finSql } = require('../../helpers/finEvenement');
 const { EVENEMENT_OUVERT } = require('../../constants/statuts');
+// Audit V14 S5 : téléphone et WhatsApp d'un pro suspendu ou banni jamais donnés aux visiteurs
+const { sqlProprietaireActif } = require('../../utils/servicesVisibles');
 
 const RAYON_MAX_KM = 200;
 const LIMITE_MAX = 50;
@@ -142,6 +144,7 @@ async function servicesProches(sequelize, { lat, lng, rayonKm, limite }, lang = 
     FROM services s
     LEFT JOIN lieu l ON l.id_lieu = s.id_lieu
     WHERE s.statut = 'valide'
+      AND ${sqlProprietaireActif('s')}
       AND ${sLat} BETWEEN :latMin AND :latMax
       AND ${sLng} BETWEEN :lngMin AND :lngMax
     HAVING distance_km <= :rayon

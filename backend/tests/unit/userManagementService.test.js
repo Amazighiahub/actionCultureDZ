@@ -266,23 +266,32 @@ describe('DashboardUserManagementService', () => {
     it('should validate user and create notification', async () => {
       const mockUser = { id_user: 1, id_type_user: 2, statut: 'en_attente_validation', nom: 'A', prenom: 'B', email: 'a@b.c', reload: jest.fn() };
       mockUserRepo.findById.mockResolvedValue(mockUser);
-      mockUserRepo.update.mockResolvedValue(true);
+      mockUserRepo.updateMany.mockResolvedValue([1]);
 
       const result = await service.validateUserAction(1, { valide: true, validateur_id: 2 });
 
-      expect(mockUserRepo.update).toHaveBeenCalledWith(1, expect.objectContaining({ statut: 'actif' }));
+      expect(mockUserRepo.updateMany).toHaveBeenCalledWith({ id_user: 1, statut: 'en_attente_validation' }, expect.objectContaining({ statut: 'actif' }));
       expect(mockModels.Notification.create).toHaveBeenCalledWith(expect.objectContaining({ type_notification: 'validation_compte' }));
       expect(result.success).toBe(true);
+    });
+
+    it('audit V14 S3 : déjà traité par un autre administrateur entre-temps → 409, personne n’est prévenu', async () => {
+      const mockUser = { id_user: 1, id_type_user: 2, statut: 'en_attente_validation', nom: 'A', prenom: 'B', email: 'a@b.c', reload: jest.fn() };
+      mockUserRepo.findById.mockResolvedValue(mockUser);
+      mockUserRepo.updateMany.mockResolvedValue([0]);
+      mockModels.Notification.create.mockClear();
+      await expect(service.validateUserAction(1, { valide: true, validateur_id: 2 })).rejects.toMatchObject({ statusCode: 409 });
+      expect(mockModels.Notification.create).not.toHaveBeenCalled();
     });
 
     it('should reject user with reason', async () => {
       const mockUser = { id_user: 1, id_type_user: 2, statut: 'en_attente_validation', nom: 'A', prenom: 'B', email: 'a@b.c', reload: jest.fn() };
       mockUserRepo.findById.mockResolvedValue(mockUser);
-      mockUserRepo.update.mockResolvedValue(true);
+      mockUserRepo.updateMany.mockResolvedValue([1]);
 
       const result = await service.validateUserAction(1, { valide: false, validateur_id: 2, raison: 'Documents manquants' });
 
-      expect(mockUserRepo.update).toHaveBeenCalledWith(1, expect.objectContaining({ statut: 'rejete', raison_rejet: 'Documents manquants' }));
+      expect(mockUserRepo.updateMany).toHaveBeenCalledWith({ id_user: 1, statut: 'en_attente_validation' }, expect.objectContaining({ statut: 'rejete', raison_rejet: 'Documents manquants' }));
       expect(mockModels.Notification.create).toHaveBeenCalledWith(expect.objectContaining({ type_notification: 'message_admin' }));
       expect(result.message).toContain('rejeté');
     });

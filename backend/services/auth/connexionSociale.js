@@ -46,23 +46,57 @@ async function lireJson(url, options = {}) {
   return { ok: rep.ok, status: rep.status, corps, cacheControl: rep.headers.get('cache-control') || '' };
 }
 
-// Clés publiques de Google, gardées le temps indiqué par Google (max-age), une heure au plus
+// Clés publiques de Google, gardées le temps indiqué par Google (max-age), une heure au plus.
+// Un faux jeton (« kid » inventé) ne déclenche plus un appel à Google à chaque fois (audit V14 S2) :
+// un téléchargement par minute au plus, partagé par les demandes simultanées.
+const PAUSE_TELECHARGEMENT_MS = 60 * 1000;
 let cles = { parKid: new Map(), expire: 0 };
-async function cleGoogle(kid, { forcer = false } = {}) {
-  if (forcer || Date.now() > cles.expire || !cles.parKid.has(kid)) {
-    const { ok, corps, cacheControl } = await lireJson(CERTS_GOOGLE);
-    if (!ok || !Array.isArray(corps?.keys)) throw indisponible();
-    const parKid = new Map();
-    for (const k of corps.keys) {
-      try { parKid.set(k.kid, crypto.createPublicKey({ key: k, format: 'jwk' })); } catch { /* clé illisible ignorée */ }
-    }
-    const age = Number(/max-age=(\d+)/.exec(cacheControl)?.[1]) || 3600;
-    cles = { parKid, expire: Date.now() + Math.min(age, 3600) * 1000 };
+let dernierEssai = 0;
+let enCours = null;
+
+function telechargerCles() {
+  if (!enCours) {
+    dernierEssai = Date.now();
+    enCours = (async () => {
+      const { ok, corps, cacheControl } = await lireJson(CERTS_GOOGLE);
+      if (!ok || !Array.isArray(corps?.keys)) throw indisponible();
+      const parKid = new Map();
+      for (const k of corps.keys) {
+        try { parKid.set(k.kid, crypto.createPublicKey({ key: k, format: 'jwk' })); } catch { /* clé illisible ignorée */ }
+      }
+      const age = Number(/max-age=(\d+)/.exec(cacheControl)?.[1]) || 3600;
+      cles = { parKid, expire: Date.now() + Math.min(age, 3600) * 1000 };
+    })().finally(() => { enCours = null; });
+  }
+  return enCours;
+}
+
+async function cleGoogle(kid) {
+  const perime = Date.now() > cles.expire;
+  if (perime || !cles.parKid.has(kid)) {
+    if (enCours) await enCours;
+    else if (Date.now() - dernierEssai >= PAUSE_TELECHARGEMENT_MS) await telechargerCles();
+    // Essai récent : clés périmées = Google n'a pas répondu, on ne réessaie pas tout de suite
+    else if (perime) throw indisponible();
   }
   return cles.parKid.get(kid) || null;
 }
 
 const texte = (v, max = 100) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/**
+ * Google ne fait autorité que sur ses propres adresses (audit V14 S1) : « email_verified » dit seulement que
+ * l'adresse a été vérifiée un jour, à la création du compte Google. Une adresse d'entreprise ou d'un autre
+ * fournisseur a pu changer de propriétaire depuis (ancien salarié, domaine racheté). Certifiée seulement si :
+ * - @gmail.com ou @googlemail.com ;
+ * - ou domaine géré par Google Workspace : le jeton porte alors « hd », égal au domaine de l'adresse.
+ */
+function adresseCertifieeParGoogle(email, p) {
+  if (!email || !(p.email_verified === true || p.email_verified === 'true')) return false;
+  const domaine = email.slice(email.lastIndexOf('@') + 1);
+  if (domaine === 'gmail.com' || domaine === 'googlemail.com') return true;
+  return typeof p.hd === 'string' && p.hd.toLowerCase() === domaine;
+}
 
 /** Google : jeton d'identité → profil vérifié */
 async function verifierGoogle(jeton) {
@@ -79,12 +113,13 @@ async function verifierGoogle(jeton) {
     throw refus();
   }
   if (!p?.sub) throw refus();
+  const email = texte(p.email, 255).toLowerCase() || null;
   return {
     fournisseur: 'google',
     id: String(p.sub).slice(0, 64),
-    email: texte(p.email, 255).toLowerCase() || null,
-    // Seule une adresse confirmée par Google peut relier un compte existant ou être considérée vérifiée
-    emailVerifie: p.email_verified === true || p.email_verified === 'true',
+    email,
+    // Seule une adresse certifiée par Google peut relier un compte existant ou être considérée vérifiée
+    emailVerifie: adresseCertifieeParGoogle(email, p),
     prenom: texte(p.given_name) || texte(p.name),
     nom: texte(p.family_name),
   };
@@ -94,6 +129,8 @@ async function verifierGoogle(jeton) {
 async function verifierFacebook(jeton) {
   const { facebookId, facebookSecret } = reglages();
   if (!facebookId || !facebookSecret) throw AppError.badRequest('Connexion avec Facebook non disponible', 'FOURNISSEUR_INACTIF');
+  // Forme impossible pour un jeton Facebook : refus sans appeler Facebook (audit V14 S2)
+  if (!/^[A-Za-z0-9_.|-]+$/.test(jeton)) throw refus();
   const cleApp = `${facebookId}|${facebookSecret}`;
   const controle = await lireJson(`${GRAPH}/debug_token?${new URLSearchParams({ input_token: jeton, access_token: cleApp })}`);
   if (controle.status >= 500) throw indisponible();
@@ -122,6 +159,6 @@ async function verifierJeton(fournisseur, jeton) {
 }
 
 /** Pour les tests : oublier les clés gardées */
-function _viderCles() { cles = { parKid: new Map(), expire: 0 }; }
+function _viderCles() { cles = { parKid: new Map(), expire: 0 }; dernierEssai = 0; enCours = null; }
 
 module.exports = { verifierJeton, configPublique, COLONNES: { google: 'google_id', facebook: 'facebook_id' }, _viderCles };

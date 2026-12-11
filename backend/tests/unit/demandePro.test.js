@@ -19,7 +19,15 @@ const visiteur = (extra = {}) => {
   return u;
 };
 const modeles = (u, extra = {}) => ({
-  User: { findByPk: jest.fn(async () => u), findAll: jest.fn(async () => [{ id_user: 75 }]) },
+  // Écriture sous condition (audit V14 S4) : rien n'est écrit si une demande est déjà en cours
+  User: {
+    findByPk: jest.fn(async () => u), findAll: jest.fn(async () => [{ id_user: 75 }]),
+    update: jest.fn(async (v, { where }) => {
+      if (where.demande_pro_le !== null || u.demande_pro_le || u.statut !== where.statut || u.id_type_user !== where.id_type_user) return [0];
+      await u.update(v);
+      return [1];
+    }),
+  },
   Commune: { findByPk: jest.fn(async (id) => (id === 1601 ? { id_commune: 1601, Daira: { wilayaId: 16 } } : null)) },
   Daira: {},
   TypeUser: { findByPk: jest.fn(async () => ({ nom_type: { fr: 'Écrivain' } })) },
@@ -76,6 +84,12 @@ describe('décision de l’équipe', () => {
     const userRepo = {
       findById: jest.fn(async () => u),
       update: jest.fn(async (id, v) => Object.assign(u, v)),
+      // Écriture sous condition (audit V14 S3) : seulement si la demande est encore ouverte
+      updateMany: jest.fn(async (where, v) => {
+        if (u.id_type_user !== where.id_type_user || u.statut !== where.statut || !u.demande_pro_le) return [0];
+        Object.assign(u, v);
+        return [1];
+      }),
       withTransaction: (f) => f({}),
     };
     const roles = [];
@@ -116,6 +130,18 @@ describe('décision de l’équipe', () => {
     expect(await demandePro.etat(modeles(u), 8)).toMatchObject({ refusee: true, raison_refus: null });
     // Jamais refusée : rien à afficher
     expect(await demandePro.etat(modeles(visiteur()), 8)).toMatchObject({ refusee: false });
+  });
+
+  test('audit V14 S3 : deux administrateurs en même temps → le second reçoit « déjà traitée », la personne n’est prévenue qu’une fois', async () => {
+    const u = visiteur({ demande_pro_type: 2, demande_pro_le: new Date() });
+    const { service, models } = fabriquer(u);
+    // Le second a lu la demande AVANT que le premier ait écrit
+    const copie = { ...u };
+    service.userRepo.findById.mockResolvedValueOnce(u).mockResolvedValueOnce(copie);
+    await service.validateUserAction(8, { valide: true, validateur_id: 75 });
+    await expect(service.validateUserAction(8, { valide: false, validateur_id: 76 })).rejects.toMatchObject({ statusCode: 409 });
+    expect(u).toMatchObject({ id_type_user: 2, statut: 'actif', raison_rejet: null });
+    expect(models.Notification.create).toHaveBeenCalledTimes(1);
   });
 
   test('visiteur sans demande : toujours refusé comme avant', async () => {
@@ -165,4 +191,18 @@ describe('audit V14 (2026-12-11)', () => {
     expect(traduireTexteServeur(fr, 'en')).toMatch(/not accepted/);
     expect(traduireTexteServeur(`${fr} Raison : Présentation à compléter`, 'ar')).toMatch(/السبب: Présentation à compléter$/);
   });
+});
+
+test('audit V14 S4 : deux envois simultanés → une seule demande, l’équipe prévenue une fois', async () => {
+  const u = visiteur();
+  const m = modeles(u);
+  const notifications = { sendToUser: jest.fn(async () => true) };
+  // Les deux envois ont lu le compte AVANT la première écriture
+  const avant = { ...u };
+  m.User.findByPk.mockResolvedValue(avant);
+  await demandePro.deposer(m, notifications, 8, DEMANDE);
+  const prevenus = notifications.sendToUser.mock.calls.length;
+  await expect(demandePro.deposer(m, notifications, 8, DEMANDE)).rejects.toMatchObject({ statusCode: 409, code: 'DEMANDE_EN_COURS' });
+  expect(notifications.sendToUser).toHaveBeenCalledTimes(prevenus);
+  expect(m.User.update.mock.calls[1][1].where).toMatchObject({ id_user: 8, demande_pro_le: null, statut: 'actif' });
 });

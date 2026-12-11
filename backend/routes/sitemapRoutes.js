@@ -203,7 +203,7 @@ const initSitemapRoutes = (models) => {
           where: { statut: 'valide' }, attributes: ['id_organisation', 'nom'], limit: SITEMAP_LIMIT, raw: true
         })) : [],
         models.Service ? safeQuery('services', () => models.Service.findAll({
-          where: { [Op.or]: [{ statut: 'valide' }, { id_user: null }] }, attributes: ['id', 'nom'], limit: SITEMAP_LIMIT, raw: true
+          where: require('../utils/servicesVisibles').whereServicesVisibles(), attributes: ['id', 'nom'], limit: SITEMAP_LIMIT, raw: true
         })) : [],
         models.Intervenant ? safeQuery('personnalites', () => models.Intervenant.findAll({
           where: { actif: true }, attributes: ['id_intervenant', 'nom', 'prenom'], limit: SITEMAP_LIMIT, raw: true

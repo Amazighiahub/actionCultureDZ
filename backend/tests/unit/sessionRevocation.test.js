@@ -98,11 +98,12 @@ describe('liaisons non prouvées et connexions de tous les appareils (audit V13)
     expect(models.SessionConnexion.couper).toHaveBeenCalledWith({ id_user: 42 });
   });
 
-  it('compte déjà vérifié : liaisons gardées', async () => {
+  it('compte déjà vérifié : Google / Facebook détachés aussi (audit V14 S1 : « si ce n’est pas vous »)', async () => {
     const user = { id_user: 43, email: 'c@d.dz', email_verifie: true, update: jest.fn(async () => true) };
-    const { service } = fabriquer(user);
+    const { service, models } = fabriquer(user);
     await service.resetPassword('tok', 'Azerty123456!', '127.0.0.1');
-    expect(user.update.mock.calls[0][0]).not.toHaveProperty('facebook_id');
+    expect(user.update).toHaveBeenCalledWith(expect.objectContaining({ google_id: null, facebook_id: null }));
+    expect(models.SessionConnexion.couper).toHaveBeenCalledWith({ id_user: 43 });
   });
 
   it('changement d’adresse : connexions de tous les appareils coupées', async () => {

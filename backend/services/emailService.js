@@ -479,6 +479,33 @@ class EmailService {
   }
 
   /**
+   * Avertit la personne qu'un compte Google ou Facebook vient d'être relié à son compte (audit V14 S1) :
+   * si ce n'est pas elle, elle reprend la main avec « Mot de passe oublié ».
+   * @param {object} user - L'utilisateur
+   * @param {'google'|'facebook'} fournisseur
+   */
+  async sendCompteRelie(user, fournisseur) {
+    try {
+      const nom = fournisseur === 'facebook' ? 'Facebook' : 'Google';
+      const date = new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Algiers' });
+      const lien = `${process.env.FRONTEND_URL || 'https://taladz.com'}/forgot-password`;
+      const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2>Connexion avec ${nom} ajoutée</h2>
+          <p>Bonjour ${this._escapeHtml(this._prenom(user))},</p>
+          <p>Le ${date}, un compte ${nom} a été relié à votre compte Tala DZ (${this._escapeHtml(user.email)}). Vous pouvez maintenant vous connecter avec ${nom}.</p>
+          <p><strong>Si ce n'est pas vous</strong>, choisissez tout de suite un nouveau mot de passe : <a href="${encodeURI(lien)}">${this._escapeHtml(lien)}</a>. Toutes les connexions ouvertes seront fermées. Puis écrivez-nous en répondant à cet e-mail.</p>
+          <p>L'équipe Tala DZ</p>
+        </div>
+      `;
+      return await this.sendEmail(user.email, `Connexion avec ${nom} ajoutée à votre compte Tala DZ`, html, null, null, { type: 'securite' });
+    } catch (error) {
+      logger.error('Erreur dans sendCompteRelie:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
    * Notifie l'utilisateur qu'une demande de changement d'email a été faite
    * @param {object} user - L'utilisateur actuel
    * @param {string} newEmail - Le nouvel email demandé

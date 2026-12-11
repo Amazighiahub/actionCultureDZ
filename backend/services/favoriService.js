@@ -235,7 +235,7 @@ class FavoriService extends BaseService {
         case 'service':
           // Service aux visiteurs validé (restaurant, hébergement…) : nom, type, photo, lieu
           return m.Service ? await m.Service.findOne({
-            where: { id: id, statut: 'valide' },
+            where: { id: id, ...require('../utils/servicesVisibles').whereServicesValides() },
             attributes: ['id', 'nom', 'type_service', 'photo_url'],
             include: m.Lieu ? [{ model: m.Lieu, attributes: ['id_lieu', 'nom'], required: false }] : []
           }) : null;
