@@ -29,9 +29,21 @@ git --version
 Le dépôt `taladz-mobile` a été créé par Tala DZ, qui vous y a invité (vérifiez vos e-mails GitHub).
 
 ```bash
-git clone https://github.com/<compte-tala-dz>/taladz-mobile.git
+git clone https://github.com/Amazighiahub/taladz-mobile.git
 cd taladz-mobile
 ```
+
+Si le dépôt est encore vide (GitHub affiche « Quick setup »), créer d'abord la branche `main`, sinon
+aucune pull request ne sera possible :
+
+```bash
+git checkout -b main
+git commit --allow-empty -m "Départ du dépôt"
+git push -u origin main
+```
+
+Copier ensuite le dossier `docs/application-mobile` du site (README, SUJET, API, OUTILS, tp/) dans un
+dossier `docs/` du dépôt : c'est la référence de travail.
 
 ## 3. Créer le projet Expo
 
