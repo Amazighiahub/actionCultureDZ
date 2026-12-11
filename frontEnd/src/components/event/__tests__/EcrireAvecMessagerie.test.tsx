@@ -41,6 +41,16 @@ describe('écrire aux participants avec sa messagerie', () => {
     expect(lien.getAttribute('href')).toBe('mailto:?bcc=b%40example.com&subject=Chantier');
   });
 
+  it('filtre « Confirmé » : les invitations acceptées d’avance sont comprises (2026-12-11)', () => {
+    render(<EcrireAvecMessagerie evenementNom="Chantier" statut="confirme" participants={[
+      P('confirme', 'b@example.com'),
+      { ...P('invitation', 'd@example.com'), valide_par: 75 },
+      P('invitation', 'e@example.com'),
+    ]} />);
+    const lien = screen.getByText('Écrire avec ma messagerie (2)').closest('a') as HTMLAnchorElement;
+    expect(lien.getAttribute('href')).toBe('mailto:?bcc=b%40example.com,d%40example.com&subject=Chantier');
+  });
+
   it('aucun inscrit : rien n’est affiché', () => {
     const { container } = render(<EcrireAvecMessagerie evenementNom="X" participants={[P('invitation', 'x@example.com')]} />);
     expect(container.textContent).toBe('');

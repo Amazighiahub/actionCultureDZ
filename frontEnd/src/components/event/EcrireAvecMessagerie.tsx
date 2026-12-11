@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Copy, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { correspondAuStatut } from '@/utils/filtreStatutParticipant';
 
 const STATUTS_CONCERNES = ['inscrit', 'confirme', 'present'];
 /** Au-delà, certaines messageries tronquent le lien : on propose de copier les adresses */
@@ -16,13 +17,14 @@ const LONGUEUR_LIEN_MAX = 1800;
 
 interface ParticipantMinimal {
   statut_participation: string;
+  valide_par?: number | null;
   User?: { email?: string | null } | null;
 }
 
 interface Props {
   participants: ParticipantMinimal[];
   evenementNom: string;
-  /** Filtre de statut de l'écran (ex. « confirme ») : seulement ces personnes (2026-12-07) */
+  /** Filtre de statut de l'écran (ex. « confirme », acceptées d'avance comprises) : seulement ces personnes */
   statut?: string;
 }
 
@@ -32,7 +34,7 @@ const EcrireAvecMessagerie: React.FC<Props> = ({ participants, evenementNom, sta
   const [copie, setCopie] = useState(false);
 
   const adresses = useMemo(() => Array.from(new Set(participants
-    .filter((p) => (statut && statut !== 'all' ? p.statut_participation === statut : STATUTS_CONCERNES.includes(p.statut_participation)))
+    .filter((p) => (statut && statut !== 'all' ? correspondAuStatut(p, statut) :STATUTS_CONCERNES.includes(p.statut_participation)))
     .map((p) => (p.User?.email || '').trim())
     .filter((e) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(e)))), [participants, statut]);
 

@@ -60,6 +60,7 @@ import MessageParticipantsDialog, { cleMessageParticipants } from './MessagePart
 import { saisieEnAttente } from '@/hooks/useSaisieConservee';
 import { useUtilisateurOptionnel } from '@/providers/PermissionsProvider';
 import EcrireAvecMessagerie from './EcrireAvecMessagerie';
+import { correspondAuStatut } from '@/utils/filtreStatutParticipant';
 import { httpClient } from '@/services/httpClient';
 import { paiementService } from '@/services/paiement.service';
 import { useTranslateData } from '@/hooks/useTranslateData';
@@ -527,7 +528,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
   const filteredParticipants = participants.filter(p => {
     const matchSearch = !searchQuery || 
       texteRecherchable(p.User.nom, p.User.prenom, p.User.email).includes(searchQuery.toLowerCase());
-    const matchStatut = filterStatut === 'all' || p.statut_participation === filterStatut;
+    const matchStatut = correspondAuStatut(p, filterStatut);
     const matchRole = filterRole === 'all' || p.role_participation === filterRole;
     return matchSearch && matchStatut && matchRole;
   });

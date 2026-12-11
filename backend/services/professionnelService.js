@@ -13,6 +13,19 @@ const { configAvecProfil, tarificationDe } = require('./evenement/tarification')
 /** Statuts de participation qu'on peut demander dans un export (filtre de l'écran Participants) */
 const STATUTS_EXPORT = ['invitation', 'inscrit', 'confirme', 'present', 'absent', 'annule'];
 
+/**
+ * Filtre de statut de l'écran des participants → condition de la base. « Confirmé » prend aussi les
+ * invitations acceptées d'avance (2026-12-11, demande de la responsable) : l'organisatrice les a
+ * confirmées, seule la réponse de la personne manque ; elles doivent recevoir les mêmes messages.
+ */
+function filtreStatutParticipants(statut) {
+  if (!STATUTS_EXPORT.includes(statut)) return {};
+  if (statut === 'confirme') {
+    return { [Op.or]: [{ statut_participation: 'confirme' }, { statut_participation: 'invitation', valide_par: { [Op.ne]: null } }] };
+  }
+  return { statut_participation: statut };
+}
+
 class ProfessionnelService {
   constructor(models, { notificationService } = {}) {
     this.models = models;
@@ -410,7 +423,7 @@ class ProfessionnelService {
     if (!evenement) return [];
 
     const participations = await this.models.EvenementUser.findAll({
-      where: { id_evenement: evenementId, ...(STATUTS_EXPORT.includes(statut) ? { statut_participation: statut } : {}) },
+      where: { id_evenement: evenementId, ...filtreStatutParticipants(statut) },
       include: [{ model: this.models.User, as: 'User', attributes: ['nom', 'prenom', 'email', 'telephone'] }],
       order: [['date_inscription', 'ASC']],
       limit
@@ -430,7 +443,9 @@ class ProfessionnelService {
         'Prénom': libelle(p.User?.prenom),
         'E-mail': p.User?.email || '',
         'Téléphone (compte)': p.User?.telephone || '',
-        'Statut': STATUTS[p.statut_participation] || p.statut_participation,
+        'Statut': p.statut_participation === 'invitation' && p.valide_par
+          ? 'Acceptée d’avance, pas encore répondu'
+          : (STATUTS[p.statut_participation] || p.statut_participation),
         'Date d\'inscription': p.date_inscription ? new Date(p.date_inscription).toISOString().slice(0, 10) : ''
       };
       for (const champ of champs) ligne[libelle(champ.label)] = valeurExport(reponses[champ.cle]);

@@ -4300,7 +4300,9 @@
     "oeuvresDisabled": "Work management is disabled for this event.",
     "oeuvresEnableHint": "Enable \"Present works\" if this event includes presentations of works.",
     "documents": "PDF documents",
-    "documentsPhotos": "Documents and photos"
+    "documentsPhotos": "Documents and photos",
+    "chargementImpossible": "This window could not be loaded.",
+    "verifierConnexion": "Check your Internet connection, then try again."
   },
   "status": {
     "active": "Active",

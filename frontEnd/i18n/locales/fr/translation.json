@@ -4305,7 +4305,9 @@
     "oeuvresDisabled": "La gestion des œuvres est désactivée pour cet événement.",
     "oeuvresEnableHint": "Activez \"Présenter des œuvres\" si cet événement inclut des présentations d'œuvres.",
     "documents": "Documents PDF",
-    "documentsPhotos": "Documents et photos"
+    "documentsPhotos": "Documents et photos",
+    "chargementImpossible": "La fenêtre n’a pas pu se charger.",
+    "verifierConnexion": "Vérifiez votre connexion Internet, puis réessayez."
   },
   "status": {
     "active": "Actif",

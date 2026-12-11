@@ -4486,7 +4486,9 @@
     "oeuvresDisabled": "إدارة الأعمال معطّلة لهذه الفعالية.",
     "oeuvresEnableHint": "فعّل خيار \"عرض أعمال\" إذا كانت هذه الفعالية تتضمن عروضًا للأعمال.",
     "documents": "وثائق PDF",
-    "documentsPhotos": "الوثائق والصور"
+    "documentsPhotos": "الوثائق والصور",
+    "chargementImpossible": "تعذّر تحميل النافذة.",
+    "verifierConnexion": "تحقّق من اتصالك بالإنترنت، ثم أعد المحاولة."
   },
   "status": {
     "active": "نشط",

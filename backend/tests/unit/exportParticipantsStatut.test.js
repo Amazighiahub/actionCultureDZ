@@ -4,6 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { Op } = require('sequelize');
 const ProfessionnelService = require('../../services/professionnelService');
 
 const fabriquer = () => {
@@ -19,8 +20,21 @@ const fabriquer = () => {
 test('« Confirmé » choisi : seulement les confirmés sont lus', async () => {
   const { service, findAll } = fabriquer();
   const lignes = await service.getExportData(75, 'participants', { evenementId: 2, statut: 'confirme' });
-  expect(findAll.mock.calls[0][0].where).toEqual({ id_evenement: 2, statut_participation: 'confirme' });
+  // « Confirmé » prend aussi les invitations acceptées d'avance (2026-12-11)
+  expect(findAll.mock.calls[0][0].where).toEqual({
+    id_evenement: 2,
+    [Op.or]: [{ statut_participation: 'confirme' }, { statut_participation: 'invitation', valide_par: { [Op.ne]: null } }],
+  });
   expect(lignes[0]['Statut']).toBe('Confirmé');
+});
+
+test('autre statut : seulement ce statut ; invitation acceptée d’avance nommée clairement dans le fichier', async () => {
+  const { service, findAll } = fabriquer();
+  await service.getExportData(75, 'participants', { evenementId: 2, statut: 'inscrit' });
+  expect(findAll.mock.calls[0][0].where).toEqual({ id_evenement: 2, statut_participation: 'inscrit' });
+  findAll.mockResolvedValueOnce([{ statut_participation: 'invitation', valide_par: 75, reponses_inscription: {}, User: { nom: 'B', prenom: 'Amel', email: 'a@example.com' } }]);
+  const lignes = await service.getExportData(75, 'participants', { evenementId: 2, statut: 'confirme' });
+  expect(lignes[0]['Statut']).toBe('Acceptée d’avance, pas encore répondu');
 });
 
 test('sans filtre ou statut inconnu : tous les participants', async () => {
