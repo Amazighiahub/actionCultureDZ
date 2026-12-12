@@ -13,7 +13,7 @@ export type StatutCommande = 'en_attente' | 'payee' | 'envoyee' | 'annulee';
 
 export interface OffreOeuvre {
   commandable: boolean;
-  raison?: 'introuvable' | 'type' | 'sans_prix' | 'sans_moyen' | 'epuise' | 'ailleurs';
+  raison?: 'introuvable' | 'type' | 'sans_prix' | 'sans_moyen' | 'epuise' | 'ailleurs' | 'vendeur_indisponible';
   id_oeuvre?: number;
   titre?: string;
   prix?: number | null;

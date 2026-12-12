@@ -118,6 +118,9 @@ async function offre(models, idOeuvre, { transaction = null } = {}) {
     // Où l'acheter ailleurs (Amazon, site de l'éditeur…) : montré même quand on ne commande pas ici
     liens_achat: lireLiens(oeuvre.liens_achat),
   };
+  // Vendeur suspendu, banni ou supprimé (choix de la responsable, 2026-12-12) : l'œuvre reste visible mais
+  // n'est pas en vente ; ni « contactez le vendeur », ni ses liens d'achat vers d'autres sites
+  if (vendeur && vendeur.statut !== 'actif') return { ...base, liens_achat: [], commandable: false, raison: 'vendeur_indisponible' };
   // Le vendeur vend seulement ailleurs (liens d'achat) : pas de commande sur Tala DZ
   if (oeuvre.vente_sur_site === false) return { ...base, commandable: false, raison: 'ailleurs' };
   /*
@@ -191,6 +194,7 @@ async function commander(models, notificationService, idAcheteur, entree = {}) {
         sans_moyen: 'Le vendeur n’a pas encore indiqué comment le payer.',
         ailleurs: 'Cette œuvre se vend sur un autre site : suivez son lien d’achat.',
         epuise: 'Cette œuvre n’est plus disponible.',
+        vendeur_indisponible: 'Cette œuvre n’est pas en vente pour le moment.',
       };
       throw AppError.badRequest(messages[o.raison] || 'Commande impossible', 'COMMANDE_IMPOSSIBLE');
     }

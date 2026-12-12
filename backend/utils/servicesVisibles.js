@@ -30,7 +30,7 @@ const sqlProprietaireActif = (alias) => `(${alias}.id_user IS NULL OR ${alias}.i
 
 /** Fiche d'un service : le propriétaire est-il actif ? (sans propriétaire : oui) */
 async function proprietaireVisible(models, idUser) {
-  if (!idUser) return true;
+  if (!idUser || !models?.User?.count) return true;
   return (await models.User.count({ where: { id_user: idUser, statut: 'actif' } })) > 0;
 }
 

@@ -51,6 +51,14 @@ describe('bouton « Commander »', () => {
     await waitFor(() => expect(avecEditeur.container.querySelector('a[href="/organisations/3-editions-chihab"]')).not.toBeNull());
   });
 
+  it('vendeur suspendu ou banni (2026-12-12) : « pas en vente », jamais « contactez » ni lien vers sa page', async () => {
+    offre.mockResolvedValue({ success: true, data: { commandable: false, raison: 'vendeur_indisponible', prix: 1200, vendeur: { id: 20, nom: 'Radia Gouga' }, liens_achat: [] } });
+    const { container } = afficher();
+    await waitFor(() => expect(container.textContent).toMatch(/pas en vente/));
+    expect(container.textContent).not.toMatch(/Radia Gouga/);
+    expect(container.querySelector('a')).toBeNull();
+  });
+
   it('sa propre œuvre : pas de bouton', async () => {
     auth.user = { id_user: 7 };
     offre.mockResolvedValue({ success: true, data: OFFRE });

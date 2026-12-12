@@ -729,5 +729,7 @@
   "Demande refusée": "Request declined",
   "Demande de compte professionnel": "Professional account request",
   "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.": "Your request was not accepted. Your visitor account remains active.",
-  "Acceptez les conditions d’utilisation pour ouvrir votre compte": "Accept the terms of use to open your account"
+  "Acceptez les conditions d’utilisation pour ouvrir votre compte": "Accept the terms of use to open your account",
+  "Les inscriptions à cet événement sont suspendues pour le moment": "Registration for this event is suspended for now",
+  "Cette œuvre n’est pas en vente pour le moment.": "This work is not for sale at the moment."
 }

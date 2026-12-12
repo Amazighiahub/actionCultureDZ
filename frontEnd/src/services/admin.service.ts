@@ -146,6 +146,13 @@ interface ServiceFilters extends FilterParams {
   statut?: string;
 }
 
+/** Suspension (2026-12-12) : ce qui reste à décider pour ses événements à venir */
+export interface SuspensionResultat {
+  id_user: number;
+  statut: string;
+  evenements_a_venir?: Array<{ id_evenement: number; nom: unknown; inscrits: number }>;
+}
+
 class AdminService {
   // ========================================
   // VUE D'ENSEMBLE ET STATISTIQUES
@@ -277,8 +284,9 @@ class AdminService {
     return httpClient.delete<void>(`/dashboard/users/${userId}`);
   }
 
-  async suspendUser(userId: number, duration: number, reason: string): Promise<ApiResponse<void>> {
-    return httpClient.post<void>(`/dashboard/users/${userId}/suspend`, {
+  /** Réponse : événements à venir de la personne (pas annulés, nouvelles inscriptions bloquées) */
+  async suspendUser(userId: number, duration: number, reason: string): Promise<ApiResponse<SuspensionResultat>> {
+    return httpClient.post<SuspensionResultat>(`/dashboard/users/${userId}/suspend`, {
       duree: duration,
       raison: reason
     });

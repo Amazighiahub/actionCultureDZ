@@ -26,4 +26,23 @@ async function annulerEvenementsAVenir(models, userId, adminId) {
   }
 }
 
-module.exports = { evenementsAVenir, annulerEvenementsAVenir };
+/**
+ * Suspension ou bannissement (2026-12-12) : les événements à venir ne sont PAS annulés (une suspension peut
+ * être courte) ; les nouvelles inscriptions sont bloquées et l'administration voit ce qui est en jeu pour
+ * décider d'annuler ou non. Nombre d'inscriptions qui gardent une place, par événement.
+ */
+async function resumeEvenementsAVenir(models, userId) {
+  const aVenir = await evenementsAVenir(models, userId);
+  if (!aVenir.length || !models.EvenementUser) return aVenir.map((e) => ({ id_evenement: e.id_evenement, nom: e.nom_evenement, inscrits: 0 }));
+  const { STATUTS_PLACE_PRISE } = require('../../utils/comptesEvenement');
+  const ids = aVenir.map((e) => e.id_evenement);
+  const lignes = await models.EvenementUser.findAll({
+    attributes: ['id_evenement', [models.EvenementUser.sequelize.fn('COUNT', '*'), 'n']],
+    where: { id_evenement: { [Op.in]: ids }, statut_participation: { [Op.in]: STATUTS_PLACE_PRISE } },
+    group: ['id_evenement'], raw: true,
+  });
+  const parId = new Map(lignes.map((l) => [Number(l.id_evenement), Number(l.n) || 0]));
+  return aVenir.map((e) => ({ id_evenement: e.id_evenement, nom: e.nom_evenement, inscrits: parId.get(Number(e.id_evenement)) || 0 }));
+}
+
+module.exports = { evenementsAVenir, annulerEvenementsAVenir, resumeEvenementsAVenir };

@@ -748,6 +748,13 @@ class EvenementService extends BaseService {
         attributes: ['statut_participation', 'reponses_inscription', 'valide_par'],
         transaction
       });
+      // Organisateur suspendu ou banni (choix de la responsable, 2026-12-12) : pas de NOUVELLE inscription ;
+      // les inscrits gardent leur place et leur compte, l'administration décide d'annuler ou non l'événement
+      const nouvelleDemande = !existante || existante.statut_participation === 'annule';
+      if (nouvelleDemande && evenement.id_user
+        && !(await require('../../utils/servicesVisibles').proprietaireVisible(this.models, evenement.id_user))) {
+        throw this._validationError('Les inscriptions à cet événement sont suspendues pour le moment');
+      }
       if (existante && existante.statut_participation !== 'invitation') {
         nouvelle = existante.statut_participation === 'annule';
         return this.repository.registerParticipant(evenementId, userId, { transaction });

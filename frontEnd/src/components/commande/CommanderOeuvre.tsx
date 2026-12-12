@@ -87,6 +87,10 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
     if (offre?.raison === 'epuise') {
       return <>{<p className="text-sm font-medium text-muted-foreground">{t('commande.epuise', 'Plus en stock pour le moment')}</p>}{liens}</>;
     }
+    // Vendeur suspendu ou banni (2026-12-12) : ni prix à commander, ni « contactez le vendeur »
+    if (offre?.raison === 'vendeur_indisponible') {
+      return <p className="text-sm font-medium text-muted-foreground">{t('commande.pasEnVente', 'Cette œuvre n’est pas en vente pour le moment.')}</p>;
+    }
     if (offre?.raison === 'ailleurs' || liens) return liens;
     // Prix affiché mais pas de commande en ligne (le vendeur n'a pas indiqué comment être payé) :
     // dire où se procurer l'œuvre plutôt qu'un prix seul (choix de la responsable, audit V11 UX-18)

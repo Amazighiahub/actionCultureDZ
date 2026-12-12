@@ -3256,7 +3256,10 @@
       },
       "raisonSuspensionTemporaire": "Temporary suspension",
       "demandePro": "Pro request: {{metier}}",
-      "professionnel": "professional"
+      "professionnel": "professional",
+      "confirmSuspendEffets": "Meanwhile, their services are hidden, their works are not for sale and new registrations to their events are blocked. Registered people keep their place and their account.",
+      "evenementsAVenirSuspendu_one": "This person organises 1 upcoming event ({{inscrits}} registered): it is not cancelled, new registrations are blocked. Open it to cancel it if needed.",
+      "evenementsAVenirSuspendu_other": "This person organises {{count}} upcoming events ({{inscrits}} registered): they are not cancelled, new registrations are blocked. Open them to cancel them if needed."
     },
     "oeuvres": {
       "pendingCount": "{{count}} work(s) to validate",
@@ -3787,7 +3790,8 @@
       "placesMax_one": "1 place left: 1 person at most.",
       "placesMax_other": "{{count}} places left: {{count}} people at most.",
       "personnesMax_one": "1 person at most per registration.",
-      "personnesMax_other": "{{count}} people at most per registration."
+      "personnesMax_other": "{{count}} people at most per registration.",
+      "suspendues": "Registration for this event is suspended for now."
     },
     "registrationDeadline": "Registration deadline",
     "relatedEvents": "Related events",
@@ -6636,7 +6640,8 @@
     "acheterSur": "Buy on {{site}}",
     "unAutreSite": "another site",
     "prixEtranger": "Shipping abroad: {{prix}} (paid in euros)",
-    "seulementEtranger": "This work is sold only for shipping outside Algeria, paid in euros."
+    "seulementEtranger": "This work is sold only for shipping outside Algeria, paid in euros.",
+    "pasEnVente": "This work is not for sale at the moment."
   },
   "paiement": {
     "mention": "Payment is made directly to the organiser. Tala DZ receives no money.",

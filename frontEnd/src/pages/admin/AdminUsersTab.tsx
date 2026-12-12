@@ -564,7 +564,7 @@ const AdminUsersTabContent: React.FC = () => {
         open={confirmSuspend.open}
         onOpenChange={(open) => setConfirmSuspend({ open })}
         title={t('admin.users.confirmSuspend', 'Suspendre cet utilisateur ?')}
-        description={t('admin.users.confirmSuspendDesc', 'L\'utilisateur sera suspendu pendant 7 jours.')}
+        description={`${t('admin.users.confirmSuspendDesc', 'L\'utilisateur sera suspendu pendant 7 jours.')} ${t('admin.users.confirmSuspendEffets', 'Pendant ce temps, ses services sont cachés, ses œuvres ne sont plus en vente et les nouvelles inscriptions à ses événements sont bloquées. Les inscrits gardent leur place et leur compte.')}`}
         variant="warning"
         confirmLabel={t('admin.users.suspend', 'Suspendre')}
         onConfirm={() => {

@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const { TYPE_USER_IDS, REGISTRABLE_TYPE_USER_IDS } = require('../../constants/typeUserIds');
 const { invalidateUserSession } = require('../../utils/sessionCache');
 const { deleteUserFiles } = require('../user/userFileCleanup');
-const { annulerEvenementsAVenir } = require('../user/evenementsAVenir');
+const { annulerEvenementsAVenir, resumeEvenementsAVenir } = require('../user/evenementsAVenir');
 const { aRoleAdministration } = require('../../constants/roles');
 
 // Erreur avec son code HTTP (404, 400, 409…) : sinon une erreur attendue finissait en 500.
@@ -669,7 +669,13 @@ class DashboardUserManagementService {
     await this.userRepo.suspend(userId, suspenduPar, Number(duree) || 0, raison);
     await this._invalidateUserCache(userId);
     await user.reload();
-    return { message: 'Utilisateur suspendu', data: user };
+    // Événements à venir : pas annulés, nouvelles inscriptions bloquées ; l'administration voit ce qui est
+    // en jeu et décide (2026-12-12). Jamais bloquant pour la suspension elle-même.
+    const evenementsAVenir = await resumeEvenementsAVenir(this.models, userId).catch((err) => {
+      logger.error('Événements à venir après suspension :', err.message);
+      return [];
+    });
+    return { message: 'Utilisateur suspendu', data: { id_user: user.id_user, statut: user.statut, evenements_a_venir: evenementsAVenir } };
   }
 
   // ===========================================================================

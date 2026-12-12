@@ -3008,7 +3008,10 @@
       },
       "raisonSuspensionTemporaire": "Suspension temporaire",
       "demandePro": "Demande pro : {{metier}}",
-      "professionnel": "professionnel"
+      "professionnel": "professionnel",
+      "confirmSuspendEffets": "Pendant ce temps, ses services sont cachés, ses œuvres ne sont plus en vente et les nouvelles inscriptions à ses événements sont bloquées. Les inscrits gardent leur place et leur compte.",
+      "evenementsAVenirSuspendu_one": "Cette personne organise 1 événement à venir ({{inscrits}} inscrit(s)) : il n’est pas annulé, les nouvelles inscriptions sont bloquées. Ouvrez-le pour l’annuler si besoin.",
+      "evenementsAVenirSuspendu_other": "Cette personne organise {{count}} événements à venir ({{inscrits}} inscrit(s)) : ils ne sont pas annulés, les nouvelles inscriptions sont bloquées. Ouvrez-les pour les annuler si besoin."
     },
     "oeuvres": {
       "pendingCount": "{{count}} œuvre(s) à valider",
@@ -3792,7 +3795,8 @@
       "placesMax_one": "Il reste 1 place : 1 personne au plus.",
       "placesMax_other": "Il reste {{count}} places : {{count}} personnes au plus.",
       "personnesMax_one": "1 personne au plus par inscription.",
-      "personnesMax_other": "{{count}} personnes au plus par inscription."
+      "personnesMax_other": "{{count}} personnes au plus par inscription.",
+      "suspendues": "Les inscriptions à cet événement sont suspendues pour le moment."
     },
     "registrationDeadline": "Date limite d'inscription",
     "relatedEvents": "Événements associés",
@@ -6636,7 +6640,8 @@
     "acheterSur": "Acheter sur {{site}}",
     "unAutreSite": "un autre site",
     "prixEtranger": "Envoi à l’étranger : {{prix}} (payé en euros)",
-    "seulementEtranger": "Cette œuvre est vendue seulement pour un envoi à l’étranger, payé en euros."
+    "seulementEtranger": "Cette œuvre est vendue seulement pour un envoi à l’étranger, payé en euros.",
+    "pasEnVente": "Cette œuvre n’est pas en vente pour le moment."
   },
   "paiement": {
     "mention": "Le paiement se fait directement auprès de l’organisateur. Tala DZ ne perçoit aucune somme.",

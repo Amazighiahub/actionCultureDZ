@@ -102,6 +102,8 @@ describe('Visibilité publique', () => {
     expect(lire('controllers/serviceController.js')).toMatch(/proprietaireVisible\(/);
     expect(lire('routes/ogRoutes.js')).toMatch(/proprietaireVisible\(/);
     expect(lire('routes/sitemapRoutes.js')).toMatch(/whereServicesVisibles\(\)/);
+    // Page d'un événement : « S'inscrire » remplacé quand l'organisateur est suspendu ou banni (2026-12-12)
+    expect(lire('controllers/evenementController.js')).toMatch(/proprietaireVisible\([\s\S]*inscriptions_suspendues: true/);
   });
 
   it('audit V14 S5 : fiche d’un service — propriétaire actif ou absent seulement', async () => {

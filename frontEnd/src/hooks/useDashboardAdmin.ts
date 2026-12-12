@@ -342,9 +342,15 @@ const validateUser = async ({ userId, validated }: { userId: number; validated: 
     try {
       const response = await adminService.suspendUser(userId, duration, reason);
       if (response.success) {
+        // Événements à venir : pas annulés, nouvelles inscriptions bloquées ; l'administration décide
+        const aVenir = response.data?.evenements_a_venir || [];
+        const inscrits = aVenir.reduce((n, e) => n + (e.inscrits || 0), 0);
         toast({
           title: t('toasts.success'),
-          description: t('toasts.userSuspended')
+          description: aVenir.length
+            ? `${t('toasts.userSuspended')} ${t('admin.users.evenementsAVenirSuspendu', { count: aVenir.length, inscrits })}`
+            : t('toasts.userSuspended'),
+          ...(aVenir.length ? { duration: 20000 } : {})
         });
         await Promise.all([loadAllUsers(), loadPendingUsers()]);
       }

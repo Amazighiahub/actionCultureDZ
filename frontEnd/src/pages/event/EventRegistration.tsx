@@ -320,8 +320,11 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
   // Annulé ou reporté : pas d'inscription (le serveur la refusait après le clic)
   const annuleOuReporte = event.statut === 'annule' || event.statut === 'reporte';
 
+  // Organisateur suspendu ou banni (2026-12-12) : pas de nouvelle inscription, même règle que le serveur
+  const inscriptionsSuspendues = !!event.inscriptions_suspendues;
+
   // Déterminer si l'inscription est possible
-  const canRegister = !isEventFull && !isRegistrationClosed && !isEventPast && !isRegistered && !annuleOuReporte;
+  const canRegister = !isEventFull && !isRegistrationClosed && !isEventPast && !isRegistered && !annuleOuReporte && !inscriptionsSuspendues;
 
   // Soumettre l'inscription
   const handleSubmit = async () => {
@@ -522,6 +525,14 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
           <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg text-center">
             <p className="text-sm text-orange-600 dark:text-orange-400 font-medium">
               {t('event.registration.closed', 'Les inscriptions sont closes')}
+            </p>
+          </div>
+        )}
+
+        {inscriptionsSuspendues && !isRegistered && !isEventPast && !annuleOuReporte && (
+          <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg text-center" role="status">
+            <p className="text-sm text-orange-700 dark:text-orange-400 font-medium">
+              {t('event.registration.suspendues', 'Les inscriptions à cet événement sont suspendues pour le moment.')}
             </p>
           </div>
         )}

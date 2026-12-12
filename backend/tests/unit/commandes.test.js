@@ -186,7 +186,11 @@ describe('frais d’envoi dans les réglages du professionnel', () => {
 
 describe('protections supplémentaires', () => {
   it('vendeur suspendu : plus commandable, et ses acheteurs ne voient plus ses coordonnées', async () => {
-    expect((await commandes.offre(base({ vendeurStatut: 'suspendu' }).models, 5)).raison).toBe('sans_moyen');
+    // Choix de la responsable (2026-12-12) : « pas en vente », ni « contactez le vendeur » ni ses liens d'achat
+    for (const statut of ['suspendu', 'banni', 'inactif']) {
+      const o = await commandes.offre(base({ vendeurStatut: statut }).models, 5);
+      expect(o).toMatchObject({ commandable: false, raison: 'vendeur_indisponible', liens_achat: [] });
+    }
     const b = base();
     await commandes.commander(b.models, b.notifications, 8, demande());
     b.users[7].statut = 'suspendu';

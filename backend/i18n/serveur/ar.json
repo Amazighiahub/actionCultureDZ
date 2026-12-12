@@ -729,5 +729,7 @@
   "Demande refusée": "تم رفض الطلب",
   "Demande de compte professionnel": "طلب حساب مهني",
   "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا.",
-  "Acceptez les conditions d’utilisation pour ouvrir votre compte": "اقبل شروط الاستخدام لفتح حسابك"
+  "Acceptez les conditions d’utilisation pour ouvrir votre compte": "اقبل شروط الاستخدام لفتح حسابك",
+  "Les inscriptions à cet événement sont suspendues pour le moment": "التسجيل في هذه الفعالية متوقف مؤقتًا",
+  "Cette œuvre n’est pas en vente pour le moment.": "هذا العمل غير معروض للبيع حاليًا."
 }

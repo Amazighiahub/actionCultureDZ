@@ -106,7 +106,13 @@ class EvenementController extends BaseController {
     try {
       const evenement = await this.evenementService.findWithFullDetails(parseInt(req.params.id));
       if (this._cache(req, evenement)) return this._introuvable(req, res);
-      const data = this._serialize(evenement, 'toDetailJSON', req.lang);
+      let data = this._serialize(evenement, 'toDetailJSON', req.lang);
+      // Organisateur suspendu ou banni : la page remplace « S'inscrire » par une phrase (2026-12-12) ;
+      // seulement ce drapeau, jamais l'état du compte
+      const idOrganisateur = (evenement?._raw || evenement)?.id_user;
+      if (idOrganisateur && !(await require('../utils/servicesVisibles').proprietaireVisible(container.models, idOrganisateur))) {
+        data = { ...data, inscriptions_suspendues: true };
+      }
       const lien = await this._lienEnLigne(req, evenement);
       // Réponse propre à cette personne : aucun cache ne doit la garder ; copie, l'objet peut être partagé
       if (lien) res.set('Cache-Control', 'private, no-store');

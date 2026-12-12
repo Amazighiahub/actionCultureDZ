@@ -42,6 +42,8 @@ export interface Evenement {
   nombre_participants?: number;
   nombre_inscrits?: number;
   est_complet?: boolean;
+  /** Organisateur suspendu ou banni : pas de nouvelle inscription (les inscrits gardent leur place) */
+  inscriptions_suspendues?: boolean;
   duree_totale?: number;
   note_moyenne?: number;
   

@@ -5,14 +5,15 @@
 jest.mock('../../utils/redisClient', () => ({ getClient: () => null, isReady: () => false }));
 const EvenementService = require('../../services/evenement/evenementService');
 
-const inscrire = async ({ prises, capacite = 5, existante = null, data = {} }) => {
+const inscrire = async ({ prises, capacite = 5, existante = null, data = {}, organisateur = 'actif' }) => {
   const svc = Object.create(EvenementService.prototype);
   svc.models = {
     TypeEvenement: { findByPk: jest.fn().mockResolvedValue(null) },
-    EvenementUser: { findOne: jest.fn().mockResolvedValue(existante) }
+    EvenementUser: { findOne: jest.fn().mockResolvedValue(existante) },
+    User: { count: jest.fn(async ({ where }) => (where.id_user === 70 && organisateur === where.statut ? 1 : 0)) }
   };
   svc.repository = {
-    findById: jest.fn().mockResolvedValue({ id_evenement: 9, statut: 'publie', id_type_evenement: 3, capacite_max: capacite, date_debut: '2099-01-01T10:00:00Z' }),
+    findById: jest.fn().mockResolvedValue({ id_evenement: 9, id_user: 70, statut: 'publie', id_type_evenement: 3, capacite_max: capacite, date_debut: '2099-01-01T10:00:00Z' }),
     countParticipants: jest.fn().mockResolvedValue(prises),
     registerParticipant: jest.fn().mockResolvedValue({ ok: true })
   };
@@ -38,4 +39,39 @@ describe('capacité en personnes', () => {
     expect(svc.repository.countParticipants).not.toHaveBeenCalled();
     expect(svc.repository.registerParticipant).toHaveBeenCalled();
   });
+});
+
+// Organisateur suspendu ou banni (choix de la responsable, 2026-12-12) : pas de NOUVELLE inscription ;
+// les inscrits et les invités (liste importée) gardent leur place
+describe('organisateur suspendu ou banni', () => {
+  test('nouvelle inscription ou reprise après annulation : refusée', async () => {
+    await expect(inscrire({ prises: 0, organisateur: 'suspendu' })).rejects.toThrow(/suspendues/);
+    await expect(inscrire({ prises: 0, organisateur: 'banni', existante: { statut_participation: 'annule' } })).rejects.toThrow(/suspendues/);
+  });
+  test('déjà inscrit ou invitation à confirmer : jamais bloqué', async () => {
+    const svc = await inscrire({ prises: 3, organisateur: 'suspendu', existante: { statut_participation: 'inscrit' } });
+    expect(svc.repository.registerParticipant).toHaveBeenCalled();
+    const invite = await inscrire({ prises: 3, organisateur: 'suspendu', existante: { statut_participation: 'invitation', valide_par: 70 } });
+    expect(invite.repository.registerParticipant).toHaveBeenCalled();
+  });
+  test('organisateur actif : inscription normale', async () => {
+    const svc = await inscrire({ prises: 0 });
+    expect(svc.repository.registerParticipant).toHaveBeenCalled();
+  });
+});
+
+test('suspension : résumé des événements à venir pour l’administration (nombre d’inscrits par événement)', async () => {
+  const { resumeEvenementsAVenir } = require('../../services/user/evenementsAVenir');
+  const models = {
+    Evenement: { findAll: jest.fn(async () => [{ id_evenement: 4, nom_evenement: { fr: 'Chantier' } }, { id_evenement: 6, nom_evenement: { fr: 'Atelier' } }]) },
+    EvenementUser: {
+      sequelize: { fn: jest.fn(() => 'COUNT') },
+      findAll: jest.fn(async () => [{ id_evenement: 4, n: '43' }]),
+    },
+  };
+  expect(await resumeEvenementsAVenir(models, 70)).toEqual([
+    { id_evenement: 4, nom: { fr: 'Chantier' }, inscrits: 43 },
+    { id_evenement: 6, nom: { fr: 'Atelier' }, inscrits: 0 },
+  ]);
+  expect(models.Evenement.findAll.mock.calls[0][0].where.id_user).toBe(70);
 });

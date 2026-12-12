@@ -316,6 +316,9 @@ describe('DashboardUserManagementService', () => {
       // Colonnes réelles du modèle : motif, date de fin et auteur
       expect(mockUserRepo.suspend).toHaveBeenCalledWith(1, 2, 30, 'Abus');
       expect(result.message).toBe('Utilisateur suspendu');
+      // Jamais l'objet du compte entier ; les événements à venir pour que l'administration décide (2026-12-12)
+      expect(result.data).toEqual(expect.objectContaining({ id_user: 1, evenements_a_venir: expect.any(Array) }));
+      expect(result.data).not.toHaveProperty('email');
     });
   });
 });
