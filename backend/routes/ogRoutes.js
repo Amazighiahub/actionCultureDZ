@@ -542,10 +542,11 @@ const initOgRoutes = (models) => {
   loaders['patrimoine-vivant'] = async (id) => {
     if (!models.PatrimoineVivant) return null;
     const pv = require('../services/patrimoineVivant');
-    const f = await pv.fiche(models, id).catch((e) => { if (e.statusCode === 404 || e.status === 404) return null; throw e; });
+    // Lecture légère (audit V14 vitesse) : seulement les colonnes de l'aperçu, ni liens ni fiche parente
+    const f = await pv.apercu(models, id);
     if (!f) return null;
     const nom = text(f.nom);
-    const lieux = [...(f.wilayas_detail || []).map((w) => w.nom_latin), ...(f.communes_detail || []).map((c) => c.nom_latin)].filter(Boolean);
+    const lieux = f.lieux;
     const image = f.photos?.[0]?.url;
     return {
       title: nom, description: summary(f.description) || undefined, image, path: f.url,

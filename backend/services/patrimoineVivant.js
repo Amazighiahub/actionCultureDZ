@@ -428,6 +428,29 @@ async function fiche(models, id, { admin = false } = {}) {
   return res;
 }
 
+/**
+ * Aperçu pour les robots (WhatsApp, Facebook, Bing), audit V14 vitesse : seulement ce que l'aperçu montre,
+ * en 3 lectures au plus. Avant : la fiche complète (~60 colonnes, liens, fiche parente, parties), 6 à 10 lectures.
+ * Mêmes règles que la fiche publique : publiée et sans restriction, aucun champ privé lu.
+ */
+const COLONNES_APERCU = ['id_element', 'nom', 'description', 'histoire', 'photos', 'wilayas', 'communes'];
+async function apercu(models, id) {
+  const n = entierPositif(id);
+  if (!n) return null;
+  const ligne = await models.PatrimoineVivant.findOne({ where: { id_element: n, ...PUBLIC }, attributes: COLONNES_APERCU });
+  if (!ligne) return null;
+  const f = plain(ligne);
+  const [wilayas, communes] = await Promise.all([
+    f.wilayas?.length && models.Wilaya ? models.Wilaya.findAll({ where: { id_wilaya: f.wilayas }, attributes: ['wilaya_name_ascii'], order: [['codeW', 'ASC']], raw: true }) : [],
+    f.communes?.length && models.Commune ? models.Commune.findAll({ where: { id_commune: f.communes }, attributes: ['commune_name_ascii'], raw: true }) : [],
+  ]);
+  return {
+    nom: f.nom, description: f.description, histoire: f.histoire, photos: f.photos || [],
+    url: elementPath(f.id_element, f.nom),
+    lieux: [...wilayas.map((w) => w.wilaya_name_ascii), ...communes.map((c) => c.commune_name_ascii)].filter(Boolean),
+  };
+}
+
 /** « Patrimoine vivant ici » : fiches publiques liées à un lieu (et à ses sous-lieux), un événement, une œuvre */
 async function parCible(models, type, id) {
   const n = entierPositif(id);
@@ -660,6 +683,6 @@ function referentiel() {
 }
 
 module.exports = {
-  referentiel, liste, noms, fiche, parCible, creer, modifier, changerStatut, supprimer, chercherCibles, ficheMinistere,
+  referentiel, liste, noms, fiche, apercu, parCible, creer, modifier, changerStatut, supprimer, chercherCibles, ficheMinistere,
   nettoyer, nettoyerLiens, completude, refusPublication, elementPath, PUBLIC_PV: PUBLIC,
 };

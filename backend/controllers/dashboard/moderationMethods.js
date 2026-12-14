@@ -119,7 +119,10 @@ const moderationMethods = {
       try { container.oeuvreService.cache.invalidate(); } catch (_) { /* cache optionnel */ }
       try { container.evenementService.cache.invalidate(); } catch (_) { /* cache optionnel */ }
     }
-    return { message: req ? req.t('admin.reportProcessed') : 'Signalement traité', data: signalement };
+    // Compte suspendu ou banni : ses événements à venir et leurs inscrits, pour décider d'annuler ou non
+    const evenementsAVenir = await container.signalementService.evenementsDeLaSanction(signalement, data.action);
+    const brut = typeof signalement?.toJSON === 'function' ? signalement.toJSON() : signalement;
+    return { message: req ? req.t('admin.reportProcessed') : 'Signalement traité', data: { ...brut, evenements_a_venir: evenementsAVenir } };
   },
 
   async suspendUserAction(userId, data, req) {

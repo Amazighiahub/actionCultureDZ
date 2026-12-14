@@ -31,25 +31,37 @@ test('règle publique : publiée et sans restriction', () => {
   expect(PUBLIC_PV).toEqual({ statut: 'publie', restriction: 'aucune' });
 });
 
-test('fiche : titre, description, image et adresse propres', async () => {
-  mockFiche.mockResolvedValue({
-    nom: { fr: 'Ahellil du Gourara' }, description: { fr: 'Chant collectif de nuit au Gourara.' },
-    url: '/patrimoine-vivant/4-ahellil-du-gourara', photos: [{ url: 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg' }],
-    wilayas_detail: [{ nom_latin: 'Timimoun' }], communes_detail: [],
+// Audit V14 vitesse : l'aperçu lit seulement ses colonnes (pas la fiche complète, ni liens ni parties)
+const ficheModeles = () => {
+  const findOne = jest.fn(async ({ where }) => (where.id_element === 4 && where.statut === 'publie' && where.restriction === 'aucune'
+    ? { id_element: 4, nom: { fr: 'Ahellil du Gourara' }, description: { fr: 'Chant collectif de nuit au Gourara.' },
+      photos: [{ url: 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg' }], wilayas: [54], communes: [] }
+    : null));
+  return modeles({
+    PatrimoineVivant: { findOne, findAll: jest.fn(async () => []) },
+    Wilaya: { findAll: jest.fn(async () => [{ wilaya_name_ascii: 'Timimoun' }]) },
+    PatrimoineVivantLien: { findAll: jest.fn(async () => []) },
   });
-  const res = await request(app(modeles())).get('/api/og/patrimoine-vivant/4');
+};
+
+test('fiche : titre, description, image et adresse propres', async () => {
+  const m = ficheModeles();
+  const res = await request(app(m)).get('/api/og/patrimoine-vivant/4');
   expect(res.status).toBe(200);
   expect(res.text).toContain('<title>Ahellil du Gourara | Tala DZ</title>');
   expect(res.text).toContain('Chant collectif de nuit au Gourara.');
   expect(res.text).toContain('<link rel="canonical" href="https://taladz.com/patrimoine-vivant/4-ahellil-du-gourara">');
   expect(res.text).toContain('Timimoun');
-  // Lecture publique (sans { admin: true }) : champs privés jamais lus
-  expect(mockFiche.mock.calls[0][2]).toBeUndefined();
+  // Seulement les colonnes de l'aperçu (champs privés jamais lus), ni liens ni fiche complète
+  const colonnes = m.PatrimoineVivant.findOne.mock.calls[0][0].attributes;
+  expect(colonnes).toEqual(expect.arrayContaining(['nom', 'description', 'photos']));
+  expect(colonnes).not.toContain('personnes_ressources');
+  expect(m.PatrimoineVivantLien.findAll).not.toHaveBeenCalled();
+  expect(mockFiche).not.toHaveBeenCalled();
 });
 
 test('fiche non publique ou absente : 404 non indexée', async () => {
-  mockFiche.mockRejectedValue(Object.assign(new Error('Fiche introuvable'), { statusCode: 404 }));
-  const res = await request(app(modeles())).get('/api/og/patrimoine-vivant/9');
+  const res = await request(app(ficheModeles())).get('/api/og/patrimoine-vivant/9');
   expect(res.status).toBe(404);
   expect(res.text).toContain('noindex');
 });

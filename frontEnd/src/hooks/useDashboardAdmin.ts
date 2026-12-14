@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageErreurServeur } from '@/utils/erreurServeur';
 import { useToast } from '@/components/ui/use-toast';
-import { adminService } from '@/services/admin.service';
+import { adminService, type SuspensionResultat } from '@/services/admin.service';
 import { evenementService } from '@/services/evenement.service';
 import { TAILLE_PAGE_ADMIN } from '@/hooks/useListeServeur';
 import type { PaginatedResponse } from '@/config/api';
@@ -338,20 +338,22 @@ const validateUser = async ({ userId, validated }: { userId: number; validated: 
     }
   };
 
+  // Compte suspendu ou banni : ses événements à venir ne sont pas annulés, les nouvelles inscriptions sont
+  // bloquées ; l'administration voit combien d'événements et d'inscrits sont en jeu pour décider
+  const toastSanction = (texte: string, aVenir: SuspensionResultat['evenements_a_venir'] = []) => {
+    const inscrits = aVenir.reduce((n, e) => n + (e.inscrits || 0), 0);
+    return {
+      title: t('toasts.success'),
+      description: aVenir.length ? `${texte} ${t('admin.users.evenementsAVenirSuspendu', { count: aVenir.length, inscrits })}` : texte,
+      ...(aVenir.length ? { duration: 20000 } : {})
+    };
+  };
+
   const suspendUser = async ({ userId, duration, reason }: { userId: number; duration: number; reason: string }) => {
     try {
       const response = await adminService.suspendUser(userId, duration, reason);
       if (response.success) {
-        // Événements à venir : pas annulés, nouvelles inscriptions bloquées ; l'administration décide
-        const aVenir = response.data?.evenements_a_venir || [];
-        const inscrits = aVenir.reduce((n, e) => n + (e.inscrits || 0), 0);
-        toast({
-          title: t('toasts.success'),
-          description: aVenir.length
-            ? `${t('toasts.userSuspended')} ${t('admin.users.evenementsAVenirSuspendu', { count: aVenir.length, inscrits })}`
-            : t('toasts.userSuspended'),
-          ...(aVenir.length ? { duration: 20000 } : {})
-        });
+        toast(toastSanction(t('toasts.userSuspended'), response.data?.evenements_a_venir));
         await Promise.all([loadAllUsers(), loadPendingUsers()]);
       }
     } catch (error) {
@@ -834,10 +836,8 @@ const validateService = async (serviceId: number, validated: boolean, motif?: st
     try {
       const response = await adminService.moderateSignalement(signalementId, action as 'aucune' | 'avertissement' | 'suppression_contenu' | 'suspension_temporaire' | 'suspension_permanente');
       if (response.success) {
-        toast({
-          title: t('toasts.success'),
-          description: t('toasts.signalementProcessed')
-        });
+        // Suspension ou bannissement : même avertissement que depuis la liste des comptes
+        toast(toastSanction(t('toasts.signalementProcessed'), response.data?.evenements_a_venir));
         await loadModerationQueue();
       }
     } catch (error) {

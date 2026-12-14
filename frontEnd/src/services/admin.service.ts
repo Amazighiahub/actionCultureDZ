@@ -365,8 +365,8 @@ class AdminService {
     signalementId: number,
     action: 'aucune' | 'avertissement' | 'suppression_contenu' | 'suspension_temporaire' | 'suspension_permanente',
     notes?: string
-  ): Promise<ApiResponse<void>> {
-    return httpClient.patch<void>(API_ENDPOINTS.dashboard.moderateSignalement(signalementId), {
+  ): Promise<ApiResponse<{ evenements_a_venir?: SuspensionResultat['evenements_a_venir'] }>> {
+    return httpClient.patch<{ evenements_a_venir?: SuspensionResultat['evenements_a_venir'] }>(API_ENDPOINTS.dashboard.moderateSignalement(signalementId), {
       action,
       notes
     });

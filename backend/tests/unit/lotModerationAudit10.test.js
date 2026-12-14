@@ -95,6 +95,24 @@ describe('décision de modération', () => {
     expect(signalement.update).not.toHaveBeenCalled();
     expect(repository.cloreSignalementsSimilaires).not.toHaveBeenCalled();
   });
+
+  // 2026-12-14 : bannir depuis un signalement montre aussi les événements à venir et leurs inscrits
+  it('suspension ou bannissement : événements à venir du compte sanctionné, rien pour les autres actions', async () => {
+    const { svc, repository, signalement } = contexte();
+    repository.auteurSignale = jest.fn(async () => 37);
+    repository.models = {
+      Evenement: { findAll: jest.fn(async ({ where }) => (where.id_user === 37 ? [{ id_evenement: 5, nom_evenement: { fr: 'Festival' } }] : [])) },
+      EvenementUser: { findAll: jest.fn(async () => [{ id_evenement: 5, n: 12 }]), sequelize: { fn: jest.fn(() => 'COUNT') } },
+    };
+    expect(await svc.evenementsDeLaSanction(signalement, 'suspension_permanente')).toEqual([{ id_evenement: 5, nom: { fr: 'Festival' }, inscrits: 12 }]);
+    expect(await svc.evenementsDeLaSanction(signalement, 'suppression_contenu')).toEqual([]);
+    // Lecture impossible : la sanction déjà faite ne passe pas pour un échec
+    repository.auteurSignale.mockRejectedValue(new Error('base'));
+    expect(await svc.evenementsDeLaSanction(signalement, 'suspension_temporaire')).toEqual([]);
+    const fs = require('fs');
+    const src = fs.readFileSync(require.resolve('../../controllers/dashboard/moderationMethods.js'), 'utf8');
+    expect(src).toMatch(/evenementsDeLaSanction\(signalement,\s*data\.action\)/);
+  });
 });
 
 describe('recherche des listes admin', () => {

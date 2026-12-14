@@ -150,6 +150,24 @@ class SignalementService extends BaseService {
     return signalement;
   }
 
+  /**
+   * Suspension ou bannissement par un signalement (2026-12-14) : comme une suspension depuis la liste des
+   * comptes, l'administration voit les événements à venir de la personne et leurs inscrits (rien n'est annulé).
+   * Liste vide pour les autres actions ; une erreur de lecture ne fait jamais échouer la sanction déjà faite.
+   */
+  async evenementsDeLaSanction(signalement, action) {
+    if (action !== 'suspension_temporaire' && action !== 'suspension_permanente') return [];
+    try {
+      const idAuteur = await this.repository.auteurSignale(signalement);
+      if (!idAuteur) return [];
+      const { resumeEvenementsAVenir } = require('../user/evenementsAVenir');
+      return await resumeEvenementsAVenir(this.repository.models, idAuteur);
+    } catch (err) {
+      this.logger?.warn?.('Événements à venir du compte sanctionné illisibles', { message: err.message });
+      return [];
+    }
+  }
+
   /** Notification et e-mail à l'auteur : les notes de modération restent internes */
   async _avertirAuteur(signalement) {
     const idAuteur = await this.repository.auteurSignale(signalement);
