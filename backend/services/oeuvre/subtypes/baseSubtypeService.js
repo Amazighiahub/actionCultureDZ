@@ -48,6 +48,7 @@ class BaseSubtypeService {
     this._validateDTO(ds);
 
     const data = this._buildCreateData(oeuvreId, ds);
+    await this._verifierAvantEcriture(oeuvreId, data, null, transaction);
     let record;
     try {
       record = await this.model.create(data, { transaction });
@@ -87,6 +88,7 @@ class BaseSubtypeService {
 
     const data = this._buildUpdateData(detailsSpecifiques);
     if (Object.keys(data).length === 0) return existing;
+    await this._verifierAvantEcriture(oeuvreId, data, existing, transaction);
 
     try {
       await existing.update(data, { transaction });
@@ -96,6 +98,17 @@ class BaseSubtypeService {
     this.logger.info(`${this.modelName} mis à jour pour œuvre ${oeuvreId}`);
     return existing;
   }
+
+  /**
+   * Contrôle propre au sous-type avant l'écriture (ex. : livre déjà présent sous le même ISBN).
+   * @param {number} oeuvreId
+   * @param {object} data - valeurs qui vont être écrites
+   * @param {object|null} existant - ligne actuelle (modification), null à la création
+   * @param {object} transaction
+   * @protected
+   */
+  // eslint-disable-next-line no-unused-vars
+  async _verifierAvantEcriture(oeuvreId, data, existant, transaction) {}
 
   /**
    * Valide les données via le DTO associé.

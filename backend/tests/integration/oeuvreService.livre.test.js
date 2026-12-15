@@ -72,6 +72,8 @@ function buildModels(opts) {
     },
     Livre: {
       create: jest.fn().mockResolvedValue(makeLivreInstance()),
+      // Contrôle « même ISBN déjà présent » (lot 5, 2026-12-14) : aucun autre livre
+      findAll: jest.fn().mockResolvedValue([]),
     },
     User: {
       findByPk: jest.fn().mockResolvedValue({ id_type_user: 3 }),

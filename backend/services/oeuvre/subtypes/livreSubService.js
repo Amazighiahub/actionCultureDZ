@@ -5,6 +5,10 @@
 const BaseSubtypeService = require('./baseSubtypeService');
 const LivreDTO = require('../../../dto/oeuvre/subtypes/livreDTO');
 const AppError = require('../../../utils/appError');
+const { Op } = require('sequelize');
+const { cleIsbn } = require('../../../utils/isbn');
+const { estPublic } = require('../../../constants/statuts');
+const { texteLisible } = require('../../../helpers/i18n');
 
 /**
  * ISBN saisi → valeur enregistrée : espaces retirés, « x » final en majuscule, vide → null.
@@ -64,6 +68,30 @@ class LivreSubService extends BaseSubtypeService {
     if (ds.id_genre !== undefined) data.id_genre = ds.id_genre;
     if (ds.extrait !== undefined) data.extrait = normaliserExtrait(ds.extrait);
     return data;
+  }
+
+  /**
+   * Lot 5 (2026-12-14) : un ISBN désigne une seule édition ; un livre déjà présent n'est pas saisi une
+   * seconde fois. Comparaison sous la forme commune (tirets, ISBN-10 ou 13 : utils/isbn.cleIsbn), pas par un
+   * index unique de la base, qui ne verrait pas « 978-2-07-… » = « 207… » et répondrait par une erreur 500.
+   * Une modification qui garde le même ISBN n'est jamais bloquée (doublons anciens éventuels).
+   */
+  async _verifierAvantEcriture(oeuvreId, data, existant, transaction) {
+    const cle = cleIsbn(data.isbn);
+    if (!cle || (existant && cleIsbn(existant.isbn) === cle)) return;
+    const autres = await this.model.findAll({
+      where: { isbn: { [Op.ne]: null }, id_oeuvre: { [Op.ne]: oeuvreId } },
+      attributes: ['id_oeuvre', 'isbn'], raw: true, transaction
+    });
+    const doublon = autres.find((l) => cleIsbn(l.isbn) === cle);
+    if (!doublon) return;
+    // Titre donné seulement si le livre est public (un brouillon d'un autre compte reste privé)
+    const oeuvre = await this.models.Oeuvre?.findByPk(doublon.id_oeuvre, { attributes: ['titre', 'statut'], transaction });
+    const titre = oeuvre && estPublic('oeuvre', oeuvre.statut) ? texteLisible(oeuvre.titre).trim() : '';
+    throw AppError.conflict(
+      titre ? `Ce livre est déjà sur Tala DZ : « ${titre} » (même ISBN).` : 'Un livre avec cet ISBN est déjà enregistré sur Tala DZ.',
+      'ISBN_EXISTANT'
+    );
   }
 }
 

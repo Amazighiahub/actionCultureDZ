@@ -507,7 +507,8 @@
     "Montant : entre {n1} et {n2} € pour cette commande": "المبلغ: بين {n1} و{n2} € لهذا الطلب",
     "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "حدّد البائع مبلغ « {t1} »: {t2} €. يمكنكم الإلغاء إذا لم توافقوا.",
     "Champs obligatoires à remplir avant la publication : {t1}": "حقول إلزامية يجب ملؤها قبل النشر: {t1}",
-    "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا. السبب: {t1}"
+    "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا. السبب: {t1}",
+    "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "هذا الكتاب موجود من قبل في ثالا: «{t1}» (نفس الرقم الدولي ISBN)."
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -731,5 +732,6 @@
   "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا.",
   "Acceptez les conditions d’utilisation pour ouvrir votre compte": "اقبل شروط الاستخدام لفتح حسابك",
   "Les inscriptions à cet événement sont suspendues pour le moment": "التسجيل في هذه الفعالية متوقف مؤقتًا",
-  "Cette œuvre n’est pas en vente pour le moment.": "هذا العمل غير معروض للبيع حاليًا."
+  "Cette œuvre n’est pas en vente pour le moment.": "هذا العمل غير معروض للبيع حاليًا.",
+  "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "يوجد كتاب بهذا الرقم الدولي (ISBN) مسجَّل من قبل في ثالا."
 }

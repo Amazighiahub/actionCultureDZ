@@ -507,7 +507,8 @@
     "Montant : entre {n1} et {n2} € pour cette commande": "Amount: between {n1} and {n2} € for this order",
     "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "The seller set the amount for “{t1}”: {t2} €. You can cancel if you do not agree.",
     "Champs obligatoires à remplir avant la publication : {t1}": "Required fields to fill in before publishing: {t1}",
-    "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "Your request was not accepted. Your visitor account remains active. Reason: {t1}"
+    "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "Your request was not accepted. Your visitor account remains active. Reason: {t1}",
+    "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "This book is already on Tala DZ: “{t1}” (same ISBN)."
   },
   "_libelles": {
     "Adresse": "Address",
@@ -731,5 +732,6 @@
   "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif.": "Your request was not accepted. Your visitor account remains active.",
   "Acceptez les conditions d’utilisation pour ouvrir votre compte": "Accept the terms of use to open your account",
   "Les inscriptions à cet événement sont suspendues pour le moment": "Registration for this event is suspended for now",
-  "Cette œuvre n’est pas en vente pour le moment.": "This work is not for sale at the moment."
+  "Cette œuvre n’est pas en vente pour le moment.": "This work is not for sale at the moment.",
+  "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "A book with this ISBN is already on Tala DZ."
 }

@@ -25,20 +25,8 @@ const TYPE_LIVRE = 1;
 /** Sans accents, apostrophe typographique ’ ramenée à ' */
 const sansAccent = (t) => sansAccentBase(t).replace(/’/g, "'");
 const chiffres = (t) => String(t || '').replace(/[^0-9]/g, '');
-/** ISBN tel que saisi, sans tirets ni espaces (le X final d'un ISBN-10 est gardé) */
-const isbnBrut = (t) => String(t || '').toUpperCase().replace(/[^0-9X]/g, '');
-/**
- * Clé de comparaison d'un ISBN : un ISBN-10 est converti en ISBN-13 (978 + 9 chiffres + clé),
- * pour reconnaître le même livre saisi sous ses deux formes. null si invalide.
- */
-function cleIsbn(t) {
-  const b = isbnBrut(t);
-  if (/^\d{13}$/.test(b)) return b;
-  if (!/^\d{9}[\dX]$/.test(b)) return null;
-  const base = `978${b.slice(0, 9)}`;
-  const somme = [...base].reduce((acc, c, i) => acc + Number(c) * (i % 2 ? 3 : 1), 0);
-  return base + ((10 - (somme % 10)) % 10);
-}
+// Forme de comparaison commune avec le formulaire d'un livre (utils/isbn.js)
+const { isbnBrut, cleIsbn } = require('../../utils/isbn');
 const nomImage = (n) => sansAccent(n).replace(/\s+/g, ' ');
 const sansExtension = (n) => nomImage(n).replace(/\.[a-z0-9]+$/, '');
 
