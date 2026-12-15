@@ -2,7 +2,6 @@
  * Page d'un événement : image prête à publier sur Instagram / Facebook, comme pour les œuvres et
  * les articles (demande de la responsable, 2026-12-15). Instagram ne prend pas de lien : il faut une image.
  */
-import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
