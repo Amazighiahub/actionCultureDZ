@@ -2,7 +2,7 @@
  * EventHero - Section héro de la page détail événement
  * Affiche l'image principale, titre, dates, lieu et bouton favoris
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tarificationDe } from '@/utils/tarifEvenement';
 import PrixEtranger from '@/components/event/PrixEtranger';
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Calendar, MapPin, Users, Heart, Share2,
-  Ticket, ExternalLink
+  Ticket, ExternalLink, Image as ImageIcon
 } from 'lucide-react';
 import { LazyImage, StatusBadge } from '@/components/shared';
 import { useFormatDate } from '@/hooks/useFormatDate';
@@ -23,6 +23,8 @@ import BoutonAgenda from '@/components/event/BoutonAgenda';
 import { texteEvenement } from '@/utils/textePartage';
 import { evenementPath } from '@/utils/slug';
 import TexteLocalise from '@/components/shared/TexteLocalise';
+import ImagesReseaux from '@/components/shared/ImagesReseaux';
+import { slugify } from '@/utils/slug';
 
 interface EventHeroProps {
   event: Evenement;
@@ -76,6 +78,29 @@ const EventHero: React.FC<EventHeroProps> = ({
 
   // (le serveur n'envoie aucun « couverture_url » : seule image_url existe)
   const hasImage = !!event.image_url;
+
+  // Image prête à publier sur Instagram / Facebook, comme pour les œuvres et les articles (2026-12-15) :
+  // Instagram ne prend pas de lien, il faut une image (affiche, titre, date et lieu, « taladz.com »)
+  const [imagesOpen, setImagesOpen] = useState(false);
+  const titreEvenement = td(event.nom_evenement) || '';
+  const quand = event.date_debut
+    ? (event.date_fin && event.date_fin !== event.date_debut
+      ? formatDateRange(event.date_debut, event.date_fin, { dateStyle: 'long' })
+      : formatDate(event.date_debut, { dateStyle: 'long' }))
+    : '';
+  const dialogImages = (
+    <ImagesReseaux open={imagesOpen} onOpenChange={setImagesOpen}
+      contenu={{ titre: titreEvenement, sousTitre: [quand, td(event.Lieu?.nom)].filter(Boolean).join(' · ') || undefined, image: event.image_url || undefined }}
+      lien={evenementAgenda.url}
+      resume={td(event.description) || undefined}
+      nomFichier={`taladz-${slugify(titreEvenement) || 'evenement'}`} />
+  );
+  const boutonImages = (className?: string) => (
+    <Button variant="outline" size="lg" onClick={() => setImagesOpen(true)} className={className}>
+      <ImageIcon className="h-5 w-5 me-2" />
+      {t('share.images.menu', 'Image Instagram / Facebook')}
+    </Button>
+  );
 
   // Version compacte sans image
   if (!hasImage) {
@@ -176,6 +201,7 @@ const EventHero: React.FC<EventHeroProps> = ({
                 <Share2 className="h-5 w-5 me-2" />
                 {t('common.share', 'Partager')}
               </Button>
+              {boutonImages()}
               {!termine && <BoutonAgenda evenement={evenementAgenda} />}
               {event.contact_email && (
                 <Button variant="outline" size="lg" asChild>
@@ -188,6 +214,7 @@ const EventHero: React.FC<EventHeroProps> = ({
             </div>
           </div>
         </div>
+        {dialogImages}
       </section>
     );
   }
@@ -319,6 +346,7 @@ const EventHero: React.FC<EventHeroProps> = ({
                   <Share2 className="h-5 w-5 me-2" />
                   {t('common.share', 'Partager')}
                 </Button>
+                {boutonImages('bg-white/20 backdrop-blur-sm border-white/30 text-white hover:bg-white/30')}
 
                 {!termine && (
                   <BoutonAgenda
@@ -345,6 +373,7 @@ const EventHero: React.FC<EventHeroProps> = ({
           </div>
         </div>
       </div>
+      {dialogImages}
     </section>
   );
 };
