@@ -724,7 +724,8 @@ const ArticleViewPage: React.FC = () => {
                 contenu={{ titre: getLocalizedText(oeuvre.titre, i18n.language), sousTitre: auteurPartage || undefined, image: imagePartage ? getAssetUrl(imagePartage) : undefined }}
                 lien={`${window.location.origin}${oeuvrePath(oeuvre.id_oeuvre, oeuvre.titre, 4)}`}
                 resume={chapeau || resumeArticle || undefined}
-                nomFichier={`taladz-${slugify(getLocalizedText(oeuvre.titre, 'fr')) || 'article'}`} />
+                nomFichier={`taladz-${slugify(getLocalizedText(oeuvre.titre, 'fr')) || 'article'}`}
+                etiquettes={[auteurPartage, ...((oeuvre as { Categories?: Array<{ nom?: unknown }> }).Categories || []).map((c) => getLocalizedText(c.nom, i18n.language)), getLocalizedText((oeuvre as { Langue?: { nom?: unknown } }).Langue?.nom, i18n.language)]} />
               {peutModifier &&
               <Button asChild size="sm" variant="outline" className="me-1">
                   <Link to={`/editer-article/${oeuvre.id_oeuvre}`}>

@@ -733,5 +733,8 @@
   "Acceptez les conditions d’utilisation pour ouvrir votre compte": "اقبل شروط الاستخدام لفتح حسابك",
   "Les inscriptions à cet événement sont suspendues pour le moment": "التسجيل في هذه الفعالية متوقف مؤقتًا",
   "Cette œuvre n’est pas en vente pour le moment.": "هذا العمل غير معروض للبيع حاليًا.",
-  "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "يوجد كتاب بهذا الرقم الدولي (ISBN) مسجَّل من قبل في ثالا."
+  "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "يوجد كتاب بهذا الرقم الدولي (ISBN) مسجَّل من قبل في ثالا.",
+  "Ce message est déjà en cours de renvoi": "هذه الرسالة قيد إعادة الإرسال بالفعل",
+  "Toutes les personnes inscrites ont déjà reçu ce message": "كل المسجّلين استلموا هذه الرسالة من قبل",
+  "Message introuvable": "الرسالة غير موجودة"
 }

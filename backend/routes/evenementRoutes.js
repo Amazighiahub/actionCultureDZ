@@ -146,6 +146,11 @@ const initEvenementRoutes = (models, authMiddleware) => {
     asyncHandler((req, res) => evenementController.listerMessagesParticipants(req, res)));
   router.post('/:id/participants/messages', authenticate, requireVerifiedEmail, messagesParticipantsLimiter, validateId(),
     asyncHandler((req, res) => evenementController.envoyerMessageParticipants(req, res)));
+  // Renvoi d'un message aux personnes qui n'ont pas reçu l'e-mail (2026-12-15)
+  router.get('/:id/participants/messages/:idMessage/a-renvoyer', authenticate, validateId(), validateId('idMessage'),
+    asyncHandler((req, res) => evenementController.aRenvoyerMessageParticipants(req, res)));
+  router.post('/:id/participants/messages/:idMessage/renvoyer', authenticate, requireVerifiedEmail, messagesParticipantsLimiter, validateId(), validateId('idMessage'),
+    asyncHandler((req, res) => evenementController.renvoyerMessageParticipants(req, res)));
   // Documents PDF de l'événement (programme complet, présentation…) : liste et téléchargement publics,
   // ajout et retrait par l'organisateur ou l'administration
   router.get('/:id/documents', optionalAuth, validateId(),

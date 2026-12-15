@@ -6,7 +6,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, Loader2, Mail, MapPin, MessageCircle, FolderOpen, Send, X } from 'lucide-react';
+import { FileText, Loader2, Mail, MapPin, MessageCircle, FolderOpen, RotateCw, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -158,6 +158,37 @@ const MessageParticipantsDialog: React.FC<Props> = ({ evenementId, ouvert, onFer
     await charger();
   };
 
+  /*
+   * Renvoi aux personnes qui n'ont pas reçu l'e-mail (limite du jour atteinte, panne ; 2026-12-15).
+   * D'abord le nombre de personnes (et si le site sait qui l'a reçu), puis la confirmation.
+   */
+  const [renvoi, setRenvoi] = useState<{ id: number; n: number; suivi: boolean } | null>(null);
+  const [renvoiEnCours, setRenvoiEnCours] = useState<number | null>(null);
+  const preparerRenvoi = async (id: number) => {
+    setErreur(null); setRenvoiEnCours(id);
+    const echec = t('pro.participants.actions.error', 'Une erreur est survenue');
+    const res = await httpClient.get<{ a_renvoyer: number; suivi: boolean }>(`/evenements/${evenementId}/participants/messages/${id}/a-renvoyer`)
+      .catch((e: unknown) => reponseEchec(e, echec));
+    setRenvoiEnCours(null);
+    if (!res.success || !res.data) { setErreur(messageErreurServeur(res, echec)); return; }
+    if (!res.data.a_renvoyer) { setErreur(t('pro.participants.messages.renvoiPersonne', 'Toutes les personnes inscrites ont déjà reçu ce message.')); return; }
+    setRenvoi({ id, n: res.data.a_renvoyer, suivi: res.data.suivi });
+  };
+  const confirmerRenvoi = async () => {
+    if (!renvoi) return;
+    setErreur(null); setRenvoiEnCours(renvoi.id);
+    const echec = t('pro.participants.actions.error', 'Une erreur est survenue');
+    const res = await httpClient.post<{ a_renvoyer: number }>(`/evenements/${evenementId}/participants/messages/${renvoi.id}/renvoyer`, {})
+      .catch((e: unknown) => reponseEchec(e, echec));
+    setRenvoiEnCours(null); setRenvoi(null);
+    if (!res.success) { setErreur(messageErreurServeur(res, echec)); return; }
+    toast({
+      title: t('pro.participants.messages.renvoye', 'Renvoi en cours'),
+      description: t('pro.participants.messages.renvoyeDesc', 'L’e-mail part à {{n}} personne(s). Le bilan se met à jour dans quelques minutes.', { n: res.data?.a_renvoyer ?? 0 })
+    });
+    await charger();
+  };
+
   const libelleCible = (c: Cible) => ({
     tous: t('pro.participants.messages.cibleTous', 'Tous les inscrits'),
     confirme: t('pro.participants.messages.cibleConfirme', 'Seulement les confirmés'),
@@ -292,6 +323,29 @@ const MessageParticipantsDialog: React.FC<Props> = ({ evenementId, ouvert, onFer
                         : t('pro.participants.messages.emailsBilan', '{{ok}} email(s) envoyé(s)', { ok: m.nb_emails_envoyes })}
                       {m.nb_emails_echoues > 0 && <span className="text-destructive"> · {t('pro.participants.messages.emailsEchecs', '{{n}} non envoyé(s)', { n: m.nb_emails_echoues })}</span>}
                     </p>
+                    {m.nb_emails_echoues > 0 && traites >= m.nb_destinataires && (
+                      renvoi?.id === m.id_message ? (
+                        <div className="rounded-md bg-muted p-2 space-y-2" role="group">
+                          <p>
+                            {renvoi.suivi
+                              ? t('pro.participants.messages.renvoiConfirmer', 'Renvoyer l’e-mail aux {{n}} personne(s) qui ne l’ont pas reçu ?', { n: renvoi.n })
+                              : t('pro.participants.messages.renvoiSansSuivi', 'Ce message a été envoyé avant que Tala DZ note qui reçoit l’e-mail : il sera renvoyé aux {{n}} personne(s) visées encore inscrites, y compris celles qui l’ont déjà reçu.', { n: renvoi.n })}
+                          </p>
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={confirmerRenvoi} disabled={renvoiEnCours !== null}>
+                              {renvoiEnCours === m.id_message ? <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4 me-2" aria-hidden="true" />}
+                              {t('pro.participants.messages.renvoyerN', 'Renvoyer à {{n}} personne(s)', { n: renvoi.n })}
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setRenvoi(null)}>{t('common.cancel', 'Annuler')}</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <Button size="sm" variant="outline" onClick={() => preparerRenvoi(m.id_message)} disabled={renvoiEnCours !== null}>
+                          {renvoiEnCours === m.id_message ? <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" /> : <RotateCw className="h-4 w-4 me-2" aria-hidden="true" />}
+                          {t('pro.participants.messages.renvoyer', 'Renvoyer à ceux qui ne l’ont pas reçu')}
+                        </Button>
+                      )
+                    )}
                   </div>
                 );
               })}

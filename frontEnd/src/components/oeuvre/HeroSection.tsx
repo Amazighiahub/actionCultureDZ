@@ -210,7 +210,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       contenu={{ titre, sousTitre: auteurs || typeOeuvre, image: mainImage ?? undefined }}
       lien={typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : ''}
       resume={description}
-      nomFichier={`taladz-${slugify(titre) || 'oeuvre'}`} />
+      nomFichier={`taladz-${slugify(titre) || 'oeuvre'}`}
+      etiquettes={[typeOeuvre, ...(oeuvre.Categories || []).map((c) => gt(c.nom)), ...mainContributors.map((c: any) => `${gt(c.prenom)} ${gt(c.nom)}`.trim()), gt(oeuvre.Langue?.nom)]} />
   );
 
   // ═══════════════════════════════════════════════════════════════════════════

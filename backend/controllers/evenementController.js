@@ -758,6 +758,25 @@ class EvenementController extends BaseController {
     }
   }
 
+  async aRenvoyerMessageParticipants(req, res) {
+    try {
+      const data = await container.messagesParticipantsService.aRenvoyer(parseInt(req.params.id), parseInt(req.params.idMessage), req.user);
+      res.json({ success: true, data });
+    } catch (error) {
+      this._handleError(res, error);
+    }
+  }
+
+  /** Renvoi aux personnes qui n'ont pas reçu l'e-mail d'un message (limite du jour atteinte, panne) */
+  async renvoyerMessageParticipants(req, res) {
+    try {
+      const data = await container.messagesParticipantsService.renvoyer(parseInt(req.params.id), parseInt(req.params.idMessage), req.user);
+      res.status(202).json({ success: true, data });
+    } catch (error) {
+      this._handleError(res, error);
+    }
+  }
+
   async envoyerMessageParticipants(req, res) {
     try {
       const data = await container.messagesParticipantsService.envoyer(parseInt(req.params.id), req.user, req.body || {});

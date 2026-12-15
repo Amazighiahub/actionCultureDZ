@@ -206,25 +206,115 @@ class MessagesParticipants {
     return m.lien_programme;
   }
 
-  /** Un email après l'autre (avec une courte pause) ; le bilan est gardé avec le message */
-  async _envoyerEmails(enregistre, tousLesDestinataires, evenement, m) {
+  /**
+   * Notifications d'un message (une par destinataire, créées à l'envoi) : même événement, même objet,
+   * enregistrées dans les 2 minutes. Leur case « email_envoye » dit qui a reçu l'e-mail (2026-12-15).
+   */
+  _ouNotificationsDuMessage(msg) {
+    const t0 = new Date(msg.date_creation || Date.now()).getTime();
+    return {
+      id_evenement: msg.id_evenement,
+      type_notification: 'message_evenement',
+      titre: String(msg.titre || '').slice(0, 255),
+      date_creation: { [Op.between]: [new Date(t0 - 5000), new Date(t0 + 120000)] }
+    };
+  }
+
+  /**
+   * Message dont des e-mails ne sont pas partis (limite du jour, panne) : personnes à qui le renvoyer.
+   * Avant le 2026-12-15, le site ne notait pas qui avait reçu l'e-mail (`suivi: false`) : on ne peut
+   * alors que proposer de le renvoyer à toutes les personnes visées encore inscrites.
+   */
+  async _aRenvoyer(evenement, msg) {
+    const notifs = await this.models.Notification.findAll({
+      where: this._ouNotificationsDuMessage(msg), attributes: ['id_user', 'email_envoye'], raw: true
+    });
+    const recus = new Set(notifs.filter(n => n.email_envoye).map(n => Number(n.id_user)));
+    const suivi = recus.size > 0 || Number(msg.nb_emails_envoyes) === 0;
+    const visees = new Set(notifs.map(n => Number(n.id_user)));
+    const encoreInscrits = await this._destinataires(evenement.id_evenement, CIBLES[msg.cible] ? msg.cible : 'tous');
+    const personnes = encoreInscrits.filter(u => u.email && visees.has(Number(u.id_user)) && !recus.has(Number(u.id_user)));
+    return { personnes, suivi };
+  }
+
+  /** Nombre de personnes à qui renvoyer un message (affiché sous le message) */
+  async aRenvoyer(idEvenement, idMessage, utilisateur) {
+    const evenement = await this._evenement(idEvenement, utilisateur);
+    const msg = await this._message(evenement, idMessage);
+    const { personnes, suivi } = await this._aRenvoyer(evenement, msg);
+    return { a_renvoyer: personnes.length, suivi };
+  }
+
+  async _message(evenement, idMessage) {
+    const msg = await this.models.MessageEvenement.findOne({ where: { id_message: idMessage, id_evenement: evenement.id_evenement } });
+    if (!msg) throw erreur('Message introuvable', 404);
+    return msg;
+  }
+
+  /**
+   * Renvoie l'e-mail d'un message aux personnes qui ne l'ont pas reçu (demande de la responsable,
+   * 2026-12-15 : 12 inscrits du chantier-école Ghoufi sans le message). Les e-mails partent en arrière-plan,
+   * dans la même limite du jour que le premier envoi ; un renvoi à la fois par message.
+   */
+  async renvoyer(idEvenement, idMessage, utilisateur) {
+    const evenement = await this._evenement(idEvenement, utilisateur);
+    const msg = await this._message(evenement, idMessage);
+    if (RENVOIS_EN_COURS.has(msg.id_message)) throw erreur('Ce message est déjà en cours de renvoi', 409);
+    const { personnes, suivi } = await this._aRenvoyer(evenement, msg);
+    if (!personnes.length) throw erreur('Toutes les personnes inscrites ont déjà reçu ce message', 409);
+    const plat = msg.get ? msg.get({ plain: true }) : msg;
+    const m = { ...plat, lien_programme: lienPublicProgramme(plat) };
+    RENVOIS_EN_COURS.add(msg.id_message);
+    this._envoyerEmails(msg, personnes, evenement, m, { renvoi: true })
+      .catch(err => this.logger.error('Renvoi des emails aux participants interrompu:', err.message))
+      .finally(() => RENVOIS_EN_COURS.delete(msg.id_message));
+    return {
+      a_renvoyer: personnes.length,
+      suivi,
+      email_etat: typeof this.emailService?.etatEnvoi === 'function' ? this.emailService.etatEnvoi() : 'actif'
+    };
+  }
+
+  /** E-mail reçu par cette personne : noté sur sa notification ; un échec ici ne change pas le bilan */
+  async _marquerRecu(ou, idUser) {
+    try {
+      await this.models.Notification.update({ email_envoye: true }, { where: { ...ou, id_user: idUser } });
+    } catch { /* l'e-mail est parti : seul le renvoi saura moins bien qui l'a reçu */ }
+  }
+
+  /**
+   * Un email après l'autre (avec une courte pause) ; le bilan est gardé avec le message, et chaque
+   * personne qui a reçu l'e-mail est notée sur sa notification (pour un renvoi plus tard).
+   */
+  async _envoyerEmails(enregistre, tousLesDestinataires, evenement, m, { renvoi = false } = {}) {
     // S'arrête à la part du quota qui ne sert pas aux e-mails importants ; le reste compte en échecs
     const destinataires = tousLesDestinataires.slice(0, await budgetEnvoiGroupe());
     let envoyes = 0;
     let echecs = tousLesDestinataires.length - destinataires.length;
+    const ou = this._ouNotificationsDuMessage({ ...m, id_evenement: evenement.id_evenement, date_creation: enregistre.date_creation });
     for (const [index, user] of destinataires.entries()) {
       try {
         const res = await this.emailService.sendMessageParticipant(user, { evenement, ...m });
-        if (res && res.success === false) echecs++; else envoyes++;
+        if (res && res.success === false) echecs++;
+        else {
+          envoyes++;
+          await this._marquerRecu(ou, user.id_user);
+        }
       } catch {
         echecs++;
       }
       if (this.pauseMs && index < destinataires.length - 1) await new Promise(r => setTimeout(r, this.pauseMs));
     }
-    await enregistre.update({ nb_emails_envoyes: envoyes, nb_emails_echoues: echecs });
-    this.logger.info(`Message « ${m.titre} » (événement ${evenement.id_evenement}) : ${envoyes} email(s) envoyé(s), ${echecs} échec(s)`);
+    // Renvoi : les e-mails déjà partis s'ajoutent ; les échecs sont ceux qui restent
+    await enregistre.update(renvoi
+      ? { nb_emails_envoyes: Number(enregistre.nb_emails_envoyes || 0) + envoyes, nb_emails_echoues: echecs }
+      : { nb_emails_envoyes: envoyes, nb_emails_echoues: echecs });
+    this.logger.info(`Message « ${m.titre} » (événement ${evenement.id_evenement})${renvoi ? ' renvoyé' : ''} : ${envoyes} email(s) envoyé(s), ${echecs} échec(s)`);
     return { envoyes, echecs };
   }
 }
+
+/** Messages en cours de renvoi (un seul renvoi à la fois : pas d'e-mail en double) */
+const RENVOIS_EN_COURS = new Set();
 
 module.exports = { MessagesParticipants, lireMessage, lireLien, texteNotification, lienPublicProgramme, estPdfDuSite, estImageDuSite, CIBLES };

@@ -733,5 +733,8 @@
   "Acceptez les conditions d’utilisation pour ouvrir votre compte": "Accept the terms of use to open your account",
   "Les inscriptions à cet événement sont suspendues pour le moment": "Registration for this event is suspended for now",
   "Cette œuvre n’est pas en vente pour le moment.": "This work is not for sale at the moment.",
-  "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "A book with this ISBN is already on Tala DZ."
+  "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "A book with this ISBN is already on Tala DZ.",
+  "Ce message est déjà en cours de renvoi": "This message is already being resent",
+  "Toutes les personnes inscrites ont déjà reçu ce message": "Everyone registered has already received this message",
+  "Message introuvable": "Message not found"
 }

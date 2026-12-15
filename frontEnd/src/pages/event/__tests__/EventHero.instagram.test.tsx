@@ -46,6 +46,8 @@ describe('événement : image Instagram / Facebook', () => {
       expect(contenu.image).toBe(image);
       expect(String(recu.props?.lien)).toMatch(/\/evenements\/12/);
       expect(recu.props?.resume).toBe('Trois nuits de chant au Gourara.');
+      // Hashtags du contenu : lieu (et type, commune, wilaya quand ils sont connus)
+      expect(recu.props?.etiquettes).toContain('Ksar de Timimoun');
     });
   }
 });

@@ -4196,7 +4196,14 @@
         "bilan": "{{n}} personne(s)",
         "emailsEnCours": "emails en cours d’envoi",
         "emailsBilan": "{{ok}} email(s) envoyé(s)",
-        "emailsEchecs": "{{n}} non envoyé(s)"
+        "emailsEchecs": "{{n}} non envoyé(s)",
+        "renvoyer": "Renvoyer à ceux qui ne l’ont pas reçu",
+        "renvoyerN": "Renvoyer à {{n}} personne(s)",
+        "renvoiConfirmer": "Renvoyer l’e-mail aux {{n}} personne(s) qui ne l’ont pas reçu ?",
+        "renvoiSansSuivi": "Ce message a été envoyé avant que Tala DZ note qui reçoit l’e-mail : il sera renvoyé aux {{n}} personne(s) visées encore inscrites, y compris celles qui l’ont déjà reçu.",
+        "renvoiPersonne": "Toutes les personnes inscrites ont déjà reçu ce message.",
+        "renvoye": "Renvoi en cours",
+        "renvoyeDesc": "L’e-mail part à {{n}} personne(s). Le bilan se met à jour dans quelques minutes."
       },
       "messagerie": {
         "ouvrir": "Écrire avec ma messagerie ({{count}})",

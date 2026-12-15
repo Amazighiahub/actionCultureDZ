@@ -4191,7 +4191,14 @@
         "bilan": "{{n}} people",
         "emailsEnCours": "emails being sent",
         "emailsBilan": "{{ok}} email(s) sent",
-        "emailsEchecs": "{{n}} not sent"
+        "emailsEchecs": "{{n}} not sent",
+        "renvoyer": "Resend to those who didn’t receive it",
+        "renvoyerN": "Resend to {{n}} person(s)",
+        "renvoiConfirmer": "Resend the email to the {{n}} person(s) who didn’t receive it?",
+        "renvoiSansSuivi": "This message was sent before Tala DZ recorded who receives the email: it will be resent to the {{n}} targeted person(s) still registered, including those who already received it.",
+        "renvoiPersonne": "Everyone registered has already received this message.",
+        "renvoye": "Resending",
+        "renvoyeDesc": "The email is going to {{n}} person(s). The summary updates within a few minutes."
       },
       "messagerie": {
         "ouvrir": "Write with my e-mail ({{count}})",

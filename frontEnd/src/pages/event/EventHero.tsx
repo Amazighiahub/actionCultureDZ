@@ -82,6 +82,9 @@ const EventHero: React.FC<EventHeroProps> = ({
   // Image prête à publier sur Instagram / Facebook, comme pour les œuvres et les articles (2026-12-15) :
   // Instagram ne prend pas de lien, il faut une image (affiche, titre, date et lieu, « taladz.com »)
   const [imagesOpen, setImagesOpen] = useState(false);
+  // Hashtags : commune et wilaya en arabe pour une page en arabe, sinon leur nom latin (#Ghoufi, #Batna)
+  const nomGeo = (g?: { nom?: string; commune_name_ascii?: string; wilaya_name_ascii?: string } | null) =>
+    !g ? undefined : (i18n.language === 'ar' ? g.nom : (g.commune_name_ascii || g.wilaya_name_ascii || g.nom));
   const titreEvenement = td(event.nom_evenement) || '';
   const quand = event.date_debut
     ? (event.date_fin && event.date_fin !== event.date_debut
@@ -93,7 +96,8 @@ const EventHero: React.FC<EventHeroProps> = ({
       contenu={{ titre: titreEvenement, sousTitre: [quand, td(event.Lieu?.nom)].filter(Boolean).join(' · ') || undefined, image: event.image_url || undefined }}
       lien={evenementAgenda.url}
       resume={td(event.description) || undefined}
-      nomFichier={`taladz-${slugify(titreEvenement) || 'evenement'}`} />
+      nomFichier={`taladz-${slugify(titreEvenement) || 'evenement'}`}
+      etiquettes={[td(event.TypeEvenement?.nom_type), td(event.Lieu?.nom), nomGeo(event.Lieu?.Commune), nomGeo(event.Lieu?.Commune?.Daira?.Wilaya)]} />
   );
   const boutonImages = (className?: string) => (
     <Button variant="outline" size="lg" onClick={() => setImagesOpen(true)} className={className}>

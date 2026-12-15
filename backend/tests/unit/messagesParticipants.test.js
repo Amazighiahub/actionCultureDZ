@@ -135,3 +135,66 @@ describe('MessagesParticipants', () => {
     expect(res.destinataires).toBe(2);
   });
 });
+
+// 2026-12-15 : 12 inscrits du chantier-école Ghoufi n'avaient pas reçu l'e-mail (limite du jour) ;
+// le site note maintenant qui l'a reçu, et l'organisateur peut le renvoyer aux autres seulement
+describe('renvoi aux personnes qui n’ont pas reçu l’e-mail', () => {
+  const MESSAGE = {
+    id_message: 8, id_evenement: 2, cible: 'tous', titre: 'Changement de programme', message: 'Samedi 8 h.',
+    lien_programme: null, date_creation: new Date('2026-12-14T10:00:00Z'), nb_emails_envoyes: 1, nb_emails_echoues: 1,
+  };
+  const avecRenvoi = (notifs) => {
+    const m = modeles();
+    const msg = { ...MESSAGE, update: jest.fn(async () => true), get: () => MESSAGE };
+    m.MessageEvenement.findOne = jest.fn().mockResolvedValue(msg);
+    m.Notification.findAll = jest.fn().mockResolvedValue(notifs);
+    m.Notification.update = jest.fn().mockResolvedValue([1]);
+    return { m, msg };
+  };
+  const attendre = () => new Promise((r) => setTimeout(r, 0));
+
+  it('à l’envoi, chaque e-mail parti est noté sur la notification de la personne (pas les échecs)', async () => {
+    const m = modeles();
+    m.Notification.update = jest.fn().mockResolvedValue([1]);
+    m.enregistre.date_creation = new Date();
+    const service = new MessagesParticipants(m, { emailService: emailService('karim.bensaid@exemple.dz'), pauseMs: 0 });
+    await service.envoyer(2, ORGANISATEUR, FORMULAIRE);
+    await attendre(); await attendre();
+    expect(m.Notification.update).toHaveBeenCalledTimes(1);
+    expect(m.Notification.update.mock.calls[0][1].where).toMatchObject({ id_user: 101, id_evenement: 2, type_notification: 'message_evenement' });
+  });
+
+  it('seules les personnes sans e-mail reçu le reçoivent à nouveau ; le bilan s’ajoute', async () => {
+    const { m, msg } = avecRenvoi([{ id_user: 101, email_envoye: true }, { id_user: 102, email_envoye: false }]);
+    const mail = emailService();
+    const service = new MessagesParticipants(m, { emailService: mail, pauseMs: 0 });
+    expect(await service.aRenvoyer(2, 8, ORGANISATEUR)).toEqual({ a_renvoyer: 1, suivi: true });
+    const res = await service.renvoyer(2, 8, ORGANISATEUR);
+    expect(res).toMatchObject({ a_renvoyer: 1, suivi: true });
+    await attendre(); await attendre();
+    expect(mail.sendMessageParticipant).toHaveBeenCalledTimes(1);
+    expect(mail.sendMessageParticipant.mock.calls[0][0].id_user).toBe(102);
+    expect(msg.update).toHaveBeenCalledWith({ nb_emails_envoyes: 2, nb_emails_echoues: 0 });
+  });
+
+  it('ancien message (personne notée) : renvoi proposé à toutes les personnes visées, avec suivi: false', async () => {
+    const { m } = avecRenvoi([{ id_user: 101, email_envoye: false }, { id_user: 102, email_envoye: false }]);
+    const service = new MessagesParticipants(m, { emailService: emailService(), pauseMs: 0 });
+    expect(await service.aRenvoyer(2, 8, ORGANISATEUR)).toEqual({ a_renvoyer: 2, suivi: false });
+  });
+
+  it('tout le monde l’a reçu, autre organisateur, ou renvoi déjà en cours : refusé, rien n’est envoyé', async () => {
+    const { m } = avecRenvoi([{ id_user: 101, email_envoye: true }, { id_user: 102, email_envoye: true }]);
+    const mail = emailService();
+    const service = new MessagesParticipants(m, { emailService: mail, pauseMs: 0 });
+    await expect(service.renvoyer(2, 8, ORGANISATEUR)).rejects.toMatchObject({ statusCode: 409 });
+    await expect(service.renvoyer(2, 8, { id_user: 55, isAdmin: false })).rejects.toMatchObject({ statusCode: 403 });
+
+    const deux = avecRenvoi([{ id_user: 102, email_envoye: false }, { id_user: 101, email_envoye: true }]);
+    const lent = { sendMessageParticipant: jest.fn(() => new Promise(() => {})), etatEnvoi: () => 'actif' };
+    const s2 = new MessagesParticipants(deux.m, { emailService: lent, pauseMs: 0 });
+    await s2.renvoyer(2, 8, ORGANISATEUR);
+    await expect(s2.renvoyer(2, 8, ORGANISATEUR)).rejects.toMatchObject({ statusCode: 409 });
+    expect(mail.sendMessageParticipant).not.toHaveBeenCalled();
+  });
+});

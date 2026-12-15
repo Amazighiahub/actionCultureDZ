@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/Utils';
+import { ligneHashtags } from '@/utils/hashtags';
 
 export type FormatReseau = 'carre' | 'story' | 'facebook';
 
@@ -152,15 +153,18 @@ const enFichier = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
     try { canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.9); } catch { resolve(null); }
   });
 
-/** Texte de la publication : titre, auteur, résumé et lien vers la page de l'œuvre sur Tala DZ */
-export function texteLegende(contenu: ContenuImage, lien: string, resume?: string): string {
+/**
+ * Texte de la publication : titre, auteur, résumé, lien vers la page sur Tala DZ, puis les hashtags
+ * (#TalaDZ #CultureAlgérienne et ceux du contenu : type, catégories, auteur, lieu… ; 2026-12-15)
+ */
+export function texteLegende(contenu: ContenuImage, lien: string, resume?: string, etiquettes?: Array<string | null | undefined>): string {
   const court = (resume || '').replace(/\s+/g, ' ').trim();
   const extrait = court.length > 400 ? `${court.slice(0, 400).replace(/\s+\S*$/, '')}…` : court;
   return [
     contenu.sousTitre ? `${contenu.titre} — ${contenu.sousTitre}` : contenu.titre,
     extrait,
     `👉 ${lien}`,
-    '#TalaDZ #CultureAlgérienne',
+    ligneHashtags(etiquettes),
   ].filter(Boolean).join('\n\n');
 }
 
@@ -187,9 +191,11 @@ interface Props {
   resume?: string;
   /** Nom du fichier (sans extension) */
   nomFichier?: string;
+  /** Mots du contenu à mettre en hashtags (type, catégories, auteur, lieu, wilaya…) */
+  etiquettes?: Array<string | null | undefined>;
 }
 
-const ImagesReseaux: React.FC<Props> = ({ open, onOpenChange, contenu, lien, resume, nomFichier = 'taladz' }) => {
+const ImagesReseaux: React.FC<Props> = ({ open, onOpenChange, contenu, lien, resume, nomFichier = 'taladz', etiquettes }) => {
   const { t } = useTranslation();
   const [format, setFormat] = useState<FormatReseau>('carre');
   const [apercu, setApercu] = useState<string | null>(null);
@@ -201,7 +207,7 @@ const ImagesReseaux: React.FC<Props> = ({ open, onOpenChange, contenu, lien, res
 
   // Texte proposé à l'ouverture (modifiable avant de publier)
   useEffect(() => {
-    if (open) { setLegende(texteLegende(contenu, lien, resume)); setCopie(false); }
+    if (open) { setLegende(texteLegende(contenu, lien, resume, etiquettes)); setCopie(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- seulement à l'ouverture
   }, [open]);
 
