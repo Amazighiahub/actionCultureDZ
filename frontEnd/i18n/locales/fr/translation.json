@@ -404,7 +404,10 @@
       "conditions": "En choisissant votre mot de passe, vous acceptez les",
       "conditionsLien": "conditions d’utilisation",
       "lienInvalide": "Ce lien n’est plus valable (il a déjà servi ou il est trop ancien). Demandez un nouveau lien.",
-      "regles": "Le mot de passe doit contenir au moins 12 caractères, une minuscule, une majuscule, un chiffre et un caractère spécial."
+      "regles": "Le mot de passe doit contenir au moins 12 caractères, une minuscule, une majuscule, un chiffre et un caractère spécial.",
+      "inscriptionFaite": "Votre compte Tala DZ est ouvert et votre inscription est enregistrée. Connectez-vous avec votre adresse e-mail et ce mot de passe pour la retrouver.",
+      "inscriptionAFinir": "Votre compte Tala DZ est ouvert. Connectez-vous, puis confirmez votre inscription sur la page de l’événement.",
+      "voirInscription": "Me connecter et voir l’événement"
     },
     "idleWarning": "Session bientôt expirée",
     "idleWarningDesc": "Vous serez déconnecté dans 2 minutes pour inactivité.",
@@ -986,9 +989,9 @@
       "apercu": "Voir comme un visiteur",
       "apercuTitre": "Aperçu du formulaire",
       "apercuDesc": "Ce que voit une personne qui s’inscrit. Rien n’est envoyé.",
-      "revenir": "Revenir au formulaire proposé",
+      "revenir": "Revenir au formulaire de base",
       "revenirConfirmer": "Vos questions seront retirées. Les réponses déjà reçues restent dans le tableau des participants.",
-      "revenirOui": "Revenir au formulaire proposé",
+      "revenirOui": "Revenir au formulaire de base",
       "aCorriger": "Complétez les questions signalées dans le formulaire d’inscription.",
       "erreurs": {
         "sansIntitule": "Écrivez la question.",
@@ -1009,7 +1012,12 @@
         "tel": "Téléphone",
         "email": "E-mail",
         "accord": "Case à cocher « J’accepte »"
-      }
+      },
+      "baseTitre": "Formulaire d’inscription de base (déjà prêt) :",
+      "baseIdentite": "Nom, prénom et e-mail (toujours demandés)",
+      "questionCompleter": "Voulez-vous ajouter des questions ou compléter ce formulaire pour votre événement ?",
+      "sinonTelQuel": "Sinon, ce formulaire de base sera utilisé tel quel.",
+      "ouiCompleter": "Oui, compléter le formulaire"
     }
   },
   "footer": {
@@ -3838,7 +3846,7 @@
         "incomplete": "Certaines réponses sont manquantes ou invalides."
       },
       "invitationTitle": "Confirmez votre inscription",
-      "invitationDesc": "L’organisateur a transmis votre demande d’inscription. Vous n’êtes inscrit(e) que si vous la confirmez.",
+      "invitationDesc": "Une inscription à cet événement a été demandée avec votre adresse. Vous n’êtes inscrit(e) que si vous la confirmez.",
       "invitationAccept": "Confirmer mon inscription",
       "invitationDecline": "Refuser",
       "nonPartie": "Votre inscription n’est pas partie. Vérifiez votre connexion, puis appuyez de nouveau sur « Confirmer l’inscription ».",
@@ -3858,7 +3866,25 @@
       "placesMax_other": "Il reste {{count}} places : {{count}} personnes au plus.",
       "personnesMax_one": "1 personne au plus par inscription.",
       "personnesMax_other": "{{count}} personnes au plus par inscription.",
-      "suspendues": "Les inscriptions à cet événement sont suspendues pour le moment."
+      "suspendues": "Les inscriptions à cet événement sont suspendues pour le moment.",
+      "direct": {
+        "vosCoordonnees": "Vos coordonnées",
+        "intro": "Pas besoin de compte : votre compte Tala DZ sera créé avec votre inscription.",
+        "dejaUnCompte": "Déjà un compte ? Se connecter",
+        "prenom": "Prénom",
+        "nom": "Nom",
+        "email": "Adresse e-mail",
+        "telephone": "Téléphone",
+        "emailInvalide": "Adresse e-mail invalide",
+        "telInvalide": "Numéro de téléphone invalide",
+        "deuxLettres": "Au moins 2 lettres",
+        "conditions": "J’accepte que mon compte Tala DZ soit créé et j’accepte les",
+        "conditionsLien": "conditions d’utilisation",
+        "envoyeTitre": "Vérifiez votre boîte e-mail",
+        "envoyeTexte": "Nous avons envoyé un message à {{email}}. Cliquez sur « Confirmer mon inscription » dans ce message pour terminer : votre inscription et votre compte Tala DZ seront alors confirmés.",
+        "envoyeAide": "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables (spam). Le lien est valable 8 jours.",
+        "envoyer": "Envoyer mon inscription"
+      }
     },
     "registrationDeadline": "Date limite d'inscription",
     "relatedEvents": "Événements associés",

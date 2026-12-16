@@ -388,7 +388,10 @@
       "conditions": "By choosing your password, you accept the",
       "conditionsLien": "terms of use",
       "lienInvalide": "This link is no longer valid (it has already been used or is too old). Request a new link.",
-      "regles": "The password must have at least 12 characters, a lowercase letter, an uppercase letter, a digit and a special character."
+      "regles": "The password must have at least 12 characters, a lowercase letter, an uppercase letter, a digit and a special character.",
+      "inscriptionFaite": "Your Tala DZ account is open and your registration is saved. Log in with your email address and this password to find it.",
+      "inscriptionAFinir": "Your Tala DZ account is open. Log in, then confirm your registration on the event page.",
+      "voirInscription": "Log in and see the event"
     },
     "loginToComment": "Log in to comment",
     "inviteTitle": "Log in, it’s free",
@@ -937,9 +940,9 @@
       "apercu": "View as a visitor",
       "apercuTitre": "Form preview",
       "apercuDesc": "What a person registering sees. Nothing is sent.",
-      "revenir": "Go back to the suggested form",
+      "revenir": "Back to the basic form",
       "revenirConfirmer": "Your questions will be removed. Answers already received stay in the participants table.",
-      "revenirOui": "Go back to the suggested form",
+      "revenirOui": "Back to the basic form",
       "aCorriger": "Complete the flagged questions in the registration form.",
       "erreurs": {
         "sansIntitule": "Write the question.",
@@ -960,7 +963,12 @@
         "tel": "Phone",
         "email": "E-mail",
         "accord": "“I agree” checkbox"
-      }
+      },
+      "baseTitre": "Basic registration form (ready to use):",
+      "baseIdentite": "First name, last name and email (always asked)",
+      "questionCompleter": "Would you like to add questions or complete this form for your event?",
+      "sinonTelQuel": "Otherwise, this basic form will be used as it is.",
+      "ouiCompleter": "Yes, complete the form"
     }
   },
   "footer": {
@@ -3833,7 +3841,7 @@
         "incomplete": "Some answers are missing or invalid."
       },
       "invitationTitle": "Confirm your registration",
-      "invitationDesc": "The organizer forwarded your registration request. You are only registered if you confirm it.",
+      "invitationDesc": "A registration for this event was requested with your address. You are only registered if you confirm it.",
       "invitationAccept": "Confirm my registration",
       "invitationDecline": "Decline",
       "nonPartie": "Your registration was not sent. Check your connection, then tap “Confirm registration” again.",
@@ -3853,7 +3861,25 @@
       "placesMax_other": "{{count}} places left: {{count}} people at most.",
       "personnesMax_one": "1 person at most per registration.",
       "personnesMax_other": "{{count}} people at most per registration.",
-      "suspendues": "Registration for this event is suspended for now."
+      "suspendues": "Registration for this event is suspended for now.",
+      "direct": {
+        "vosCoordonnees": "Your details",
+        "intro": "No account needed: your Tala DZ account will be created with your registration.",
+        "dejaUnCompte": "Already have an account? Log in",
+        "prenom": "First name",
+        "nom": "Last name",
+        "email": "Email address",
+        "telephone": "Phone",
+        "emailInvalide": "Invalid email address",
+        "telInvalide": "Invalid phone number",
+        "deuxLettres": "At least 2 letters",
+        "conditions": "I agree that my Tala DZ account will be created and I accept the",
+        "conditionsLien": "terms of use",
+        "envoyeTitre": "Check your inbox",
+        "envoyeTexte": "We sent a message to {{email}}. Click “Confirm my registration” in that message to finish: your registration and your Tala DZ account will then be confirmed.",
+        "envoyeAide": "Nothing after a few minutes? Check your spam folder. The link is valid for 8 days.",
+        "envoyer": "Send my registration"
+      }
     },
     "registrationDeadline": "Registration deadline",
     "relatedEvents": "Related events",

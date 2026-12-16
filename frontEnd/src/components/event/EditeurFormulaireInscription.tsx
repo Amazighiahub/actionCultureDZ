@@ -67,8 +67,9 @@ const EditeurFormulaireInscription: React.FC<Props> = ({ valeur, onChange, formu
     ] : []),
   ];
 
-  const creer = async (depuisModele: boolean) => {
-    if (!depuisModele) { onChange(formulaireDeBase()); return; }
+  /** Toujours à partir du formulaire proposé (jamais d'un formulaire vide, demande de la responsable 2026-12-16) */
+  const completer = async () => {
+    if (!questionsProposees.length) { onChange(formulaireDeBase()); return; }
     setChargement(true);
     try {
       onChange(versEdition(await chargerModele()) ?? versEdition(formulairePropose) ?? formulaireDeBase());
@@ -172,31 +173,26 @@ const EditeurFormulaireInscription: React.FC<Props> = ({ valeur, onChange, formu
   if (!valeur) {
     return (
       <div className="space-y-3" data-testid="formulaire-propose">
-        <p className="text-sm text-muted-foreground">
-          {t('events.formulaire.intro', 'Choisissez les questions posées aux personnes qui s’inscrivent à cet événement.')}
-        </p>
+        {/* Le formulaire de base est toujours là : l'organisateur le complète s'il le souhaite */}
         <div className="rounded-lg border bg-muted/40 p-3 text-sm space-y-2">
-          <p className="font-medium">{t('events.formulaire.proposeTitre', 'Pour l’instant, le formulaire proposé est utilisé :')}</p>
-          {questionsProposees.length ? (
-            <ul className="list-disc ps-5 space-y-0.5">
-              {questionsProposees.map(c => <li key={c.cle}>{td(c.label)}</li>)}
-            </ul>
-          ) : (
-            <p>{t('events.formulaire.proposeBase', 'Nombre de personnes et commentaire.')}</p>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {questionsProposees.length > 0 && (
-            <Button type="button" onClick={() => creer(true)} disabled={chargement}>
-              {chargement ? <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" /> : <ListChecks className="h-4 w-4 me-2" aria-hidden="true" />}
-              {t('events.formulaire.partirDuPropose', 'Modifier ce formulaire pour mon événement')}
-            </Button>
-          )}
-          <Button type="button" variant={questionsProposees.length ? 'outline' : 'default'} onClick={() => creer(false)} disabled={chargement}>
-            <Plus className="h-4 w-4 me-2" aria-hidden="true" />
+          <p className="font-medium">{t('events.formulaire.baseTitre', 'Formulaire d’inscription de base (déjà prêt) :')}</p>
+          <ul className="list-disc ps-5 space-y-0.5">
+            <li>{t('events.formulaire.baseIdentite', 'Nom, prénom et e-mail (toujours demandés)')}</li>
             {questionsProposees.length
-              ? t('events.formulaire.partirDeZero', 'Créer un formulaire vide')
-              : t('events.formulaire.creer', 'Créer le formulaire de mon événement')}
+              ? questionsProposees.map(c => <li key={c.cle}>{td(c.label)}</li>)
+              : <li>{t('events.formulaire.proposeBase', 'Nombre de personnes et commentaire.')}</li>}
+          </ul>
+        </div>
+        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-3" role="group" aria-labelledby="formulaire-question-completer">
+          <p id="formulaire-question-completer" className="text-sm font-medium">
+            {t('events.formulaire.questionCompleter', 'Voulez-vous ajouter des questions ou compléter ce formulaire pour votre événement ?')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t('events.formulaire.sinonTelQuel', 'Sinon, ce formulaire de base sera utilisé tel quel.')}
+          </p>
+          <Button type="button" onClick={completer} disabled={chargement}>
+            {chargement ? <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" /> : <ListChecks className="h-4 w-4 me-2" aria-hidden="true" />}
+            {t('events.formulaire.ouiCompleter', 'Oui, compléter le formulaire')}
           </Button>
         </div>
       </div>
@@ -379,13 +375,13 @@ const EditeurFormulaireInscription: React.FC<Props> = ({ valeur, onChange, formu
         </Button>
         {!confirmerRetour ? (
           <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => setConfirmerRetour(true)}>
-            {t('events.formulaire.revenir', 'Revenir au formulaire proposé')}
+            {t('events.formulaire.revenir', 'Revenir au formulaire de base')}
           </Button>
         ) : (
           <div className="flex flex-wrap items-center gap-2 rounded-md border border-destructive/40 p-2 text-sm" role="alert">
             {t('events.formulaire.revenirConfirmer', 'Vos questions seront retirées. Les réponses déjà reçues restent dans le tableau des participants.')}
             <Button type="button" size="sm" variant="destructive" onClick={() => { setConfirmerRetour(false); onChange(null); }}>
-              {t('events.formulaire.revenirOui', 'Revenir au formulaire proposé')}
+              {t('events.formulaire.revenirOui', 'Revenir au formulaire de base')}
             </Button>
             <Button type="button" size="sm" variant="outline" onClick={() => setConfirmerRetour(false)}>
               {t('common.cancel', 'Annuler')}

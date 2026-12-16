@@ -99,11 +99,11 @@ describe('règles de l’éditeur', () => {
   });
 });
 
-const Editeur = ({ depart = null, chargerModele = vi.fn() }: { depart?: FormulaireEdition | null; chargerModele?: () => Promise<ConfigInscription | null> }) => {
+const Editeur = ({ depart = null, chargerModele = vi.fn(), propose = CHANTIER }: { depart?: FormulaireEdition | null; chargerModele?: () => Promise<ConfigInscription | null>; propose?: ConfigInscription | null }) => {
   const [valeur, setValeur] = useState<FormulaireEdition | null>(depart);
   return (
     <>
-      <EditeurFormulaireInscription valeur={valeur} onChange={setValeur} formulairePropose={CHANTIER} chargerModele={chargerModele} />
+      <EditeurFormulaireInscription valeur={valeur} onChange={setValeur} formulairePropose={propose} chargerModele={chargerModele} />
       <output data-testid="etat">{JSON.stringify(valeur)}</output>
     </>
   );
@@ -111,19 +111,23 @@ const Editeur = ({ depart = null, chargerModele = vi.fn() }: { depart?: Formulai
 const etat = () => JSON.parse(screen.getByTestId('etat').textContent || 'null') as FormulaireEdition | null;
 
 describe('éditeur', () => {
-  it('sans formulaire propre : le formulaire proposé est montré ; « Modifier » part de lui, dans toutes les langues', async () => {
+  it('sans formulaire propre : le formulaire de base est montré avec la question « compléter ? » ; on part de lui, dans toutes les langues', async () => {
     const chargerModele = vi.fn().mockResolvedValue(CHANTIER);
     render(<Editeur chargerModele={chargerModele} />);
     expect(screen.getByText('Hébergement ?')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier ce formulaire pour mon événement' }));
+    expect(screen.getByText(/Voulez-vous ajouter des questions ou compléter ce formulaire/)).toBeInTheDocument();
+    // Jamais de formulaire vide proposé
+    expect(screen.queryByRole('button', { name: /vide/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, compléter le formulaire' }));
     await waitFor(() => expect(etat()).not.toBeNull());
     expect(chargerModele).toHaveBeenCalled();
     expect(etat()!.sections[0].champs.map(c => c.cle)).toEqual(['profil', 'hebergement']);
   });
 
-  it('« Créer un formulaire vide » : formulaire de base', () => {
-    render(<Editeur />);
-    fireEvent.click(screen.getByRole('button', { name: 'Créer un formulaire vide' }));
+  it('type sans formulaire : « compléter » part du formulaire de base (jamais vide)', () => {
+    render(<Editeur propose={null} />);
+    expect(screen.getByText('Nombre de personnes et commentaire.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, compléter le formulaire' }));
     expect(etat()).toEqual(formulaireDeBase());
   });
 
@@ -163,10 +167,10 @@ describe('éditeur', () => {
 
   it('revenir au formulaire proposé : après confirmation seulement', () => {
     render(<Editeur depart={formulaireDeBase()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Revenir au formulaire proposé' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir au formulaire de base' }));
     expect(etat()).not.toBeNull();
     expect(screen.getByText(/Les réponses déjà reçues restent/)).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir au formulaire proposé' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir au formulaire de base' })[0]);
     expect(etat()).toBeNull();
   });
 });
