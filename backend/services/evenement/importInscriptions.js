@@ -21,6 +21,7 @@ const { Op } = require('sequelize');
 const AppError = require('../../utils/appError');
 const { listerChamps, verifierReponses } = require('./formulaireInscription');
 const { configAvecProfil, tarificationDe, montantEtDevise } = require('./tarification');
+const { configDeLEvenement } = require('./formulaireEvenement');
 const { TYPE_USER_IDS } = require('../../constants/typeUserIds');
 const { sansAccent: sansAccentBase } = require('../../utils/texte');
 const { budgetEnvoiGroupe } = require('../quotaEmail');
@@ -230,7 +231,8 @@ class ImportInscriptions {
     if (!utilisateur.isAdmin && Number(evenement.id_user) !== Number(utilisateur.id_user)) {
       throw erreurHttp('Seul l\'organisateur de l\'événement peut importer ses inscriptions', 403);
     }
-    const config = configAvecProfil(evenement.TypeEvenement?.config_inscription, tarificationDe(evenement));
+    // Formulaire de l'événement (créé par l'organisateur), sinon celui du type
+    const config = configAvecProfil(configDeLEvenement(evenement), tarificationDe(evenement));
     return { evenement, config };
   }
 

@@ -508,7 +508,9 @@
     "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "The seller set the amount for “{t1}”: {t2} €. You can cancel if you do not agree.",
     "Champs obligatoires à remplir avant la publication : {t1}": "Required fields to fill in before publishing: {t1}",
     "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "Your request was not accepted. Your visitor account remains active. Reason: {t1}",
-    "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "This book is already on Tala DZ: “{t1}” (same ISBN)."
+    "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "This book is already on Tala DZ: “{t1}” (same ISBN).",
+    "Le formulaire d’inscription a {n1} parties au plus": "The registration form has at most {n1} sections",
+    "Le formulaire d’inscription a {n1} questions au plus": "The registration form has at most {n1} questions"
   },
   "_libelles": {
     "Adresse": "Address",
@@ -736,5 +738,8 @@
   "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "A book with this ISBN is already on Tala DZ.",
   "Ce message est déjà en cours de renvoi": "This message is already being resent",
   "Toutes les personnes inscrites ont déjà reçu ce message": "Everyone registered has already received this message",
-  "Message introuvable": "Message not found"
+  "Message introuvable": "Message not found",
+  "Le formulaire d’inscription est trop long": "The registration form is too long",
+  "Formulaire d’inscription illisible": "The registration form could not be read",
+  "Ajoutez au moins une question au formulaire d’inscription": "Add at least one question to the registration form"
 }

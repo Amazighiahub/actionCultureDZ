@@ -11,6 +11,7 @@ const { verifierPlacePourRetablir } = require('../../utils/comptesEvenement');
 const EvenementDTO = require('../../dto/evenement/evenementDTO');
 const CacheManager = require('../../utils/CacheManager');
 const { verifierReponses, reponsesFormulaireBase, listerChamps } = require('./formulaireInscription');
+const { configDeLEvenement, configPourLecture, lireFormulaireEvenement } = require('./formulaireEvenement');
 const { lireTarification, tarificationDe, configAvecProfil, montantEtDevise, aPrixEtranger } = require('./tarification');
 const { mergeTranslations, lireMultiLang, texteLisible } = require('../../helpers/i18n');
 const { nomComplet } = require('../../utils/texte');
@@ -81,10 +82,17 @@ class EvenementService extends BaseService {
     const dto = EvenementDTO.fromEntity(evenement);
     // Formulaire réellement posé : celui du type + « Vous êtes » quand le prix dépend du profil,
     // + « Vous résidez » quand l'organisateur a fixé un prix pour l'étranger
+    // Formulaire propre à l'événement (créé par l'organisateur) avant celui du type.
     const raw = dto?._raw;
-    if (raw?.TypeEvenement || tarificationDe(raw).mode === 'profil' || aPrixEtranger(tarificationDe(raw))) {
-      const config = configAvecProfil(raw.TypeEvenement?.config_inscription, tarificationDe(raw));
-      if (config) raw.TypeEvenement = { ...(raw.TypeEvenement || {}), config_inscription: config };
+    if (raw) {
+      const pose = configDeLEvenement(raw);
+      if (pose || raw.TypeEvenement || tarificationDe(raw).mode === 'profil' || aPrixEtranger(tarificationDe(raw))) {
+        const config = configAvecProfil(pose, tarificationDe(raw));
+        if (config) raw.TypeEvenement = { ...(raw.TypeEvenement || {}), config_inscription: config };
+      }
+      // config_inscription : formulaire propre tel que l'organisateur l'a fait (page de modification),
+      // sans les questions retirées ; null quand l'événement garde le formulaire de son type
+      raw.config_inscription = configDeLEvenement({ config_inscription: raw.config_inscription }, null);
     }
     return dto;
   }
@@ -195,9 +203,10 @@ class EvenementService extends BaseService {
     }
 
     const typeId = data.id_type_evenement || data.typeEvenementId;
+    let typeChoisi = null;
     if (typeId && this.models?.TypeEvenement) {
-      const type = await this.models.TypeEvenement.findByPk(typeId);
-      if (!type) throw this._validationError('Le type d\'événement spécifié n\'existe pas');
+      typeChoisi = await this.models.TypeEvenement.findByPk(typeId);
+      if (!typeChoisi) throw this._validationError('Le type d\'événement spécifié n\'existe pas');
     }
 
     // Événement présentiel (pas de url_virtuel) → organisation requise
@@ -239,6 +248,7 @@ class EvenementService extends BaseService {
       id_user: auteurId
     };
     Object.assign(entityData, this._tarification(data));
+    Object.assign(entityData, this._formulaire(data, { configType: typeChoisi?.config_inscription ?? null }));
 
     const evenement = await this.withTransaction(async (transaction) => {
       await this._assertOrganisationMember(orgId, userId, options.isAdmin, transaction);
@@ -511,6 +521,22 @@ class EvenementService extends BaseService {
       if (capaciteRecue !== undefined) updateData.capacite_max = Number(capaciteRecue) > 0 ? capaciteRecue : null;
       if (data.tarif !== undefined) updateData.tarif = data.tarif;
       Object.assign(updateData, this._tarification(data));
+      if (data.config_inscription !== undefined) {
+        // Questions du prix : celles du type (nouveau type s'il change) ; archive : formulaire posé avant
+        const configDuType = async (idType) => {
+          if (!idType || !this.models?.TypeEvenement) return null;
+          const type = await this.models.TypeEvenement.findByPk(idType, { attributes: ['config_inscription'], transaction });
+          return type?.config_inscription ?? null;
+        };
+        const typeAvant = await configDuType(existing.id_type_evenement);
+        const idTypeApres = updateData.id_type_evenement || existing.id_type_evenement;
+        const typeApres = Number(idTypeApres) === Number(existing.id_type_evenement) ? typeAvant : await configDuType(idTypeApres);
+        Object.assign(updateData, this._formulaire(data, {
+          configType: typeApres,
+          ancienneConfig: existing.config_inscription ?? null,
+          anciennementPose: configDeLEvenement(existing, typeAvant)
+        }));
+      }
       if (data.image_url || data.imageUrl) updateData.image_url = data.image_url || data.imageUrl;
       // Image de partage : nouvelle image, ou null quand elle est retirée (le contrôleur ne la prend que d'un fichier)
       if (data.image_partage_url !== undefined) updateData.image_partage_url = data.image_partage_url;
@@ -816,7 +842,7 @@ class EvenementService extends BaseService {
    * (nombre de personnes + commentaire).
    */
   async _reponsesInscription(evenement, data, transaction) {
-    const config = configAvecProfil(await this._configInscription(evenement.id_type_evenement, transaction), tarificationDe(evenement));
+    const config = configAvecProfil(await this._configInscription(evenement, transaction), tarificationDe(evenement));
     if (!config) return reponsesFormulaireBase(data);
 
     const { reponses, erreurs } = verifierReponses(config, data.reponses);
@@ -831,14 +857,17 @@ class EvenementService extends BaseService {
     return reponses;
   }
 
-  async _configInscription(idTypeEvenement, transaction) {
+  /** Formulaire posé : celui de l'événement (créé par l'organisateur), sinon celui de son type */
+  async _configInscription(evenement, transaction) {
+    const propre = configDeLEvenement(evenement, null);
+    if (propre) return propre;
+    const idTypeEvenement = evenement?.id_type_evenement;
     if (!idTypeEvenement || !this.models?.TypeEvenement) return null;
     const type = await this.models.TypeEvenement.findByPk(idTypeEvenement, {
       attributes: ['config_inscription'],
       transaction
     });
-    const config = type?.config_inscription;
-    return config && Array.isArray(config.sections) && config.sections.length ? config : null;
+    return configDeLEvenement(null, type?.config_inscription ?? null);
   }
 
   /**
@@ -919,7 +948,7 @@ class EvenementService extends BaseService {
 
   /** Choix d'une question du formulaire réellement posé (profil, résidence) */
   async _optionsChamp(evenement, cle) {
-    const config = configAvecProfil(await this._configInscription(evenement.id_type_evenement), tarificationDe(evenement));
+    const config = configAvecProfil(await this._configInscription(evenement), tarificationDe(evenement));
     const champ = listerChamps(config).find(c => c.cle === cle);
     return (champ?.options || []).map(o => ({ valeur: o.valeur, label: o.label }));
   }
@@ -1042,8 +1071,8 @@ class EvenementService extends BaseService {
     }
 
     // Questions du formulaire, pour afficher les réponses avec leur intitulé
-    const evenement = await this.repository.findById(evenementId, { attributes: ['id_type_evenement'] });
-    const formulaire = evenement ? await this._configInscription(evenement.id_type_evenement) : null;
+    const evenement = await this.repository.findById(evenementId, { attributes: ['id_type_evenement', 'config_inscription'] });
+    const formulaire = evenement ? configPourLecture(await this._configInscription(evenement), evenement) : null;
 
     return { profil: user, participation, formulaire };
   }
@@ -1321,6 +1350,14 @@ class EvenementService extends BaseService {
     if (!lu) return {};
     if (lu.erreur) throw this._validationError(lu.erreur);
     return { tarification: lu.tarification, tarif: lu.tarif };
+  }
+
+  /** Formulaire d'inscription propre : { config_inscription } à enregistrer (rien si non envoyé) */
+  _formulaire(data, contexte) {
+    const lu = lireFormulaireEvenement(data.config_inscription, contexte);
+    if (lu === undefined) return {};
+    if (lu.erreur) throw this._validationError(lu.erreur);
+    return { config_inscription: lu.config };
   }
 
   /** Statut à la demande « Publier » : publié pour l'administration, en attente de validation sinon */

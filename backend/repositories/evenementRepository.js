@@ -10,6 +10,8 @@ const { PUBLIC_USER_ATTRIBUTES, PUBLIC_ORGANIZER_ATTRIBUTES } = require('../cons
 
 // Programme vu publiquement : tout sauf les notes internes de l'organisateur
 const PUBLIC_PROGRAMME_EXCLUDE = ['notes_organisateur'];
+// Listes : le formulaire d'inscription propre (jusqu'à 100 000 caractères) n'est lu que sur la page de l'événement
+const SANS_FORMULAIRE = ['config_inscription'];
 const { Op, col, fn, literal, where: seqWhere } = require('sequelize');
 const { attributsComptes, STATUTS_PLACE_PRISE, personnesSql } = require('../utils/comptesEvenement');
 const { pasTermine, termine, finSql } = require('../helpers/finEvenement');
@@ -222,7 +224,7 @@ class EvenementRepository extends BaseRepository {
       this.model.count({ where }),
       this.model.findAll({
         where,
-        attributes: { include: attributsComptes() },
+        attributes: { include: attributsComptes(), exclude: SANS_FORMULAIRE },
         include: this._defaultIncludes(),
         order: ordre,
         limit: l,
@@ -249,7 +251,7 @@ class EvenementRepository extends BaseRepository {
     const aVenir = { [Op.and]: [where, { statut: { [Op.ne]: 'termine' }, fin_effective: { [Op.gt]: maintenant } }] };
     const passes = { [Op.and]: [where, { [Op.or]: [{ statut: 'termine' }, { fin_effective: { [Op.lte]: maintenant } }] }] };
     const [total, nbAVenir] = await Promise.all([this.model.count({ where }), this.model.count({ where: aVenir })]);
-    const commun = { attributes: { include: attributsComptes() }, include: this._defaultIncludes(), subQuery: false };
+    const commun = { attributes: { include: attributsComptes(), exclude: SANS_FORMULAIRE }, include: this._defaultIncludes(), subQuery: false };
     const debut = decalage(p, l);
     const rows = debut < nbAVenir
       ? await this.model.findAll({ ...commun, where: aVenir, order: [['date_debut', 'ASC'], ['id_evenement', 'ASC']], limit: l, offset: debut })
@@ -286,7 +288,7 @@ class EvenementRepository extends BaseRepository {
       this.model.count({ where }),
       this.model.findAll({
         where,
-        attributes: { include: attributsComptes() },
+        attributes: { include: attributsComptes(), exclude: SANS_FORMULAIRE },
         include: this._defaultIncludes(),
         order: [['date_debut', 'ASC']],
         limit: l,
@@ -396,7 +398,7 @@ class EvenementRepository extends BaseRepository {
   async findByOeuvre(oeuvreId) {
     return this.model.findAll({
       where: { statut: { [Op.notIn]: EVENEMENT_NON_PUBLIC } },
-      attributes: { include: attributsComptes() },
+      attributes: { include: attributsComptes(), exclude: SANS_FORMULAIRE },
       include: [
         ...this._defaultIncludes(),
         {

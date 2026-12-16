@@ -9,6 +9,7 @@ const { bornerPagination } = require('../utils/pagination');
 const logger = require('../utils/logger');
 const { listerChamps, libelle, valeurExport } = require('./evenement/formulaireInscription');
 const { configAvecProfil, tarificationDe } = require('./evenement/tarification');
+const { configDeLEvenement, configPourLecture } = require('./evenement/formulaireEvenement');
 
 /** Statuts de participation qu'on peut demander dans un export (filtre de l'écran Participants) */
 const STATUTS_EXPORT = ['invitation', 'inscrit', 'confirme', 'present', 'absent', 'annule'];
@@ -417,7 +418,7 @@ class ProfessionnelService {
   async _exportParticipants(userId, evenementId, limit, statut) {
     const evenement = await this.models.Evenement.findOne({
       where: { id_evenement: evenementId, id_user: userId },
-      attributes: ['id_evenement', 'tarif', 'tarification'],
+      attributes: ['id_evenement', 'tarif', 'tarification', 'config_inscription'],
       include: [{ model: this.models.TypeEvenement, as: 'TypeEvenement', attributes: ['config_inscription'], required: false }]
     });
     if (!evenement) return [];
@@ -429,10 +430,20 @@ class ProfessionnelService {
       limit
     });
 
-    // Questions réellement posées (dont « Vous êtes » quand le prix dépend du profil)
+    // Questions réellement posées (formulaire de l'événement, sinon du type ; dont « Vous êtes » quand le prix
+    // dépend du profil), puis celles retirées depuis : leurs réponses déjà reçues restent dans le tableau
     const tarification = tarificationDe(evenement);
-    const config = configAvecProfil(evenement.TypeEvenement?.config_inscription, tarification);
+    const config = configPourLecture(configAvecProfil(configDeLEvenement(evenement), tarification), evenement);
     const champs = listerChamps(config);
+    // Un intitulé par colonne : deux questions de même intitulé (une retirée, une nouvelle) ne se mélangent pas
+    const fixes = ['Nom', 'Prénom', 'E-mail', 'Téléphone (compte)', 'Statut', 'Date d\'inscription', 'Nombre de personnes', 'Commentaire', 'Montant dû', 'Devise'];
+    const entetes = [];
+    for (const champ of champs) {
+      const base = libelle(champ.label) || champ.cle;
+      let entete = base;
+      for (let n = 2; entetes.includes(entete) || fixes.includes(entete); n += 1) entete = `${base} (${n})`;
+      entetes.push(entete);
+    }
     const avecBase = !config || !config.remplace_formulaire_base;
     const STATUTS = { invitation: 'Invité, pas encore confirmé', inscrit: 'En attente', confirme: 'Confirmé', present: 'Présent', absent: 'Absent', annule: 'Refusé' };
 
@@ -448,7 +459,7 @@ class ProfessionnelService {
           : (STATUTS[p.statut_participation] || p.statut_participation),
         'Date d\'inscription': p.date_inscription ? new Date(p.date_inscription).toISOString().slice(0, 10) : ''
       };
-      for (const champ of champs) ligne[libelle(champ.label)] = valeurExport(reponses[champ.cle]);
+      for (const [i, champ] of champs.entries()) ligne[entetes[i]] = valeurExport(reponses[champ.cle]);
       if (avecBase) {
         ligne['Nombre de personnes'] = reponses.nombre_personnes || 1;
         ligne['Commentaire'] = reponses.commentaire || '';

@@ -124,6 +124,13 @@ module.exports = (sequelize) => {
       allowNull: true,
       defaultValue: null
     },
+    // Formulaire d'inscription propre à l'événement (services/evenement/formulaireEvenement.js) ;
+    // vide : celui du type d'événement
+    config_inscription: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      defaultValue: null
+    },
     inscription_requise: {
       type: DataTypes.BOOLEAN,
       defaultValue: false

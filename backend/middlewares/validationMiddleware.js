@@ -168,7 +168,9 @@ const validationMiddleware = {
       email: 255,
       description: 50000,
       biographie: 50000,
-      message: 50000
+      message: 50000,
+      // Formulaire d'inscription propre à l'événement (JSON), vérifié ensuite question par question
+      config_inscription: 100000
     };
 
     // Limite dépassée (nombre de caractères), ou 0 si la valeur convient

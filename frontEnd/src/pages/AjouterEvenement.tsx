@@ -5,7 +5,7 @@ const CHAMP_EVENEMENT_DU_SERVEUR: Record<string, string> = {
   nom_evenement: 'nom', id_type_evenement: 'type', date_debut: 'dateDebut', date_fin: 'dateFin',
   id_lieu: 'lieu', id_organisation: 'organisation', url_virtuel: 'urlVirtuel', affiche: 'affiche',
   contact_email: 'contactEmail', date_limite_inscription: 'dateLimite', tarif: 'tarif', tarification: 'tarif',
-  partenaires: 'partenaires',
+  partenaires: 'partenaires', config_inscription: 'formulaire',
 };
 
 /** Rôles d'une organisation partenaire (l'organisation principale est choisie à part) */
@@ -55,6 +55,8 @@ import MotsClesInput from '@/components/shared/MotsClesInput';
 import TarifEvenementFields, { type ValeurTarif } from '@/components/event/TarifEvenementFields';
 import { PROFILS_DEFAUT, PROFIL_AUTRE, aPresencePartielle, optionsProfilDuFormulaire, tarificationDe } from '@/utils/tarifEvenement';
 import type { ConfigInscription } from '@/utils/formulaireInscription';
+import EditeurFormulaireInscription from '@/components/event/EditeurFormulaireInscription';
+import { erreursFormulaire, preparerEnvoi, versEdition, type FormulaireEdition } from '@/utils/editeurFormulaire';
 import { aDuTexte, getLocalizedText } from '@/utils/getLocalizedText';
 import { emailValide, lienWebValide } from '@/utils/validationChamps';
 import { rafraichirTableauDeBord, rafraichirEvenement } from '@/lib/queryClient';
@@ -65,7 +67,7 @@ import { lienGuidePour } from '@/utils/lienGuide';
 import type { Evenement } from '@/types/models/evenement.types';
 
 /** Fiche reçue pour la modification : colonnes du modèle absentes du type partagé Evenement */
-type EvenementEdition = Evenement & { image_partage_url?: string | null; tarification?: unknown };
+type EvenementEdition = Evenement & { image_partage_url?: string | null; tarification?: unknown; config_inscription?: ConfigInscription | null };
 
 type TextesFormulaire = { fr: string; ar: string; en: string; 'tz-ltn': string; 'tz-tfng': string };
 /** Texte enregistré (multilingue, ancien texte simple ou null) → les cinq langues du formulaire */
@@ -104,6 +106,9 @@ const AjouterEvenement = () => {
 
   // Tarif : à choisir (gratuit, payant, selon le profil) — plus rien n'est gratuit par défaut
   const [tarifForm, setTarifForm] = useState<ValeurTarif>({ mode: '', prix: '', profils: [], partiel: '' });
+  // Formulaire d'inscription propre à l'événement (null : celui du type) ; envoyé seulement s'il a changé
+  const [formulairePropre, setFormulairePropre] = useState<FormulaireEdition | null>(null);
+  const formulaireModifie = useRef(false);
   const [wilayas, setWilayas] = useState<Wilaya[]>([]);
   const [typesEvenements, setTypesEvenements] = useState<Array<{ id_type_evenement: number; nom_type: string | Record<string, string>; config_inscription?: ConfigInscription | null }>>([]);
   
@@ -269,6 +274,9 @@ const AjouterEvenement = () => {
           profils: (tarification.profils || []).map(pr => ({ ...pr, prix: String(pr.prix), prix_eur: pr.prix_eur != null ? String(pr.prix_eur) : '' })),
           partiel: tarification.partiel_pourcent ? String(tarification.partiel_pourcent) : '',
         });
+        // Formulaire d'inscription propre (null : celui du type)
+        setFormulairePropre(versEdition(evt.config_inscription));
+        formulaireModifie.current = false;
         if (evt.en_ligne || evt.lien_en_ligne) setIsVirtual(true);
         // Data loaded for edit mode
       } else {
@@ -429,8 +437,23 @@ const AjouterEvenement = () => {
   // Profils du tarif : ceux de la question « Vous êtes » du formulaire du type (chantier-école),
   // sinon des profils libres (Étudiant, Professionnel, Retraité, Bénévole au départ)
   const configType = typesEvenements.find(ty => String(ty.id_type_evenement) === formData.idTypeEvenement)?.config_inscription;
-  const profilsDuFormulaire = React.useMemo(() => optionsProfilDuFormulaire(configType), [configType]);
-  const presencePartielle = aPresencePartielle(configType);
+  // Formulaire posé : celui de l'événement s'il en a un (ses questions du prix viennent du type), sinon celui du type
+  const configPose = (formulairePropre as unknown as ConfigInscription | null) ?? configType;
+  const profilsDuFormulaire = React.useMemo(() => optionsProfilDuFormulaire(configPose), [configPose]);
+  const presencePartielle = aPresencePartielle(configPose);
+
+  /** Formulaire du type dans toutes les langues : point de départ du formulaire propre */
+  const chargerModeleFormulaire = async (): Promise<ConfigInscription | null> => {
+    const reponse = await metadataService.getTypesEvenements({ toutesLangues: true });
+    const type = (reponse.data || []).find(ty => String(ty.id_type_evenement) === formData.idTypeEvenement) as { config_inscription?: ConfigInscription | null } | undefined;
+    return type?.config_inscription ?? null;
+  };
+  const changerFormulaire = (valeur: FormulaireEdition | null) => {
+    formulaireModifie.current = true;
+    clearFieldError('formulaire');
+    setIsDirty(true);
+    setFormulairePropre(valeur);
+  };
   useEffect(() => {
     if (tarifForm.mode !== 'profil') return;
     setTarifForm(prev => {
@@ -571,6 +594,13 @@ const AjouterEvenement = () => {
       }
     }
 
+    // Formulaire d'inscription : une question sans texte serait retirée par le serveur sans le dire
+    if (formulairePropre && erreursFormulaire(formulairePropre).length) {
+      setFieldErrors(prev => ({ ...prev, formulaire: t('events.formulaire.aCorriger', 'Complétez les questions signalées dans le formulaire d’inscription.') }));
+      document.getElementById('formulaire-inscription')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
     setIsSubmitting(true);
     const fd = new FormData();
     fd.append('nom_evenement', JSON.stringify(isEditMode ? avecEffacements(formData.nom, textesCharges.current.nom) : formData.nom));
@@ -588,6 +618,10 @@ const AjouterEvenement = () => {
     fd.append('tarif', tarifForm.mode === 'payant' && tarifForm.prix ? tarifForm.prix : '0');
     const tarification = tarificationAEnvoyer();
     if (tarification) fd.append('tarification', JSON.stringify(tarification));
+    // Formulaire propre : à la création s'il existe ; en modification seulement s'il a changé ('null' : celui du type)
+    if (formulaireModifie.current || (!isEditMode && formulairePropre)) {
+      fd.append('config_inscription', formulairePropre ? JSON.stringify(preparerEnvoi(formulairePropre)) : 'null');
+    }
     fd.append('tags', JSON.stringify(formData.tags));
     if (!isVirtual && selectedLieuId) fd.append('id_lieu', selectedLieuId.toString());
     if (!isVirtual && selectedOrganisationId) fd.append('id_organisation', selectedOrganisationId.toString());
@@ -1306,6 +1340,22 @@ const AjouterEvenement = () => {
                     erreur={fieldErrors.tarif}
                   />
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Formulaire d'inscription propre à l'événement (2026-12-16) */}
+            <Card id="formulaire-inscription">
+              <CardHeader>
+                <CardTitle>{t('events.formulaire.titre', 'Formulaire d’inscription')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <EditeurFormulaireInscription
+                  valeur={formulairePropre}
+                  onChange={changerFormulaire}
+                  formulairePropose={configType}
+                  chargerModele={chargerModeleFormulaire}
+                  erreur={fieldErrors.formulaire}
+                />
               </CardContent>
             </Card>
 

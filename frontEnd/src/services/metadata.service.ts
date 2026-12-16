@@ -149,9 +149,10 @@ export class MetadataService {
   // TYPES D'ÉVÉNEMENTS
   // ================================================
 
-  async getTypesEvenements(): Promise<ApiResponse<TypeEvenement[]>> {
+  /** toutesLangues : textes dans toutes les langues (formulaire d'inscription repris par l'organisateur) */
+  async getTypesEvenements({ toutesLangues = false }: { toutesLangues?: boolean } = {}): Promise<ApiResponse<TypeEvenement[]>> {
     try {
-      const response = await httpClient.get<TypeEvenement[]>('/metadata/types-evenements');
+      const response = await httpClient.get<TypeEvenement[]>('/metadata/types-evenements', toutesLangues ? { i18n: 'all' } : undefined);
       return response;
     } catch (error: unknown) {
       return {

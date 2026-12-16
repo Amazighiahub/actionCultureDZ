@@ -508,7 +508,9 @@
     "Le vendeur a fixé le montant de « {t1} » : {t2} €. Vous pouvez annuler si vous n’êtes pas d’accord.": "حدّد البائع مبلغ « {t1} »: {t2} €. يمكنكم الإلغاء إذا لم توافقوا.",
     "Champs obligatoires à remplir avant la publication : {t1}": "حقول إلزامية يجب ملؤها قبل النشر: {t1}",
     "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "لم يُقبل طلبك. يبقى حسابك كزائر مفعّلًا. السبب: {t1}",
-    "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "هذا الكتاب موجود من قبل في ثالا: «{t1}» (نفس الرقم الدولي ISBN)."
+    "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "هذا الكتاب موجود من قبل في ثالا: «{t1}» (نفس الرقم الدولي ISBN).",
+    "Le formulaire d’inscription a {n1} parties au plus": "استمارة التسجيل تضم {n1} أقسام على الأكثر",
+    "Le formulaire d’inscription a {n1} questions au plus": "استمارة التسجيل تضم {n1} سؤالًا على الأكثر"
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -736,5 +738,8 @@
   "Un livre avec cet ISBN est déjà enregistré sur Tala DZ.": "يوجد كتاب بهذا الرقم الدولي (ISBN) مسجَّل من قبل في ثالا.",
   "Ce message est déjà en cours de renvoi": "هذه الرسالة قيد إعادة الإرسال بالفعل",
   "Toutes les personnes inscrites ont déjà reçu ce message": "كل المسجّلين استلموا هذه الرسالة من قبل",
-  "Message introuvable": "الرسالة غير موجودة"
+  "Message introuvable": "الرسالة غير موجودة",
+  "Le formulaire d’inscription est trop long": "استمارة التسجيل طويلة جدًا",
+  "Formulaire d’inscription illisible": "تعذّرت قراءة استمارة التسجيل",
+  "Ajoutez au moins une question au formulaire d’inscription": "أضيفوا سؤالًا واحدًا على الأقل إلى استمارة التسجيل"
 }
