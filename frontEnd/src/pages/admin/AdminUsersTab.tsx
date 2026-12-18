@@ -18,6 +18,7 @@ import {
   MoreVertical, Mail, Shield, Trash2, RefreshCw, X, AlertCircle, UserCheck, UserX, MailCheck, Bell, Briefcase
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import MotifRefusDialog from '@/components/admin/MotifRefusDialog';
 import { SECTEUR_TYPE_USER_MAP } from '@/types/models/auth.types';
 import { messageErreurServeur } from '@/utils/erreurServeur';
 import {
@@ -87,6 +88,8 @@ const AdminUsersTabContent: React.FC = () => {
   const [validationFilter, setValidationFilter] = useState('tous');
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [bulkProcessing, setBulkProcessing] = useState(false);
+  // Refus d'un professionnel : le motif lui est envoyé
+  const [proARefuser, setProARefuser] = useState<number | null>(null);
   const [notifying, setNotifying] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<{ open: boolean; userId?: number }>({ open: false });
   const [confirmSuspend, setConfirmSuspend] = useState<{ open: boolean; userId?: number }>({ open: false });
@@ -439,7 +442,7 @@ const AdminUsersTabContent: React.FC = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => validateUser({ userId: user.id_user, validated: false })}
+                          onClick={() => setProARefuser(user.id_user)}
                         >
                           <XCircle className="h-4 w-4 me-1" />
                           {t('common.reject', 'Rejeter')}
@@ -594,6 +597,17 @@ const AdminUsersTabContent: React.FC = () => {
           />
         </Suspense>
       )}
+      <MotifRefusDialog
+        open={proARefuser !== null}
+        titre={t('admin.refus.pro', 'Refuser le compte professionnel')}
+        description={t('admin.refus.proAide', 'Expliquez la raison : elle est envoyée à la personne, qui pourra compléter sa demande.')}
+        onClose={() => setProARefuser(null)}
+        onConfirm={async (motif) => {
+          if (proARefuser === null) return;
+          await validateUser({ userId: proARefuser, validated: false, motif });
+          setProARefuser(null);
+        }}
+      />
     </div>
   );
 };

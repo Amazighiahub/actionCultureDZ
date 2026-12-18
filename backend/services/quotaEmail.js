@@ -40,7 +40,8 @@ const PARTS_PAR_DEFAUT = {
   contact: 15,            // formulaire de contact (vers l'adresse de l'équipe)
   contact_pro: 20,        // messages de visiteurs aux professionnels (relais) : ne prive jamais les autres types
   newsletter: 15,         // confirmation d'abonnement à la newsletter
-  groupe: 90,             // envois à plusieurs personnes (avis, rappels, invitations, annonces)
+  groupe: 90,             // envois à plusieurs personnes (avis, invitations, messages d'organisateur, annonces)
+  rappel: 60,             // « c'est demain » : sa propre part, une newsletter ou un message à tous ne le prive plus (2026-12-18)
 };
 /**
  * Importants : part épuisée → ils peuvent encore puiser dans ce qui reste du quota total, en laissant

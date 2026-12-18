@@ -3007,7 +3007,8 @@
       "moderation": "Modération",
       "services": "Services",
       "notifications": "Notifications",
-      "organisations": "Organisations"
+      "organisations": "Organisations",
+      "aTraiter": "{{count}} à traiter"
     },
     "users": {
       "title": "Gestion des utilisateurs",
@@ -3537,7 +3538,9 @@
         "relecture": "Le titre ou la description contient des fautes importantes : relisez-les.",
         "contact": "Les coordonnées de contact sont incomplètes ou incorrectes.",
         "personne": "Une personne reconnaissable apparaît sans son accord : choisissez une photo sans visage."
-      }
+      },
+      "pro": "Refuser le compte professionnel",
+      "proAide": "Expliquez la raison : elle est envoyée à la personne, qui pourra compléter sa demande."
     },
     "photosAvis": {
       "publiee": "Photo publiée avec l’avis",

@@ -4,7 +4,7 @@
  * Couverture :
  *   - La liste des utilisateurs en attente se charge
  *   - Clic sur Valider change le statut et rafraîchit la liste
- *   - Clic sur Rejeter appelle validateUser(validated: false)
+ *   - Clic sur Rejeter ouvre la fenêtre du motif, puis validateUser(validated: false, motif)
  *   - Bulk action sélectionne et valide plusieurs utilisateurs
  */
 
@@ -262,9 +262,18 @@ describe('AdminUsersTab — Validation utilisateur', () => {
     const rejeterBtn = within(aliCard as HTMLElement).getByRole('button', { name: /^rejeter$/i });
     await user.click(rejeterBtn);
 
+    // Analyse 2026-12-18 : plus de refus en un clic, une fenêtre demande le motif (envoyé à la personne)
+    expect(mockValidateUser).not.toHaveBeenCalled();
+    const dialogue = await screen.findByRole('dialog');
+    const refuser = within(dialogue).getByRole('button', { name: /refuser/i });
+    expect(refuser).toBeDisabled();
+    await user.type(within(dialogue).getByRole('textbox'), 'Présentation à compléter');
+    await user.click(refuser);
+
     expect(mockValidateUser).toHaveBeenCalledWith({
       userId: 1,
       validated: false,
+      motif: 'Présentation à compléter',
     });
   });
 

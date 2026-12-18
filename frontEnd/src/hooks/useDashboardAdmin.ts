@@ -108,6 +108,8 @@ export const useDashboardAdmin = (activeTab: AdminTab = 'overview') => {
         loadPendingUsers();
         loadPendingOeuvres();
         loadAlerts();
+        // Carte « Signalements » de la vue d'ensemble : avant, jamais chargée (« aucun signalement » à tort)
+        loadModerationQueue({ limit: 5 });
         break;
       case 'users':
         loadAllUsers();
@@ -262,9 +264,10 @@ export const useDashboardAdmin = (activeTab: AdminTab = 'overview') => {
 
   // ========================================
   // ACTIONS UTILISATEURS
-const validateUser = async ({ userId, validated }: { userId: number; validated: boolean }) => {
+// Refus : motif obligatoire, envoyé à la personne (analyse 2026-12-18 ; avant : refus en un clic, sans raison)
+const validateUser = async ({ userId, validated, motif }: { userId: number; validated: boolean; motif?: string }) => {
   try {
-    const response = await adminService.validateUser(userId, validated);
+    const response = await adminService.validateUser(userId, validated, motif);
     if (response.success) {
       toast({
         title: t('toasts.success'),
@@ -858,7 +861,7 @@ const validateService = async (serviceId: number, validated: boolean, motif?: st
     setLoading(true);
     switch (activeTab) {
       case 'overview':
-        await Promise.all([loadOverview(), loadStats(), loadPatrimoineStats(), loadPendingUsers(), loadPendingOeuvres(), loadAlerts()]);
+        await Promise.all([loadOverview(), loadStats(), loadPatrimoineStats(), loadPendingUsers(), loadPendingOeuvres(), loadAlerts(), loadModerationQueue({ limit: 5 })]);
         break;
       case 'users':
         await Promise.all([loadAllUsers(), loadPendingUsers()]);

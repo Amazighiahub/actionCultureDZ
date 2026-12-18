@@ -24,6 +24,15 @@ const analyticsMethods = {
     }
   },
 
+  /** Nombre d'éléments qui attendent une décision, par onglet de l'administration */
+  async getATraiter(req, res) {
+    try {
+      res.json({ success: true, data: await container.statsService.compterATraiter() });
+    } catch (error) {
+      this._handleError(res, error);
+    }
+  },
+
   async getDetailedStats(req, res) {
     try {
       const { period = 'month' } = req.query;

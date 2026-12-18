@@ -5,6 +5,8 @@
  */
 import React, { Suspense, useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { adminService, type ATraiter } from '@/services/admin.service';
 import { useTranslation } from 'react-i18next';
 
 // Composants UI
@@ -82,6 +84,16 @@ const DashboardAdmin: React.FC = () => {
   // Hooks personnalisés
   const { isAdmin, isLoading: authLoading } = useAdminAuth();
   const { isConnected, connect: reconnect } = useSocket();
+
+  // Pastilles « à traiter » sur les onglets (analyse 2026-12-18) : avant, il fallait ouvrir chaque onglet.
+  // Relues à chaque changement d'onglet et chaque minute.
+  const { data: aTraiter } = useQuery({
+    queryKey: ['admin', 'a-traiter', activeTab],
+    queryFn: async () => { const r = await adminService.getATraiter(); return r.success ? r.data ?? null : null; },
+    enabled: isAdmin,
+    staleTime: 0,
+    refetchInterval: 60_000,
+  });
 
   // Vérification des permissions admin
   useEffect(() => {
@@ -187,6 +199,14 @@ const DashboardAdmin: React.FC = () => {
               >
                 <tab.icon className="h-4 w-4" />
                 <span className="hidden sm:inline">{tab.label}</span>
+                {(aTraiter?.[tab.id as keyof ATraiter] ?? 0) > 0 && (
+                  <span
+                    className="min-w-5 h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-xs font-semibold leading-5 text-center"
+                    aria-label={t('admin.tabs.aTraiter', '{{count}} à traiter', { count: aTraiter![tab.id as keyof ATraiter] })}
+                  >
+                    {aTraiter![tab.id as keyof ATraiter]}
+                  </span>
+                )}
               </TabsTrigger>
             ))}
           </TabsList>

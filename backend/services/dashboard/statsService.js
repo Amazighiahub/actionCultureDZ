@@ -139,6 +139,27 @@ class DashboardStatsService {
   }
 
   /**
+   * Ce qui attend l'administration, file par file (pastilles des onglets et bloc « À traiter », analyse
+   * 2026-12-18) : avant, il fallait ouvrir chaque onglet pour le savoir. Requêtes de comptage sur des
+   * colonnes indexées (statut), sans cache : le chiffre doit tomber dès qu'une décision est prise.
+   */
+  async compterATraiter() {
+    const compter = (modele, where) => (modele ? modele.count({ where }).catch(() => 0) : 0);
+    const [pros, demandesPro, oeuvres, evenements, services, organisations, signalements] = await Promise.all([
+      compter(this.models.User, { id_type_user: { [Op.ne]: 1 }, statut: 'en_attente_validation' }),
+      // « Devenir professionnel » : un visiteur actif dont la demande attend (même règle que l'onglet)
+      compter(this.models.User, { demande_pro_le: { [Op.ne]: null }, statut: 'actif' }),
+      compter(this.models.Oeuvre, { statut: 'en_attente' }),
+      compter(this.models.Evenement, { statut: 'en_attente' }),
+      compter(this.models.Service, { statut: 'en_attente' }),
+      compter(this.models.Organisation, { statut: 'en_attente' }),
+      compter(this.models.Signalement, { statut: 'en_attente' }),
+    ]);
+    const parOnglet = { users: pros + demandesPro, oeuvres, evenements, services, organisations, moderation: signalements };
+    return { ...parOnglet, total: Object.values(parOnglet).reduce((a, b) => a + b, 0) };
+  }
+
+  /**
    * Croissance des utilisateurs par période
    * @param {Date} dateLimit - Date de début
    */

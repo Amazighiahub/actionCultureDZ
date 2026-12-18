@@ -26,7 +26,8 @@ describe('checkUpcomingEvents', () => {
     expect(opts.where.id_evenement[Object.getOwnPropertySymbols(opts.where.id_evenement)[0]]).toEqual([2]);
     const statuts = opts.where.statut_participation[Object.getOwnPropertySymbols(opts.where.statut_participation)[0]];
     expect(statuts).toEqual(['inscrit', 'confirme']);
-    expect(opts.include[0].where.notifications_evenements).toBe(true);
+    // « Annonces » coupées : le rappel part quand même (analyse 2026-12-18)
+    expect(opts.include[0].where.notifications_evenements).toBeUndefined();
     expect(bulkCreate).toHaveBeenCalledTimes(1);
     expect(bulkCreate.mock.calls[0][0]).toEqual([expect.objectContaining({ id_user: 7, id_evenement: 2 })]);
   });

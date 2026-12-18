@@ -249,8 +249,9 @@ class NotificationService {
       include: [{
         model: this.models.User,
         as: 'User',
-        attributes: ['id_user', 'email', 'nom', 'prenom', 'telephone'],
-        where: { notifications_evenements: true }
+        // Pas de filtre sur « annonces » (notifications_evenements) : la page des préférences promet que les
+        // rappels des événements où l'on est inscrit sont toujours envoyés (analyse 2026-12-18)
+        attributes: ['id_user', 'email', 'nom', 'prenom', 'telephone']
       }]
     });
 
@@ -280,13 +281,24 @@ class NotificationService {
       });
       // Échec (SMTP en panne, quota atteint) : la clé est retirée pour que la tâche réessaie cette personne.
       // Avant, sendEmail renvoyait { success: false } sans que personne ne le lise : « prévenu » à tort.
-      if (envoi?.success === false) {
+      const emailParti = envoi?.success !== false;
+      if (!emailParti) {
         echecs++;
         if (redis) await redis.del(dedupeKey).catch(() => {});
-        return;
+      } else {
+        await this._envoyerSmsWhatsapp(participant.User, 'rappel', { nomEvenement, dateEvenement: dateDebut, heureDebut });
       }
 
-      await this._envoyerSmsWhatsapp(participant.User, 'rappel', { nomEvenement, dateEvenement: dateDebut, heureDebut });
+      // Notification sur le site et le téléphone : une seule fois, que l'e-mail soit parti ou non (avant : un
+      // e-mail refusé = aucun rappel du tout ; seul l'e-mail est réessayé à la tâche suivante)
+      if (redis) {
+        try {
+          const premiere = await redis.set(`notif:rappel-site:${evenementId}:${jour}:${participant.id_user}`, '1', { NX: true, EX: 26 * 3600 });
+          if (!premiere) return;
+        } catch { /* Redis indisponible : on continue */ }
+      } else if (!emailParti) {
+        return;
+      }
 
       await this.enregistrerNotification({
         id_user: participant.id_user,
@@ -296,7 +308,7 @@ class NotificationService {
         id_evenement: evenementId,
         url_action: `/evenements/${evenementId}`
       });
-      envoyes++;
+      if (emailParti) envoyes++;
     });
     // reprise : sans Redis, réessayer renverrait le rappel à ceux qui l'ont déjà reçu
     return { envoyes, echecs, reprise: echecs > 0 && !!redis };

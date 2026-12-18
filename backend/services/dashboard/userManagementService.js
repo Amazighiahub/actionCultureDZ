@@ -528,7 +528,9 @@ class DashboardUserManagementService {
   async validateUserAction(userId, data) {
     const valide = data.valide !== undefined ? data.valide : data.validated;
     const validateur_id = data.validateur_id || data.adminId;
-    const raison = data.raison || data.reason;
+    const raison = typeof (data.raison || data.reason) === 'string' ? (data.raison || data.reason).trim().slice(0, 1000) : '';
+    // Refus : le motif est obligatoire et envoyé à la personne (analyse 2026-12-18 ; avant : refus en un clic)
+    if (valide === false && !raison) throw erreurHttp('Indiquez le motif du refus : il est envoyé à la personne', 400, 'MOTIF_REQUIS');
 
     const user = await this.userRepo.findById(userId);
     if (!user) throw erreurHttp('Utilisateur non trouvé', 404);
@@ -568,10 +570,12 @@ class DashboardUserManagementService {
           const subject = valide
             ? 'Votre compte professionnel a été validé - Tala DZ'
             : 'Mise à jour de votre demande - Tala DZ';
-          const prenom = texteLisible(user.prenom);
+          const { escapeHtml } = require('../../utils/sanitize');
+          const prenom = escapeHtml(texteLisible(user.prenom));
+          const raisonHtml = raison ? escapeHtml(raison) : '';
           const html = valide
             ? `<h2>Félicitations ${prenom} !</h2><p>Votre compte professionnel a été validé. Vous pouvez maintenant publier du contenu sur la plateforme.</p><p><a href="${process.env.FRONTEND_URL || 'https://taladz.com'}/dashboard-pro">Accéder à votre tableau de bord</a></p>`
-            : `<h2>Bonjour ${prenom}</h2><p>Votre demande de compte professionnel a été refusée.${raison ? ` Raison : ${raison}` : ''}</p><p>Pour compléter votre demande ou poser une question, écrivez-nous à contact@taladz.com.</p>`;
+            : `<h2>Bonjour ${prenom}</h2><p>Votre demande de compte professionnel a été refusée.${raisonHtml ? ` Raison : ${raisonHtml}` : ''}</p><p>Pour compléter votre demande ou poser une question, écrivez-nous à contact@taladz.com.</p>`;
           emailService.sendEmail(user.email, subject, html).catch(err => {
             logger.error('Erreur envoi email validation:', err.message);
           });

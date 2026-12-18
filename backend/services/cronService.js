@@ -404,8 +404,9 @@ class CronService {
     let offset = 0;
     let totalSent = 0;
     const newsletterWhere = { accepte_newsletter: true, statut: 'actif', email_verifie: true };
-    // Part du quota du jour qui ne sert pas aux e-mails importants
-    let budget = await require('./quotaEmail').budgetEnvoiGroupe();
+    // Au plus la MOITIÉ de ce qui reste aux envois groupés du jour : les messages des organisateurs et les
+    // invitations du lundi gardent leur place (avant : la newsletter pouvait tout prendre, analyse 2026-12-18)
+    let budget = Math.floor((await require('./quotaEmail').budgetEnvoiGroupe()) / 2);
 
     while (budget > 0) {
       const users = await this.models.User.findAll({
@@ -519,7 +520,8 @@ class CronService {
       },
       include: [{
         model: this.models.User, as: 'User', attributes: [],
-        where: { notifications_evenements: true, statut: { [Op.notIn]: ['suspendu', 'banni'] } }
+        // « Annonces » coupées : les rappels restent (promis par la page des préférences, 2026-12-18)
+        where: { statut: { [Op.notIn]: ['suspendu', 'banni'] } }
       }],
       attributes: ['id_user', 'id_evenement']
     });

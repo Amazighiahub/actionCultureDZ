@@ -96,6 +96,7 @@ class UserService extends BaseService {
     this.logger.info(`Nouvel utilisateur inscrit: ${result.userId}`);
 
     this._envoyerVerificationEmail(result.userId);
+    if (entityData.id_type_user && entityData.id_type_user !== 1) this._prevenirEquipeNouveauPro(result.userId, entityData);
 
     return {
       user: result.user,
@@ -159,6 +160,27 @@ class UserService extends BaseService {
     if (user.statut === 'rejete') {
       throw this._forbiddenError('Votre demande de compte professionnel a été refusée', 'COMPTE_REFUSE');
     }
+  }
+
+  /**
+   * Professionnel inscrit directement (compte « en attente de validation ») : l'équipe est prévenue, comme
+   * pour « Devenir professionnel » (avant : rien, il fallait ouvrir l'onglet Utilisateurs ; analyse 2026-12-18).
+   * Sans attendre, jamais bloquant.
+   */
+  _prevenirEquipeNouveauPro(userId, donnees) {
+    (async () => {
+      const container = require('../serviceContainer');
+      const { idsDecideurs } = require('./demandePro');
+      const { notifier } = require('../../utils/notifierModeration');
+      const ids = await idsDecideurs(container.models);
+      const nom = [donnees.prenom, donnees.nom].map(v => String(v || '').trim()).filter(Boolean).join(' ').slice(0, 120);
+      await Promise.all(ids.map((id) => notifier(container.notificationService, id, {
+        titre: 'Nouveau compte professionnel à valider',
+        message: `${nom || 'Un professionnel'} vient de s’inscrire et attend votre validation.`,
+        url_action: '/admin/dashboard?tab=users',
+        metadata: { id_user: userId },
+      })));
+    })().catch(err => this.logger.warn(`Équipe non prévenue du nouveau professionnel ${userId} : ${err.message}`));
   }
 
   /** E-mail de vérification de l'adresse (sans attendre, jamais bloquant) */

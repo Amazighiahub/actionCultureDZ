@@ -132,6 +132,7 @@ const AdminOverview: React.FC = () => {
   } = useDashboardAdmin('overview');
   // Œuvre dont on saisit le motif de refus
   const [aRefuser, setARefuser] = useState<number | null>(null);
+  const [proARefuser, setProARefuser] = useState<number | null>(null);
 
   // Afficher le skeleton pendant le chargement
   if (loadingOverview) {
@@ -262,7 +263,7 @@ const AdminOverview: React.FC = () => {
                     date={formatDate(user.demande_pro_le || user.date_creation || user.date_inscription)}
                     imageUrl={user.photo_url}
                     onApprove={() => validateUser({ userId: user.id_user, validated: true })}
-                    onReject={() => validateUser({ userId: user.id_user, validated: false })}
+                    onReject={() => setProARefuser(user.id_user)}
                   />
                 ))}
                 {(pendingUsers.pagination?.total ?? 0) > 5 && (
@@ -409,6 +410,17 @@ const AdminOverview: React.FC = () => {
           if (aRefuser === null) return;
           await validateOeuvre({ oeuvreId: aRefuser, validated: false, motif });
           setARefuser(null);
+        }}
+      />
+      <MotifRefusDialog
+        open={proARefuser !== null}
+        titre={t('admin.refus.pro', 'Refuser le compte professionnel')}
+        description={t('admin.refus.proAide', 'Expliquez la raison : elle est envoyée à la personne, qui pourra compléter sa demande.')}
+        onClose={() => setProARefuser(null)}
+        onConfirm={async (motif) => {
+          if (proARefuser === null) return;
+          await validateUser({ userId: proARefuser, validated: false, motif });
+          setProARefuser(null);
         }}
       />
     </div>

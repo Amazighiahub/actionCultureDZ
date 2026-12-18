@@ -78,8 +78,9 @@ describe('envoi de la newsletter', () => {
     expect(await lancer({ evenements: [], abonnes: [abonne(1, 'b@example.com')] })).toEqual([]);
   });
 
-  it('s’arrête à la part du quota disponible', async () => {
-    budgetEnvoiGroupe.mockResolvedValue(1);
+  // Au plus la moitié de la part « groupe » restante (analyse 2026-12-18) : 2 → 1 destinataire
+  it('s’arrête à la moitié de la part du quota disponible', async () => {
+    budgetEnvoiGroupe.mockResolvedValue(2);
     const dest = await lancer({ comptes: [compte(1, 'a@example.com')], abonnes: [abonne(2, 'b@example.com')] });
     expect(dest).toEqual(['a@example.com']);
   });

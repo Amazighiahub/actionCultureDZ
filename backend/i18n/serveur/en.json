@@ -511,7 +511,8 @@
     "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "This book is already on Tala DZ: “{t1}” (same ISBN).",
     "Le formulaire d’inscription a {n1} parties au plus": "The registration form has at most {n1} sections",
     "Le formulaire d’inscription a {n1} questions au plus": "The registration form has at most {n1} questions",
-    "Il reste {n1} place(s) : réduisez le nombre de personnes": "{n1} place(s) left: reduce the number of people"
+    "Il reste {n1} place(s) : réduisez le nombre de personnes": "{n1} place(s) left: reduce the number of people",
+    "{t1} vient de s’inscrire et attend votre validation.": "{t1} has just signed up and is waiting for your approval."
   },
   "_libelles": {
     "Adresse": "Address",
@@ -744,5 +745,9 @@
   "Formulaire d’inscription illisible": "The registration form could not be read",
   "Ajoutez au moins une question au formulaire d’inscription": "Add at least one question to the registration form",
   "L'événement est complet": "The event is full",
-  "Pour présenter vos œuvres, connectez-vous à votre compte Tala DZ": "To present your works, log in to your Tala DZ account"
+  "Pour présenter vos œuvres, connectez-vous à votre compte Tala DZ": "To present your works, log in to your Tala DZ account",
+  "Indiquez le motif du refus : il est envoyé à la personne": "Give the reason for the rejection: it is sent to the person",
+  "Nouveau signalement": "New report",
+  "Nouveau compte professionnel à valider": "New professional account to review",
+  "Un contenu vient d’être signalé : ouvrez l’onglet Modération.": "Some content has just been reported: open the Moderation tab."
 }

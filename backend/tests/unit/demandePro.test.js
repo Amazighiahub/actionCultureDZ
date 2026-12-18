@@ -122,12 +122,15 @@ describe('décision de l’équipe', () => {
     expect(etat).toMatchObject({ professionnel: false, demande: null, raison_refus: 'Présentation à compléter' });
   });
 
-  test('refusée SANS raison : la page dit quand même que la demande n’a pas été acceptée (audit V14 M13)', async () => {
+  test('refus SANS motif : refusé (motif obligatoire, analyse 2026-12-18), rien n’est écrit', async () => {
     const u = visiteur({ demande_pro_type: 2, demande_pro_le: new Date() });
     const { service } = fabriquer(u);
-    await service.validateUserAction(8, { valide: false, validateur_id: 75 });
-    expect(u.raison_rejet).toBe('');
-    expect(await demandePro.etat(modeles(u), 8)).toMatchObject({ refusee: true, raison_refus: null });
+    await expect(service.validateUserAction(8, { valide: false, validateur_id: 75 })).rejects.toMatchObject({ statusCode: 400, code: 'MOTIF_REQUIS' });
+    await expect(service.validateUserAction(8, { valide: false, validateur_id: 75, raison: '   ' })).rejects.toMatchObject({ statusCode: 400 });
+    expect(u.demande_pro_le).toBeTruthy();
+    // Ancien refus sans raison (raison vide) : la page dit quand même que la demande n'a pas été acceptée (audit V14 M13)
+    const ancien = visiteur({ raison_rejet: '' });
+    expect(await demandePro.etat(modeles(ancien), 8)).toMatchObject({ refusee: true, raison_refus: null });
     // Jamais refusée : rien à afficher
     expect(await demandePro.etat(modeles(visiteur()), 8)).toMatchObject({ refusee: false });
   });
@@ -139,7 +142,7 @@ describe('décision de l’équipe', () => {
     const copie = { ...u };
     service.userRepo.findById.mockResolvedValueOnce(u).mockResolvedValueOnce(copie);
     await service.validateUserAction(8, { valide: true, validateur_id: 75 });
-    await expect(service.validateUserAction(8, { valide: false, validateur_id: 76 })).rejects.toMatchObject({ statusCode: 409 });
+    await expect(service.validateUserAction(8, { valide: false, validateur_id: 76, raison: 'Doublon' })).rejects.toMatchObject({ statusCode: 409 });
     expect(u).toMatchObject({ id_type_user: 2, statut: 'actif', raison_rejet: null });
     expect(models.Notification.create).toHaveBeenCalledTimes(1);
   });

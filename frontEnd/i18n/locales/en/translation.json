@@ -3255,7 +3255,8 @@
       "moderation": "Moderation",
       "services": "Services",
       "notifications": "Notifications",
-      "organisations": "Organisations"
+      "organisations": "Organisations",
+      "aTraiter": "{{count}} to review"
     },
     "users": {
       "title": "User Management",
@@ -3488,7 +3489,9 @@
         "relecture": "The title or description has major mistakes: please proofread them.",
         "contact": "The contact details are incomplete or incorrect.",
         "personne": "A recognisable person appears without their consent: choose a photo without faces."
-      }
+      },
+      "pro": "Reject the professional account",
+      "proAide": "Explain why: the reason is sent to the person, who can then complete their request."
     },
     "photosAvis": {
       "publiee": "Photo published with the review",

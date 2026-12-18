@@ -131,4 +131,4 @@ async function deposer(models, notificationService, idUser, data = {}, lang = 'f
   return etat(models, idUser);
 }
 
-module.exports = { etat, deposer, avecProtocole, BIO_MIN };
+module.exports = { etat, deposer, avecProtocole, BIO_MIN, idsDecideurs };

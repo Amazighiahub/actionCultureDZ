@@ -68,8 +68,31 @@ class SignalementService extends BaseService {
       date_signalement: new Date()
     });
 
+    this._prevenirModeration(type_entite, id_entite, motif);
+
     // Recharger avec le signalant
     return this.repository.findByIdWithSignalant(signalement.id_signalement);
+  }
+
+  /**
+   * Signalement reçu : la modération est prévenue (avant : rien ; analyse 2026-12-18). Une seule alerte
+   * par contenu et par heure : plusieurs signalements du même contenu ne font pas une rafale.
+   * Sans attendre, jamais bloquant.
+   */
+  _prevenirModeration(typeEntite, idEntite, motif) {
+    (async () => {
+      const { premiereFoisPendant } = require('../quotaEmail');
+      if (!(await premiereFoisPendant(`alerte-signalement:${typeEntite}:${idEntite}`, 3600))) return;
+      const container = require('../serviceContainer');
+      const { idsAdministrateurs, notifier } = require('../../utils/notifierModeration');
+      const ids = await idsAdministrateurs(this.models || container.models);
+      await Promise.all(ids.map((id) => notifier(container.notificationService, id, {
+        titre: 'Nouveau signalement',
+        message: 'Un contenu vient d’être signalé : ouvrez l’onglet Modération.',
+        url_action: '/admin/dashboard?tab=moderation',
+        metadata: { type_entite: typeEntite, id_entite: idEntite },
+      })));
+    })().catch(() => { /* une alerte manquée n'annule jamais le signalement */ });
   }
 
   /**

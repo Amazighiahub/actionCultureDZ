@@ -36,6 +36,9 @@ const initDashboardRoutes = (models) => {
     dashboardController.getOverview
   );
 
+  // Pastilles des onglets : ce qui attend une décision (sans cache, le chiffre suit chaque décision)
+  router.get('/a-traiter', dashboardController.getATraiter);
+
   router.get('/stats',
     [
       query('period').optional().isIn(['day', 'week', 'month', 'year']).withMessage((value, { req }) => req.t('validation.invalidPeriod'))

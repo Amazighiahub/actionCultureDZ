@@ -412,6 +412,7 @@ export const API_ENDPOINTS = { // Documentation complète de l'API
   dashboard: {
     // Principal
     overview: '/dashboard/overview',
+    aTraiter: '/dashboard/a-traiter',
     stats: '/dashboard/stats',
     
     // Utilisateurs

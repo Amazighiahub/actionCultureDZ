@@ -158,6 +158,11 @@ class AdminService {
   // VUE D'ENSEMBLE ET STATISTIQUES
   // ========================================
 
+  /** Ce qui attend une décision, par onglet (pastilles de l'administration) */
+  async getATraiter(): Promise<ApiResponse<ATraiter>> {
+    return httpClient.get<ATraiter>(API_ENDPOINTS.dashboard.aTraiter);
+  }
+
   async getOverview(): Promise<ApiResponse<OverviewStats>> {
     const response = await httpClient.get<OverviewApiRawResponse & OverviewApiResponse>(API_ENDPOINTS.dashboard.overview);
 
@@ -412,6 +417,11 @@ class AdminService {
   async clearCache(type?: 'all' | 'users' | 'content' | 'metadata'): Promise<ApiResponse<void>> {
     return httpClient.post<void>(API_ENDPOINTS.dashboard.cache.clear, { type });
   }
+}
+
+/** Nombre d'éléments en attente d'une décision, par onglet de l'administration */
+export interface ATraiter {
+  users: number; oeuvres: number; evenements: number; services: number; organisations: number; moderation: number; total: number;
 }
 
 export const adminService = new AdminService();

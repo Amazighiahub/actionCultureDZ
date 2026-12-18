@@ -511,7 +511,8 @@
     "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "هذا الكتاب موجود من قبل في ثالا: «{t1}» (نفس الرقم الدولي ISBN).",
     "Le formulaire d’inscription a {n1} parties au plus": "استمارة التسجيل تضم {n1} أقسام على الأكثر",
     "Le formulaire d’inscription a {n1} questions au plus": "استمارة التسجيل تضم {n1} سؤالًا على الأكثر",
-    "Il reste {n1} place(s) : réduisez le nombre de personnes": "بقي {n1} مكان (أماكن): قلّلوا عدد الأشخاص"
+    "Il reste {n1} place(s) : réduisez le nombre de personnes": "بقي {n1} مكان (أماكن): قلّلوا عدد الأشخاص",
+    "{t1} vient de s’inscrire et attend votre validation.": "{t1} سجّل للتو وينتظر مصادقتك."
   },
   "_libelles": {
     "Adresse": "العنوان",
@@ -744,5 +745,9 @@
   "Formulaire d’inscription illisible": "تعذّرت قراءة استمارة التسجيل",
   "Ajoutez au moins une question au formulaire d’inscription": "أضيفوا سؤالًا واحدًا على الأقل إلى استمارة التسجيل",
   "L'événement est complet": "الفعالية مكتملة",
-  "Pour présenter vos œuvres, connectez-vous à votre compte Tala DZ": "لتقديم أعمالكم، سجّلوا الدخول إلى حسابكم في ثالا"
+  "Pour présenter vos œuvres, connectez-vous à votre compte Tala DZ": "لتقديم أعمالكم، سجّلوا الدخول إلى حسابكم في ثالا",
+  "Indiquez le motif du refus : il est envoyé à la personne": "اذكر سبب الرفض: يُرسل إلى الشخص",
+  "Nouveau signalement": "بلاغ جديد",
+  "Nouveau compte professionnel à valider": "حساب مهني جديد في انتظار المصادقة",
+  "Un contenu vient d’être signalé : ouvrez l’onglet Modération.": "تم الإبلاغ عن محتوى: افتح تبويب الإشراف."
 }

@@ -3,6 +3,8 @@ const logger = require('../utils/logger');
 const { lienPourEmail } = require('../utils/lienEnLigne');
 const { maskEmail } = require('../utils/maskPII');
 const { compterEnvoi, reserverEnvoi, rendreEnvoi } = require('./quotaEmail');
+/** Envois non reportés au lendemain quand la limite du jour est atteinte */
+const NON_REPORTABLES = ['groupe', 'rappel', 'newsletter'];
 const nodemailer = require('nodemailer');
 const fs = require('fs').promises;
 const path = require('path');
@@ -184,6 +186,15 @@ class EmailService {
       reservation = r;
       if (!r.ok) {
         logger.warn(`Email non envoyé (limite du jour : ${r.raison}, type ${options.type || 'transactionnel'}) → ${maskEmail(to)}`);
+        // Limite du jour (totale ou du type) : un e-mail adressé à une personne repart le lendemain, au lieu
+        // d'être perdu sans que personne le sache (analyse 2026-12-18). Pas les envois groupés ni les rappels
+        // (« c'est demain » n'a plus de sens le lendemain ; l'organisateur peut renvoyer aux manquants), ni la
+        // limite par destinataire (protection contre les envois en rafale vers une même adresse).
+        if ((r.raison === 'quota' || r.raison === 'type') && !NON_REPORTABLES.includes(options.type)
+            && !options.sansRelance && !attachments
+            && await this._reporterAuLendemain({ to, subject, html, texteBrut: text, headers, type: options.type })) {
+          return { success: true, enAttente: true, reporte: true };
+        }
         return { success: false, error: 'Limite d’envoi du jour atteinte', limite: r.raison };
       }
     }
@@ -212,6 +223,26 @@ class EmailService {
       // Pas envoyé et pas remis en file : les places du quota sont rendues
       await rendreEnvoi(reservation).catch(() => {});
       return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Limite du jour atteinte : l'e-mail repart après minuit (heure des compteurs), étalé sur une heure ;
+   * s'il est encore refusé, nouveaux essais espacés (la file).
+   * @returns {Promise<boolean>} vrai si l'e-mail est bien en file
+   */
+  async _reporterAuLendemain(donnees) {
+    try {
+      const file = require('./emailQueueService');
+      if (!file?.isInitialized) return false;
+      const demain = new Date();
+      demain.setUTCHours(24, 5, 0, 0);
+      const delay = demain.getTime() - Date.now() + Math.floor(Math.random() * 60 * 60 * 1000);
+      const res = await file.addEmail({ ...donnees, dejaReserve: false }, { delay, attempts: 4, backoff: { type: 'exponential', delay: 2 * 60 * 60 * 1000 } });
+      return !!res?.jobId;
+    } catch (err) {
+      logger.warn(`Report au lendemain impossible pour ${maskEmail(donnees.to)}: ${err.message}`);
+      return false;
     }
   }
 
@@ -396,7 +427,8 @@ class EmailService {
           <p style="font-size: 14px; color: #6b6a63;">Vous pouvez annuler votre inscription à tout moment sur la page de l'événement.</p>
           <p>L'équipe Tala DZ</p>
         </div>`;
-      return await this.sendEmail(user.email, `Inscription reçue : ${this._sanitizeSubject(nomEvenement) || 'Tala DZ'}`, html, null, null, { type: 'groupe' });
+      // Adressé à une seule personne : part « transactionnel » (avant : « groupe », vidée par une newsletter)
+      return await this.sendEmail(user.email, `Inscription reçue : ${this._sanitizeSubject(nomEvenement) || 'Tala DZ'}`, html, null, null, { type: 'transactionnel' });
     } catch (error) {
       logger.error('Erreur dans sendInscriptionRecue:', error);
       return { success: false, error: error.message };
@@ -981,8 +1013,8 @@ class EmailService {
         html,
         null,
         null,
-        // Rappels envoyés à tous les inscrits : part « envois groupés »
-        { type: 'groupe' }
+        // Rappels : leur propre part du quota (2026-12-18)
+        { type: 'rappel' }
       );
     } catch (error) {
       logger.error("Erreur dans sendEventReminder:", error);
