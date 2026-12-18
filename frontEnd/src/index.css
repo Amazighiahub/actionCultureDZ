@@ -691,10 +691,8 @@
   text-align: start;
 }
 
-[dir="rtl"] ul, [dir="rtl"] ol {
-  padding-left: 0;
-  padding-right: var(--space-lg);
-}
+/* Pas de retrait forcé des listes en arabe (analyse 2026-12-18) : il décalait menus et pieds de page (p-0,
+   px-0) ; les listes à puces ont ps-* (sens de lecture) ou padding-inline-start (.mag-corps). */
 
 [dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
 [dir="rtl"] .mr-auto { margin-right: 0; margin-left: auto; }

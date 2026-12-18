@@ -151,7 +151,7 @@ const EditeurModal: React.FC<EditeurModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("modals_editeurmodal.ajouter_diteur")}</DialogTitle>
           <DialogDescription>{t("modals_editeurmodal.crez_nouvel_diteur")}

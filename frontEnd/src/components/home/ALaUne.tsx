@@ -84,8 +84,12 @@ const ALaUne: React.FC = () => {
             {/* Grande carte : le prochain événement */}
             <article className="group relative">
               <Link to={evenementPath(premier.id_evenement, premier.nom_evenement)} aria-hidden="true" tabIndex={-1} className="block overflow-hidden rounded-2xl bg-muted aspect-[16/10]">
+                {/* Sous le bandeau d'accueil : chargée à l'approche (avant : tout de suite, elle retardait la photo du
+                    bandeau), et à la largeur de l'écran (avant : 1200 px même sur téléphone ; analyse 2026-12-18) */}
                 {image(premier) ? (
-                  <img src={getAssetUrl(image(premier), { width: 1200 })} alt="" loading="eager" decoding="async"
+                  <img src={getAssetUrl(image(premier), { width: 1200 })}
+                    srcSet={[640, 960, 1200].map((w) => `${getAssetUrl(image(premier), { width: w })} ${w}w`).join(', ')}
+                    sizes="(min-width: 1024px) 60vw, 100vw" alt="" loading="lazy" decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 ) : (
                   <div className="h-full w-full bg-gradient-to-br from-primary/25 to-accent/25 flex items-center justify-center" aria-hidden="true">

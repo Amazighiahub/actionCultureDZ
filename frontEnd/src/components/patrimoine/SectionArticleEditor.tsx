@@ -320,7 +320,7 @@ const SectionArticleEditor: React.FC<SectionArticleEditorProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && fermer()}>
       {fenetreConfirmation}
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {sectionIcon}

@@ -205,7 +205,7 @@ const CommanderOeuvre: React.FC<Props> = ({ idOeuvre, className, size = 'lg', ed
       </Button>
 
       <Dialog open={ouvert} onOpenChange={(o) => { setOuvert(o); if (!o) setFaite(null); }}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-auto">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ShoppingBag className="h-5 w-5 text-primary" aria-hidden="true" />

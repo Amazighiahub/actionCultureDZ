@@ -2,17 +2,20 @@
  * « Lieux liés à cette œuvre » : affiché sur la fiche d'une œuvre ou d'un produit d'artisanat.
  * Son propriétaire peut la relier à un lieu existant (le lieu n'est pas modifié) ou retirer ce lien.
  */
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { MapPin, X, Plus, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LieuSelector } from '@/components/LieuSelector';
 import { useToast } from '@/hooks/use-toast';
 import { getLocalizedText } from '@/utils/getLocalizedText';
 import { wilayaVitrineService, type LieuDeOeuvre } from '@/services/wilayaVitrine.service';
+
+// Sélecteur de lieu (avec sa carte) chargé seulement à l'ouverture du formulaire « Relier à un lieu » :
+// avant, +58 Ko de code et sa feuille de style pour chaque visiteur de la fiche (analyse 2026-12-18)
+const LieuSelector = lazy(() => import('@/components/LieuSelector').then((m) => ({ default: m.LieuSelector })));
 
 const LieuxDeOeuvre: React.FC<{ oeuvreId: number }> = ({ oeuvreId }) => {
   const { t, i18n } = useTranslation();
@@ -86,7 +89,9 @@ const LieuxDeOeuvre: React.FC<{ oeuvreId: number }> = ({ oeuvreId }) => {
         {ajout && (
           <div className="space-y-3 rounded-lg border p-3">
             <p className="text-sm text-muted-foreground">{t('lieuOeuvres.relierAide', 'Choisissez un lieu existant que cette œuvre concerne : elle apparaîtra sur sa fiche.')}</p>
-            <LieuSelector value={idLieu} onChange={(id) => setIdLieu(id)} />
+            <Suspense fallback={<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />}>
+              <LieuSelector value={idLieu} onChange={(id) => setIdLieu(id)} />
+            </Suspense>
             <div className="flex gap-2">
               <Button type="button" onClick={relier} disabled={!idLieu || enCours}>
                 {enCours && <Loader2 className="h-4 w-4 me-2 animate-spin" aria-hidden="true" />}{t('lieuOeuvres.confirmer', 'Relier')}

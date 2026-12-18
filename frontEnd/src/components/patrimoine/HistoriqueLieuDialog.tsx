@@ -116,7 +116,7 @@ const HistoriqueLieuDialog: React.FC<Props> = ({ lieuId, onRestaure }) => {
             {t('patrimoine.historique.bouton', 'Historique')}
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
+        <DialogContent className="sm:max-w-3xl max-h-[90dvh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{t('patrimoine.historique.titre', 'Historique des modifications')}</DialogTitle>
             <DialogDescription>

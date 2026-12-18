@@ -55,8 +55,9 @@ const Header = () => {
   // Menu mobile : le focus entre dans le menu à l'ouverture
   useEffect(() => {
     if (isMenuOpen) {
-      // Premier élément du menu, champ de recherche compris
-      mobileMenuRef.current?.querySelector<HTMLElement>('input, a[href], button')?.focus();
+      // Premier lien du menu, pas le champ de recherche : sur téléphone, le clavier s'ouvrait à chaque
+      // ouverture du menu et en cachait la moitié (analyse 2026-12-18)
+      mobileMenuRef.current?.querySelector<HTMLElement>('a[href], button')?.focus();
     }
   }, [isMenuOpen]);
 

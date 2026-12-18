@@ -157,7 +157,7 @@ export const VisionneuseMedias: React.FC<VisionneuseProps> = ({ medias, currentI
   return (
     <Dialog open={isOpen} onOpenChange={(ouvert) => { if (!ouvert) onClose(); }}>
       <DialogContent
-        className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-0"
+        className="max-w-[95vw] max-h-[95dvh] p-0 bg-black/95 border-0"
         onKeyDown={clavier}
         onTouchStart={(e) => { toucher.current = e.touches[0]?.clientX ?? null; }}
         onTouchEnd={(e) => finToucher(e.changedTouches[0]?.clientX ?? 0)}

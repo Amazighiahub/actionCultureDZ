@@ -98,7 +98,7 @@ const FusionOrganisationDialog: React.FC<{
 
   return (
     <Dialog open={!!garde} onOpenChange={(ouvert) => { if (!ouvert) onClose(); }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Merge className="h-5 w-5" />
             {t('admin.organisations.fusion.titre', { nom: garde ? nom(garde) : '', defaultValue: 'Regrouper dans « {{nom}} »' })}

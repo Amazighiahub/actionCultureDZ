@@ -477,7 +477,7 @@ const GestionEvenement: React.FC<GestionEvenementProps> = ({
                   {t('programme.add', 'Ajouter une activité')}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[90vh] overflow-y-auto [&>*]:min-w-0">
+              <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[90dvh] overflow-y-auto [&>*]:min-w-0">
                 <DialogHeader>
                   <DialogTitle>
                     {editingProgramme
@@ -626,7 +626,7 @@ const GestionEvenement: React.FC<GestionEvenementProps> = ({
             </div>
           )}
           <Dialog open={!!programmePhotos} onOpenChange={(o) => { if (!o) setProgrammePhotos(null); }}>
-            <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+            <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle dir="auto">{programmePhotos ? td(programmePhotos.titre) : ''}</DialogTitle>
                 <DialogDescription>

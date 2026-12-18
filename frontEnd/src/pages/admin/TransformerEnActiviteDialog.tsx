@@ -92,7 +92,7 @@ const TransformerEnActiviteDialog: React.FC<{
 
   return (
     <Dialog open={!!source} onOpenChange={(ouvert) => { if (!ouvert && !envoi) onClose(); }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><ListPlus className="h-5 w-5" />
             {t('admin.events.transformer.titre', 'Transformer en activité')}

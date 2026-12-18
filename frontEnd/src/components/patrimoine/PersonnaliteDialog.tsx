@@ -56,7 +56,7 @@ const PersonnaliteDialog: React.FC<Props> = ({ lien, lang, onClose, onModifiee }
   return (
     <>
       <Dialog open={!ficheOuverte} onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-center gap-4">
               {inv.photo_url

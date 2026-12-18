@@ -1590,7 +1590,7 @@ const AjouterEvenement = () => {
 
       {/* Dialog de création d'organisation */}
       <Dialog open={showOrgDialog} onOpenChange={setShowOrgDialog}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
+        <DialogContent className="sm:max-w-lg max-h-[90dvh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Building2 className="h-5 w-5" />

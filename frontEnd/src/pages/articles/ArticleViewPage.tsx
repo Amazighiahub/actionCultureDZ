@@ -541,7 +541,7 @@ const ArticleViewPage: React.FC = () => {
       case 'image':
         return block.media ?
         <figure key={cle} className={`mag-figure ${classeFigure(block.metadata?.layout)}`}>
-            <img src={getAssetUrl(block.media.url)} alt={block.metadata?.caption || ''} loading="lazy" decoding="async" />
+            <img src={getAssetUrl(block.media.url, { width: 1200 })} alt={block.metadata?.caption || ''} loading="lazy" decoding="async" />
             {block.metadata?.caption && <figcaption dir="auto">{block.metadata.caption}</figcaption>}
           </figure> :
         null;
@@ -765,7 +765,7 @@ const ArticleViewPage: React.FC = () => {
       {/* Photo d'ouverture */}
       {blocOuverture?.media &&
       <figure className="mag-hero">
-          <img src={getAssetUrl(blocOuverture.media.url)} alt={blocOuverture.metadata?.caption || ''} />
+          <img src={getAssetUrl(blocOuverture.media.url, { width: 1600 })} alt={blocOuverture.metadata?.caption || ''} />
           {blocOuverture.metadata?.caption && <figcaption dir="auto">{blocOuverture.metadata.caption}</figcaption>}
         </figure>
       }

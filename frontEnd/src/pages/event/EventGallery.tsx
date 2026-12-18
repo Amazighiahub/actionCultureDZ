@@ -187,7 +187,7 @@ const EventGallery: React.FC<EventGalleryProps> = ({ medias, programs = [] }) =>
               >
                 <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0">
                   {media.type_media === 'image' || media.type_media === 'video' ? (
-                    <LazyImage
+                    <LazyImage maxWidth={160}
                       src={media.type_media === 'video'
                         ? (media.thumbnail_url || '/images/video-placeholder.svg')
                         : (media.url || media.thumbnail_url || '/images/placeholder-media.svg')}

@@ -270,14 +270,8 @@ html[lang="ar-DZ"] .number {
      Accessibilité
      =================================== */
 
-/* Focus styles adaptés à la direction */
-html[dir="rtl"] :focus {
-    box-shadow: -2px 0 0 2px rgba(59, 130, 246, 0.5);
-}
-
-html[dir="ltr"] :focus {
-    box-shadow: 2px 0 0 2px rgba(59, 130, 246, 0.5);
-}
+/* Pas de règle :focus ici (analyse 2026-12-18) : l'ancienne ombre bleue pâle, décalée et plus prioritaire,
+   remplaçait l'anneau de focus du site (focus-visible:ring) et s'affichait aussi au clic. */
 
 /* Skip links */
 html[dir="rtl"] .skip-link {

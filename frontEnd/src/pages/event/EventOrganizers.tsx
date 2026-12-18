@@ -94,7 +94,7 @@ const OrganizerCard: React.FC<OrganizerCardProps> = ({ organizer, variant = 'def
   if (variant === 'compact') {
     return (
       <div className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
-        <LazyImage
+        <LazyImage maxWidth={160}
           src={imageUrl}
           alt={displayName}
           className="w-10 h-10 rounded-full"
@@ -122,7 +122,7 @@ const OrganizerCard: React.FC<OrganizerCardProps> = ({ organizer, variant = 'def
             {organizer.type === 'organisation' ? (
               <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
                 {organizer.logo_url ? (
-                  <LazyImage
+                  <LazyImage maxWidth={160}
                     src={organizer.logo_url}
                     alt={displayName}
                     className="w-full h-full object-contain rounded-lg"
@@ -133,7 +133,7 @@ const OrganizerCard: React.FC<OrganizerCardProps> = ({ organizer, variant = 'def
                 )}
               </div>
             ) : (
-              <LazyImage
+              <LazyImage maxWidth={160}
                 src={imageUrl}
                 alt={displayName}
                 className="w-16 h-16 rounded-full"

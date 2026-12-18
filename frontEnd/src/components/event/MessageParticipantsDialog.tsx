@@ -209,7 +209,7 @@ const MessageParticipantsDialog: React.FC<Props> = ({ evenementId, ouvert, onFer
 
   return (
     <Dialog open={ouvert} onOpenChange={(o) => { if (!o) fermer(); }}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Mail className="h-5 w-5" aria-hidden="true" />

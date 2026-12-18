@@ -393,7 +393,7 @@ const EditeurFormulaireInscription: React.FC<Props> = ({ valeur, onChange, formu
       {erreur && <p role="alert" className="text-sm text-destructive">{erreur}</p>}
 
       <Dialog open={apercu} onOpenChange={setApercu}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('events.formulaire.apercuTitre', 'Aperçu du formulaire')}</DialogTitle>
             <DialogDescription>{t('events.formulaire.apercuDesc', 'Ce que voit une personne qui s’inscrit. Rien n’est envoyé.')}</DialogDescription>

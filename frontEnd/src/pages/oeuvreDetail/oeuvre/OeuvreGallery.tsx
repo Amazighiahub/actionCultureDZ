@@ -128,7 +128,7 @@ const OeuvreGallery: React.FC<OeuvreGalleryProps> = ({ medias }) => {
               >
                 <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0">
                   {media.type_media === 'image' ? (
-                    <LazyImage src={getAssetUrl(media.url)} alt={titreMedia(media.titre) || t('gallery.media', 'Média')} className="w-full h-full object-cover" />
+                    <LazyImage maxWidth={160} src={getAssetUrl(media.url)} alt={titreMedia(media.titre) || t('gallery.media', 'Média')} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-muted">
                       <Icon className="h-6 w-6 text-muted-foreground" />

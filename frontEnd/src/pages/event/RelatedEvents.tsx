@@ -52,7 +52,7 @@ const EventMiniCard: React.FC<EventMiniCardProps> = ({ event }) => {
         <div className="flex">
           {/* Image */}
           <div className="relative w-24 h-24 flex-shrink-0">
-            <LazyImage
+            <LazyImage maxWidth={200}
               containerClassName="h-full"
               src={event.image_url || '/images/placeholder-event.svg'}
               alt={td(event.nom_evenement)}
@@ -124,7 +124,7 @@ const EventFeatureCard: React.FC<EventFeatureCardProps> = ({ event }) => {
       <Card className="overflow-hidden hover:shadow-lg transition-all cursor-pointer group">
         {/* Image */}
         <div className="relative h-40 overflow-hidden">
-          <LazyImage
+          <LazyImage maxWidth={640}
             containerClassName="h-full"
             src={event.image_url || '/images/placeholder-event.svg'}
             alt={td(event.nom_evenement)}

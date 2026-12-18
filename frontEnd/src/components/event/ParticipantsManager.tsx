@@ -949,7 +949,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
 
       {/* Dialog profil participant */}
       <Dialog open={profilDialogOpen} onOpenChange={setProfilDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <User className="h-5 w-5" />
@@ -1161,7 +1161,7 @@ const ParticipantsManager: React.FC<ParticipantsManagerProps> = ({
 
       {/* Dialog détails œuvre */}
       <Dialog open={oeuvreDialogOpen} onOpenChange={setOeuvreDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Palette className="h-5 w-5" />

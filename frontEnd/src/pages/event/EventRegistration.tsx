@@ -745,7 +745,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                 {t('event.registration.register', 'S\'inscrire')}
               </Button>
             </DialogTrigger>
-            <DialogContent className={cn((formulaire || inscriptionDirecte) && 'sm:max-w-2xl max-h-[90vh] overflow-y-auto')}>
+            <DialogContent className={cn((formulaire || inscriptionDirecte) && 'sm:max-w-2xl max-h-[90dvh] overflow-y-auto')}>
               <DialogHeader>
                 <DialogTitle>
                   {t('event.registration.dialogTitle', 'Inscription à l\'événement')}

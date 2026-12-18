@@ -346,7 +346,7 @@ const ArtisanatDetail: React.FC = () => {
                       )}
                     >
                       <img loading="lazy" decoding="async"
-                        src={getAssetUrl(media.thumbnail_url || media.url)}
+                        src={getAssetUrl(media.thumbnail_url || media.url, { width: 160 })}
                         alt={td(Oeuvre?.titre || '') + ` — photo ${index + 1}`}
                         className="w-full h-full object-cover"
                         onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}

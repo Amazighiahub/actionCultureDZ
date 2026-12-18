@@ -206,7 +206,7 @@ const IntervenantModal: React.FC<IntervenantModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(ouvert) => { if (!ouvert) fermer(); }}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("modals_intervenantmodal.ajouter_intervenant")}</DialogTitle>
           <DialogDescription>{t("modals_intervenantmodal.crez_nouvel_intervenant")}

@@ -131,7 +131,7 @@ const ImportReleveDialog: React.FC<ImportReleveDialogProps> = ({ open, onOpenCha
 
   return (
     <Dialog open={open} onOpenChange={(o) => !enCours && onOpenChange(o)}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-primary" />

@@ -285,7 +285,7 @@ const ImagesReseaux: React.FC<Props> = ({ open, onOpenChange, contenu, lien, res
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[95vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[95dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('share.images.titre', 'Image pour les réseaux')}</DialogTitle>
           <DialogDescription>

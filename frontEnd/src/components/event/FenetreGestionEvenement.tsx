@@ -59,7 +59,7 @@ const FenetreGestionEvenement: React.FC<{ evenement: EvenementAGerer | null; onC
 
   return (
     <Dialog open={evenement !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-4xl max-h-[90vh] overflow-y-auto [&>*]:min-w-0" aria-describedby={undefined}>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-4xl max-h-[90dvh] overflow-y-auto [&>*]:min-w-0" aria-describedby={undefined}>
         <DialogTitle className="sr-only">
           {t('gestion.title', "Gestion de l'événement")}{evenement?.nom ? ` – ${evenement.nom}` : ''}
         </DialogTitle>

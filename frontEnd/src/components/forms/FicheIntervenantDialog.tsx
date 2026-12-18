@@ -185,7 +185,7 @@ const FicheIntervenantDialog: React.FC<Props> = ({ idIntervenant, creation, onCr
 
   return (
     <Dialog open={idIntervenant !== null || !!creation} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{titre || t('programme.speakerCard.title', 'Fiche de l’intervenant')}</DialogTitle>
           <DialogDescription>

@@ -59,7 +59,7 @@ const EventParticipants: React.FC<EventParticipantsProps> = ({ participants, tot
                   key={user.id_user}
                   className="flex flex-col items-center gap-2 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors"
                 >
-                  <LazyImage
+                  <LazyImage maxWidth={160}
                     src={user.photo_url || '/images/default-avatar.svg'}
                     alt={`${td(user.prenom)} ${td(user.nom)}`}
                     className="w-14 h-14 rounded-full"
