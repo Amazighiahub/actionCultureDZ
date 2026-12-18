@@ -8,7 +8,8 @@ const { publicHttpCache, invalidateCache } = require('../middlewares/cacheMiddle
 const { param, body } = require('express-validator');
 const evenementController = require('../controllers/evenementController');
 const { handleValidationErrors, validateId, validatePagination, validateEventCreation, validateStringLengths } = require('../middlewares/validationMiddleware');
-const { createContentLimiter, importLimiter, pdfLimiter, mediasLimiter, messagesParticipantsLimiter, invitationsLimiter } = require('../middlewares/rateLimitMiddleware');
+const { createContentLimiter, importLimiter, pdfLimiter, mediasLimiter, messagesParticipantsLimiter, invitationsLimiter, endpointLimiters } = require('../middlewares/rateLimitMiddleware');
+const { verifierTurnstile } = require('../middlewares/turnstile');
 const asyncHandler = require('../utils/asyncHandler');
 const uploadService = require('../services/upload/receptionFichiers');
 const { uploadClasseurXlsx } = require('../middlewares/uploadClasseur');
@@ -110,6 +111,25 @@ const initEvenementRoutes = (models, authMiddleware) => {
 
   // Inscription
   router.post('/:id/register', authenticate, requireVerifiedEmail, validateId(), asyncHandler((req, res) => evenementController.register(req, res)));
+  // Inscription sans être connecté (2026-12-16) : compte créé avec l'inscription, confirmée par un e-mail.
+  // Comptée comme une création de compte (30 par heure et par adresse), anti-robots après la validation
+  router.post('/:id/inscription-directe',
+    endpointLimiters.register,
+    validateId(),
+    validateStringLengths,
+    [
+      body('prenom').isString().trim().isLength({ min: 2, max: 100 }).withMessage(msg('validation.prenom2')),
+      body('nom').isString().trim().isLength({ min: 2, max: 100 }).withMessage(msg('validation.nom2')),
+      body('email').isString().withMessage(msg('auth.invalidEmail')).bail().trim().isEmail().withMessage(msg('auth.invalidEmail')).isLength({ max: 254 }),
+      body('telephone').optional({ values: 'falsy' }).isString().trim().matches(/^\+?[\d\s().-]{6,20}$/).withMessage(msg('validation.telephoneInvalide')),
+      body('accepte_conditions').custom(v => v === true || v === 'true').withMessage(msg('validation.conditionsRequises')),
+      body('reponses').optional({ nullable: true }).isObject(),
+      body('nombre_personnes').optional({ nullable: true }).isInt({ min: 1, max: 50 }),
+      body('commentaire').optional({ nullable: true }).isString().isLength({ max: 2000 }),
+    ],
+    handleValidationErrors,
+    verifierTurnstile('inscription_evenement'),
+    asyncHandler((req, res) => evenementController.inscriptionDirecte(req, res)));
   router.delete('/:id/register', authenticate, requireVerifiedEmail, validateId(), asyncHandler((req, res) => evenementController.unregister(req, res)));
 
   // Oeuvres dans un événement

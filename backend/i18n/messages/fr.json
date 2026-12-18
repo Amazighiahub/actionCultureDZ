@@ -146,6 +146,7 @@
     "published": "Événement publié",
     "cancelled": "Événement annulé",
     "registered": "Inscription enregistrée : l’organisateur va la confirmer",
+    "inscriptionDirecte": "Vérifiez votre boîte e-mail : cliquez sur « Confirmer mon inscription » dans le message que nous venons d’envoyer.",
     "unregistered": "Désinscription effectuée"
   },
   "patrimoine": {

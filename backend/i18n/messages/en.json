@@ -146,6 +146,7 @@
     "published": "Event published",
     "cancelled": "Event cancelled",
     "registered": "Registration received: the organiser will confirm it",
+    "inscriptionDirecte": "Check your inbox: click “Confirm my registration” in the message we have just sent.",
     "unregistered": "Unregistration completed"
   },
   "patrimoine": {

@@ -334,6 +334,47 @@ class EmailService {
   }
 
   /**
+   * Inscription faite depuis la page de l'événement sans être connecté (2026-12-16). `lien` : adresse
+   * « choisir mon mot de passe » (compte créé pour elle, ou jamais activé) ; un seul clic confirme alors
+   * l'adresse, ouvre le compte et l'inscription. Sans `lien` (compte déjà actif) : se connecter et confirmer.
+   * Type « verification » : au plus 5 par jour et par adresse, une personne ne peut pas en inonder une autre.
+   */
+  async sendInscriptionDirecte(user, evenement, { lien = null } = {}) {
+    try {
+      const pageEvenement = `${process.env.FRONTEND_URL}/evenements/${evenement?.id_evenement}`;
+      const nomEvenement = this._texte(evenement?.nom_evenement) || "l'événement";
+      const esc = (v) => this._escapeHtml(v);
+      const bouton = (href, texte) => `<p style="text-align: center; margin: 28px 0;">
+            <a href="${encodeURI(href)}" style="background-color: #3A4224; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold;">${texte}</a>
+          </p>`;
+      const corps = lien
+        ? `<p>Pour terminer votre inscription à <b>${esc(nomEvenement)}</b>, choisissez le mot de passe de votre compte <b>Tala DZ</b>, la plateforme de la culture algérienne.
+          Ce seul clic confirme votre adresse, ouvre votre compte et confirme votre inscription.</p>
+          ${bouton(lien, 'Confirmer mon inscription')}
+          <p>Vous acceptez ainsi les <a href="${encodeURI(process.env.FRONTEND_URL + '/a-propos#conditions')}">conditions d'utilisation</a> de Tala DZ.
+          Ce mot de passe vous servira à vous connecter à taladz.com avec votre adresse <b>${esc(user.email)}</b> : ce n'est pas celui de votre boîte e-mail.</p>
+          <p style="font-size: 14px; color: #6b6a63;">Ce lien est personnel et valable 8 jours. Sans clic, la demande est effacée, et le compte aussi s'il n'a jamais servi.</p>`
+        : `<p>Une inscription à <b>${esc(nomEvenement)}</b> a été demandée avec votre adresse sur <b>Tala DZ</b>.
+          Vous avez déjà un compte : connectez-vous, puis confirmez votre inscription sur la page de l'événement.</p>
+          ${bouton(pageEvenement, 'Confirmer mon inscription')}
+          <p>Mot de passe oublié ? Utilisez « Mot de passe oublié » sur la page de connexion.</p>
+          <p style="font-size: 14px; color: #6b6a63;">Sans confirmation de votre part, vous n'êtes pas inscrit(e) ; la demande est effacée après 8 jours.</p>`;
+      const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2b2a26;">
+          <h2 style="color: #3A4224;">Confirmez votre inscription</h2>
+          <p>Bonjour ${esc(this._prenom(user))},</p>
+          ${corps}
+          <p style="font-size: 14px; color: #6b6a63;">Vous n'êtes pas à l'origine de cette demande ? Ignorez ce message : rien ne sera fait.</p>
+          <p>L'équipe Tala DZ</p>
+        </div>`;
+      return await this.sendEmail(user.email, `Confirmez votre inscription : ${this._sanitizeSubject(nomEvenement) || 'Tala DZ'}`, html, null, null, { type: 'verification' });
+    } catch (error) {
+      logger.error('Erreur dans sendInscriptionDirecte:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
    * Inscription reçue : la personne sait que c'est enregistré et que l'organisateur va confirmer
    * (le message « confirmée » n'arrive qu'à la confirmation, par notifierValidationProfessionnel)
    */

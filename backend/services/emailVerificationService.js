@@ -324,6 +324,17 @@ class EmailVerificationService {
 
     await emailService.sendPasswordChangedEmail(result.user);
 
+    // Lien « Confirmer mon inscription » d'une inscription faite sans compte depuis la page d'un événement
+    // (2026-12-16) : ce même clic confirme l'inscription, avec les réponses déjà données
+    const idEvenement = result.verification?.metadata?.inscription_evenement;
+    if (idEvenement) {
+      let evenementService = null;
+      try { evenementService = require('./serviceContainer').evenementService; } catch { evenementService = null; }
+      const { terminerApresMotDePasse } = require('./evenement/inscriptionDirecte');
+      const inscription = await terminerApresMotDePasse(evenementService, idEvenement, result.user.id_user);
+      return { email: result.user.email, inscription };
+    }
+
     return { email: result.user.email };
   }
 

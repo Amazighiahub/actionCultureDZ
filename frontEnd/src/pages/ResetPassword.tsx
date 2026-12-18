@@ -38,6 +38,8 @@ const ResetPassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  // Lien « Confirmer mon inscription » (inscription faite sans compte depuis la page d'un événement)
+  const [inscription, setInscription] = useState<{ id_evenement: number; inscrit: boolean } | null>(null);
   const [error, setError] = useState('');
   const [lienInvalide, setLienInvalide] = useState(false);
   const [errors, setErrors] = useState<{ password?: string; confirmPassword?: string }>({});
@@ -142,6 +144,12 @@ const ResetPassword = () => {
 
       if (response.success) {
         setSuccess(true);
+        const faite = (response.data as { inscription?: { id_evenement: number; inscrit: boolean } } | undefined)?.inscription;
+        // Inscription à un événement : pas de départ automatique, la personne lit où en est son inscription
+        if (faite?.id_evenement) {
+          setInscription(faite);
+          return;
+        }
         toast({
           title: t('auth.resetPassword.successTitle'),
           description: t('auth.resetPassword.successDescription'),
@@ -207,15 +215,27 @@ const ResetPassword = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Alert className="border-primary/20 bg-primary/10">
-                  <AlertDescription className="text-primary">
-                    {t('auth.resetPassword.redirecting')}
-                  </AlertDescription>
-                </Alert>
+                {inscription ? (
+                  <Alert className="border-primary/20 bg-primary/10" role="status">
+                    <AlertDescription className="text-primary">
+                      {inscription.inscrit
+                        ? t('auth.resetPassword.inscriptionFaite', 'Votre compte Tala DZ est ouvert et votre inscription est enregistrée. Connectez-vous avec votre adresse e-mail et ce mot de passe pour la retrouver.')
+                        : t('auth.resetPassword.inscriptionAFinir', 'Votre compte Tala DZ est ouvert. Connectez-vous, puis confirmez votre inscription sur la page de l’événement.')}
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <Alert className="border-primary/20 bg-primary/10">
+                    <AlertDescription className="text-primary">
+                      {t('auth.resetPassword.redirecting')}
+                    </AlertDescription>
+                  </Alert>
+                )}
 
                 <div className="text-center">
-                  <Button  asChild><Link to="/auth">
-                      {t('auth.resetPassword.goToLogin')}
+                  <Button  asChild><Link to={inscription ? `/auth?redirect=${encodeURIComponent(`/evenements/${inscription.id_evenement}`)}` : '/auth'}>
+                      {inscription
+                        ? t('auth.resetPassword.voirInscription', 'Me connecter et voir l’événement')
+                        : t('auth.resetPassword.goToLogin')}
                     </Link></Button>
                 </div>
               </CardContent>

@@ -301,6 +301,22 @@ class ServiceContainer {
     return this._services.get('importInscriptions');
   }
 
+  /** Inscription à un événement sans être connecté : compte créé, confirmée par un e-mail (2026-12-16) */
+  get inscriptionDirecteService() {
+    this._checkInitialized();
+
+    if (!this._services.has('inscriptionDirecte')) {
+      const { InscriptionDirecte } = require('./evenement/inscriptionDirecte');
+      this._services.set('inscriptionDirecte', new InscriptionDirecte(this._models, {
+        evenementService: this.evenementService,
+        emailService: this.emailService,
+        logger: require('../utils/logger')
+      }));
+    }
+
+    return this._services.get('inscriptionDirecte');
+  }
+
   get messagesParticipantsService() {
     this._checkInitialized();
 

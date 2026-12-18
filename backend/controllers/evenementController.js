@@ -231,6 +231,20 @@ class EvenementController extends BaseController {
     }
   }
 
+  /** Inscription sans être connecté : réponse identique que l'adresse ait un compte ou non (202) */
+  async inscriptionDirecte(req, res) {
+    try {
+      const { prenom, nom, email, telephone, nombre_personnes, commentaire, reponses } = req.body || {};
+      const { paysConnexion } = require('../utils/paysConnexion');
+      const data = await container.inscriptionDirecteService.demander(parseInt(req.params.id), {
+        prenom, nom, email, telephone, nombre_personnes, commentaire, reponses, connexion: paysConnexion(req.ip)
+      });
+      res.status(202).json({ success: true, message: req.t('event.inscriptionDirecte'), data });
+    } catch (error) {
+      this._handleError(res, error);
+    }
+  }
+
   async unregister(req, res) {
     try {
       await this.evenementService.unregisterParticipant(

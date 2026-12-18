@@ -55,7 +55,7 @@ async function interrogerCloudflare(secret, jeton, ip) {
 }
 
 /**
- * @param {string} action - nom du formulaire, identique à celui donné au widget (inscription, mot_de_passe, contact, newsletter)
+ * @param {string} action - nom du formulaire, identique à celui donné au widget (inscription, inscription_evenement, mot_de_passe, contact, newsletter)
  */
 function verifierTurnstile(action) {
   return async (req, res, next) => {

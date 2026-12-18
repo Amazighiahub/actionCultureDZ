@@ -53,6 +53,12 @@ import { messageErreurServeur } from '@/utils/erreurServeur';
 import { SaisieConserveeAvis, useSaisieConservee } from '@/hooks/useSaisieConservee';
 import FormulaireInscription from '@/components/event/FormulaireInscription';
 import {
+  AccordConditions, COORDONNEES_VIDES, CoordonneesInscription, erreursCoordonnees, idCoordonnee,
+  type Coordonnees, type ErreursCoordonnees
+} from '@/components/event/CoordonneesInscription';
+import AntiRobot, { estRefusAntiRobot, useAntiRobot } from '@/components/shared/AntiRobot';
+import { evenementService } from '@/services/evenement.service';
+import {
   configInscriptionValide,
   listerChamps,
   reponsesAEnvoyer,
@@ -136,6 +142,13 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
   const [oeuvresLoading, setOeuvresLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+
+  // Inscription sans être connecté (2026-12-16) : coordonnées, accord, anti-robots ; adresse où l'e-mail est parti
+  const [coordonnees, setCoordonnees] = useState<Coordonnees>(COORDONNEES_VIDES);
+  const [accepte, setAccepte] = useState(false);
+  const [erreursVisiteur, setErreursVisiteur] = useState<ErreursCoordonnees>({});
+  const [envoyeA, setEnvoyeA] = useState<string | null>(null);
+  const antiRobot = useAntiRobot();
 
   // Formulaire propre au type d'événement (ex. Chantier-école) — sinon formulaire de base
   const configType = event.TypeEvenement?.config_inscription;
@@ -326,8 +339,65 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
   // Déterminer si l'inscription est possible
   const canRegister = !isEventFull && !isRegistrationClosed && !isEventPast && !isRegistered && !annuleOuReporte && !inscriptionsSuspendues;
 
+  // Sans compte : inscription directe, sauf s'il faut choisir ses œuvres (il faut alors être connecté)
+  const typeSoumissions = event.TypeEvenement as TypeEvenementSoumissions | undefined;
+  const oeuvresObligatoires = !!typeSoumissions?.accepte_soumissions && !!typeSoumissions?.config_soumission?.requis;
+  const inscriptionDirecte = !isAuthenticated && canRegister && !oeuvresObligatoires;
+
+  // Réponses communes aux deux inscriptions (compte ou sans compte)
+  const reponsesAEnvoyerDuFormulaire = () => ({
+    ...(formulaireRemplaceBase ? {} : {
+      nombre_personnes: nombrePersonnes || 1,
+      commentaire: commentaire.trim() || undefined
+    }),
+    reponses: formulaire ? reponsesAEnvoyer(formulaire, reponses) : undefined
+  });
+
+  /** Sans compte : compte créé avec l'inscription, un e-mail « Confirmer mon inscription » */
+  const envoyerInscriptionDirecte = async () => {
+    if (!antiRobot.pretAEnvoyer()) return;
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      const reponse = await evenementService.inscriptionDirecte(event.id_evenement, {
+        ...reponsesAEnvoyerDuFormulaire(),
+        prenom: coordonnees.prenom.trim(),
+        nom: coordonnees.nom.trim(),
+        email: coordonnees.email.trim(),
+        telephone: coordonnees.telephone.trim() || undefined,
+        accepte_conditions: true,
+        turnstile_token: antiRobot.lireJeton() || undefined,
+      });
+      if (reponse.success) {
+        oublier();
+        setEnvoyeA(reponse.data?.email || coordonnees.email.trim());
+      } else {
+        setSubmitError(messageErreurServeur(reponse, t('event.registration.error', 'Une erreur est survenue lors de l\'inscription')));
+      }
+    } catch (err) {
+      setSubmitError(messageErreurServeur(err, t('event.registration.error', 'Une erreur est survenue lors de l\'inscription')));
+      if (estRefusAntiRobot(err)) antiRobot.setJeton(null);
+    } finally {
+      // Un jeton anti-robots ne sert qu'une fois
+      antiRobot.reinitialiser();
+      setIsSubmitting(false);
+    }
+  };
+
   // Soumettre l'inscription
   const handleSubmit = async () => {
+    // Sans compte : coordonnées et accord d'abord (en haut de la fenêtre)
+    if (!isAuthenticated) {
+      const erreurs = erreursCoordonnees(coordonnees, accepte);
+      setErreursVisiteur(erreurs);
+      const premiere = Object.keys(erreurs)[0] as keyof ErreursCoordonnees | undefined;
+      if (premiere) {
+        setSubmitError(t('event.registration.form.incomplete', 'Certaines réponses sont manquantes ou invalides.'));
+        document.getElementById(idCoordonnee(premiere))?.focus();
+        return;
+      }
+    }
+
     // Vérifier si des œuvres sont requises
     if (inscriptionConfig?.accepte_soumissions &&
         inscriptionConfig?.config_soumission?.requis &&
@@ -348,16 +418,17 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
       }
     }
 
+    if (!isAuthenticated) {
+      await envoyerInscriptionDirecte();
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
     try {
       const resultat = await onRegister({
-        ...(formulaireRemplaceBase ? {} : {
-          nombre_personnes: nombrePersonnes || 1,
-          commentaire: commentaire.trim() || undefined
-        }),
+        ...reponsesAEnvoyerDuFormulaire(),
         oeuvres: selectedOeuvres.length > 0 ? selectedOeuvres : undefined,
-        reponses: formulaire ? reponsesAEnvoyer(formulaire, reponses) : undefined
       });
 
       if (resultat.ok) {
@@ -548,7 +619,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3">
-        {!isAuthenticated ? (
+        {!isAuthenticated && !inscriptionDirecte ? (
           <>
             {/* Message pour visiteurs non connectés */}
             <div className="w-full p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-center">
@@ -593,7 +664,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                 {t('event.registration.invitationTitle', 'Confirmez votre inscription')}
               </p>
               <p className="text-sm text-yellow-700 dark:text-yellow-400 mt-1">
-                {t('event.registration.invitationDesc', 'L’organisateur a transmis votre demande d’inscription. Vous n’êtes inscrit(e) que si vous la confirmez.')}
+                {t('event.registration.invitationDesc', 'Une inscription à cet événement a été demandée avec votre adresse. Vous n’êtes inscrit(e) que si vous la confirmez.')}
               </p>
             </div>
             <Button
@@ -662,6 +733,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
             </Button>
           </>
         ) : canRegister ? (
+          <>
           <Dialog open={isDialogOpen} onOpenChange={(ouvert) => {
             // À l'ouverture, l'ancien message d'échec est effacé
             if (ouvert) setSubmitError(null);
@@ -673,7 +745,7 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                 {t('event.registration.register', 'S\'inscrire')}
               </Button>
             </DialogTrigger>
-            <DialogContent className={cn(formulaire && 'sm:max-w-2xl max-h-[90vh] overflow-y-auto')}>
+            <DialogContent className={cn((formulaire || inscriptionDirecte) && 'sm:max-w-2xl max-h-[90vh] overflow-y-auto')}>
               <DialogHeader>
                 <DialogTitle>
                   {t('event.registration.dialogTitle', 'Inscription à l\'événement')}
@@ -683,7 +755,36 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                 </DialogDescription>
               </DialogHeader>
 
+              {envoyeA ? (
+                // Sans compte : demande reçue, l'e-mail de confirmation est parti
+                <div className="space-y-4 py-4 text-center" role="status">
+                  <Mail className="h-10 w-10 text-primary mx-auto" aria-hidden="true" />
+                  <p className="font-semibold">{t('event.registration.direct.envoyeTitre', 'Vérifiez votre boîte e-mail')}</p>
+                  <p className="text-sm">
+                    {t('event.registration.direct.envoyeTexte', 'Nous avons envoyé un message à {{email}}. Cliquez sur « Confirmer mon inscription » dans ce message pour terminer : votre inscription et votre compte Tala DZ seront alors confirmés.', { email: envoyeA })}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('event.registration.direct.envoyeAide', 'Rien reçu après quelques minutes ? Regardez dans les courriers indésirables (spam). Le lien est valable 8 jours.')}
+                  </p>
+                  <DialogFooter>
+                    <Button onClick={() => setIsDialogOpen(false)}>{t('common.close', 'Fermer')}</Button>
+                  </DialogFooter>
+                </div>
+              ) : (<>
               <div className="space-y-4 py-4">
+                {/* Sans compte : qui s'inscrit (le compte Tala DZ est créé avec l'inscription) */}
+                {inscriptionDirecte && (
+                  <CoordonneesInscription
+                    valeur={coordonnees}
+                    onChange={(v) => {
+                      setCoordonnees(v);
+                      setErreursVisiteur(prev => (Object.keys(prev).length ? erreursCoordonnees(v, accepte) : prev));
+                    }}
+                    erreurs={erreursVisiteur}
+                    retour={`/evenements/${event.id_evenement}`}
+                  />
+                )}
+
                 {/* Questions du type d'événement */}
                 {formulaire && (
                   <FormulaireInscription
@@ -952,6 +1053,25 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                 </div>
               </div>
 
+              {/* Sans compte : accord aux conditions et contrôle anti-robots, juste avant l'envoi */}
+              {inscriptionDirecte && (
+                <div className="space-y-3">
+                  <AccordConditions
+                    accepte={accepte}
+                    onChange={(v) => {
+                      setAccepte(v);
+                      setErreursVisiteur(prev => {
+                        if (!prev.accepte) return prev;
+                        const { accepte: _corrigee, ...reste } = prev;
+                        return reste;
+                      });
+                    }}
+                    erreur={!!erreursVisiteur.accepte}
+                  />
+                  <AntiRobot ref={antiRobot.ref} action="inscription_evenement" onJeton={antiRobot.setJeton} attente={antiRobot.attente} />
+                </div>
+              )}
+
               <SaisieConserveeAvis visible={restauree} />
               {submitError && (
                 <div className="w-full p-3 bg-destructive/10 rounded-lg text-sm text-destructive" role="alert">
@@ -972,13 +1092,26 @@ const EventRegistration: React.FC<EventRegistrationProps> = ({
                   ) : (
                     <>
                       <CheckCircle className="h-4 w-4 me-2" />
-                      {t('event.registration.confirm', 'Confirmer l\'inscription')}
+                      {inscriptionDirecte
+                        ? t('event.registration.direct.envoyer', 'Envoyer mon inscription')
+                        : t('event.registration.confirm', 'Confirmer l\'inscription')}
                     </>
                   )}
                 </Button>
               </DialogFooter>
+              </>)}
             </DialogContent>
           </Dialog>
+          {/* Sans compte : favoris gardés à côté de l'inscription */}
+          {inscriptionDirecte && onToggleFavorite && (
+            <Button variant="favorite" data-active={isFavorite} className="w-full" onClick={onToggleFavorite}>
+              <Heart className={cn('h-4 w-4 me-2', isFavorite && 'fill-current')} />
+              {isFavorite
+                ? t('event.registration.removeFromFavorites', 'Retirer des favoris')
+                : t('event.registration.addToFavorites', 'Ajouter aux favoris')}
+            </Button>
+          )}
+          </>
         ) : (
           <Button disabled className="w-full">
             {t('event.registration.unavailable', 'Inscription non disponible')}

@@ -510,7 +510,8 @@
     "Votre demande n’a pas été acceptée. Votre compte visiteur reste actif. Raison : {t1}": "Your request was not accepted. Your visitor account remains active. Reason: {t1}",
     "Ce livre est déjà sur Tala DZ : « {t1} » (même ISBN).": "This book is already on Tala DZ: “{t1}” (same ISBN).",
     "Le formulaire d’inscription a {n1} parties au plus": "The registration form has at most {n1} sections",
-    "Le formulaire d’inscription a {n1} questions au plus": "The registration form has at most {n1} questions"
+    "Le formulaire d’inscription a {n1} questions au plus": "The registration form has at most {n1} questions",
+    "Il reste {n1} place(s) : réduisez le nombre de personnes": "{n1} place(s) left: reduce the number of people"
   },
   "_libelles": {
     "Adresse": "Address",
@@ -741,5 +742,7 @@
   "Message introuvable": "Message not found",
   "Le formulaire d’inscription est trop long": "The registration form is too long",
   "Formulaire d’inscription illisible": "The registration form could not be read",
-  "Ajoutez au moins une question au formulaire d’inscription": "Add at least one question to the registration form"
+  "Ajoutez au moins une question au formulaire d’inscription": "Add at least one question to the registration form",
+  "L'événement est complet": "The event is full",
+  "Pour présenter vos œuvres, connectez-vous à votre compte Tala DZ": "To present your works, log in to your Tala DZ account"
 }

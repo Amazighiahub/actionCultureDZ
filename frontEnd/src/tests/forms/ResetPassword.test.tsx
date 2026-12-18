@@ -255,4 +255,28 @@ describe('ResetPassword — Réinitialisation du mot de passe', () => {
     // Redirection vers la page de connexion
     expect(mockNavigate).toHaveBeenCalledWith('/auth');
   });
+
+  // Inscription sans compte (2026-12-16) : le lien de l'e-mail mène ici ; pas de départ automatique
+  test.each([
+    [true, 'Votre compte Tala DZ est ouvert et votre inscription est enregistrée'],
+    [false, 'Connectez-vous, puis confirmez votre inscription'],
+  ])('inscription à un événement (inscrit = %s) : message clair et bouton vers l’événement', async (inscrit, texte) => {
+    vi.useFakeTimers();
+    mockResetPassword.mockResolvedValue({ success: true, data: { email: 'a@b.dz', inscription: { id_evenement: 7, inscrit } } });
+
+    renderResetPassword();
+    fireEvent.change(getPasswordInput(), { target: { value: 'SecurePass123!' } });
+    fireEvent.change(getConfirmInput(), { target: { value: 'SecurePass123!' } });
+    await act(async () => {
+      fireEvent.submit(getSubmitButton().closest('form')!);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent(texte);
+    expect(screen.getByRole('link', { name: /Me connecter et voir l’événement/ }))
+      .toHaveAttribute('href', '/auth?redirect=%2Fevenements%2F7');
+
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 });

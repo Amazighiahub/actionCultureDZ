@@ -77,6 +77,20 @@ vi.mock('@/services/httpClient', () => ({
   httpClient: { get: vi.fn(), post: vi.fn() },
 }));
 
+// Inscription sans compte (2026-12-16) : envoi et contrôle anti-robots simulés
+const { mockInscriptionDirecte } = vi.hoisted(() => ({ mockInscriptionDirecte: vi.fn() }));
+vi.mock('@/services/evenement.service', () => ({
+  evenementService: { inscriptionDirecte: mockInscriptionDirecte },
+}));
+vi.mock('@/components/shared/AntiRobot', () => ({
+  default: () => <div data-testid="anti-robot" />,
+  estRefusAntiRobot: () => false,
+  useAntiRobot: () => ({
+    ref: { current: null }, attente: false, pretAEnvoyer: () => true,
+    lireJeton: () => 'jeton-test', reinitialiser: vi.fn(), setJeton: vi.fn(),
+  }),
+}));
+
 vi.mock('@/lib/Utils', () => ({
   cn: (...args: any[]) => args.filter(Boolean).join(' '),
 }));
@@ -179,8 +193,8 @@ vi.mock('@/components/ui/separator', () => ({
 }));
 
 vi.mock('@/components/ui/checkbox', () => ({
-  Checkbox: ({ checked, onCheckedChange }: any) => (
-    <input type="checkbox" checked={checked} onChange={(e) => onCheckedChange?.(e.target.checked)} />
+  Checkbox: ({ id, checked, onCheckedChange }: any) => (
+    <input type="checkbox" id={id} checked={checked} onChange={(e) => onCheckedChange?.(e.target.checked)} />
   ),
 }));
 
@@ -467,16 +481,86 @@ describe('EventRegistration', () => {
   });
 
   // =========================================================================
+  // Inscription sans compte (2026-12-16) : un seul formulaire, compte créé avec l'inscription
+  // =========================================================================
+
+  describe('Inscription sans compte', () => {
+    beforeEach(() => {
+      mockIsAuthenticated.value = false;
+      mockInscriptionDirecte.mockResolvedValue({ success: true, data: { email: 'amel@exemple.dz' } });
+    });
+
+    const ouvrir = async () => {
+      render(<EventRegistration event={makeEvent()} onRegister={vi.fn()} isRegistered={false} />);
+      await user.click(screen.getByRole('button', { name: /S'inscrire/i }));
+    };
+
+    test('la fenêtre demande les coordonnées, l’accord et le contrôle anti-robots', async () => {
+      await ouvrir();
+      expect(await screen.findByLabelText(/Prénom/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Nom(?!bre)/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/Adresse e-mail/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/Téléphone/)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Déjà un compte/ })).toHaveAttribute('href', '/auth?redirect=%2Fevenements%2F1');
+      expect(screen.getByTestId('anti-robot')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Envoyer mon inscription/ })).toBeInTheDocument();
+    });
+
+    test('rien n’est envoyé sans nom, e-mail valide et accord', async () => {
+      await ouvrir();
+      await user.type(await screen.findByLabelText(/Prénom/), 'A');
+      await user.type(screen.getByLabelText(/Adresse e-mail/), 'pas-une-adresse');
+      await user.click(screen.getByRole('button', { name: /Envoyer mon inscription/ }));
+
+      expect(mockInscriptionDirecte).not.toHaveBeenCalled();
+      expect(screen.getByText('Au moins 2 lettres')).toBeInTheDocument();
+      expect(screen.getByText('Adresse e-mail invalide')).toBeInTheDocument();
+      expect(screen.getByText('Veuillez cocher cette case')).toBeInTheDocument();
+      expect(screen.getByLabelText(/Prénom/)).toHaveFocus();
+    });
+
+    test('envoi complet : coordonnées et réponses partent ensemble, puis « Vérifiez votre boîte e-mail »', async () => {
+      await ouvrir();
+      await user.type(await screen.findByLabelText(/Prénom/), '  Amel ');
+      await user.type(screen.getByLabelText(/^Nom(?!bre)/), 'Haddad');
+      await user.type(screen.getByLabelText(/Adresse e-mail/), 'amel@exemple.dz');
+      await user.click(screen.getByLabelText(/J’accepte que mon compte/));
+      await user.click(screen.getByRole('button', { name: /Envoyer mon inscription/ }));
+
+      await waitFor(() => expect(mockInscriptionDirecte).toHaveBeenCalledTimes(1));
+      expect(mockInscriptionDirecte).toHaveBeenCalledWith(1, expect.objectContaining({
+        prenom: 'Amel', nom: 'Haddad', email: 'amel@exemple.dz', telephone: undefined,
+        accepte_conditions: true, turnstile_token: 'jeton-test', nombre_personnes: 1,
+      }));
+      expect(await screen.findByText('Vérifiez votre boîte e-mail')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Envoyer mon inscription/ })).not.toBeInTheDocument();
+    });
+
+    test('refus du serveur (complet…) : le message reste dans la fenêtre', async () => {
+      mockInscriptionDirecte.mockResolvedValue({ success: false, error: 'L\'événement est complet' });
+      await ouvrir();
+      await user.type(await screen.findByLabelText(/Prénom/), 'Amel');
+      await user.type(screen.getByLabelText(/^Nom(?!bre)/), 'Haddad');
+      await user.type(screen.getByLabelText(/Adresse e-mail/), 'amel@exemple.dz');
+      await user.click(screen.getByLabelText(/J’accepte que mon compte/));
+      await user.click(screen.getByRole('button', { name: /Envoyer mon inscription/ }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('L\'événement est complet');
+      expect(screen.getByRole('button', { name: /Envoyer mon inscription/ })).toBeInTheDocument();
+    });
+  });
+
+  // =========================================================================
   // Rendu selon état d'authentification
   // =========================================================================
 
   describe('Rendu selon état d\'authentification', () => {
-    test('affiche le lien de connexion quand l\'utilisateur n\'est pas connecté', () => {
+    test('œuvres à présenter obligatoires : un visiteur doit se connecter (pas d’inscription sans compte)', () => {
       mockIsAuthenticated.value = false;
 
       render(
         <EventRegistration
-          event={makeEvent()}
+          event={makeEvent({ TypeEvenement: { accepte_soumissions: true, config_soumission: { requis: true } } })}
           onRegister={vi.fn()}
           isRegistered={false}
         />

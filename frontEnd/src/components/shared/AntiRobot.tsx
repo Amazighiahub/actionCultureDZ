@@ -53,7 +53,7 @@ export interface AntiRobotHandle { reinitialiser: () => void }
 
 interface Props {
   /** Nom du formulaire, identique à celui vérifié par le serveur */
-  action: 'inscription' | 'mot_de_passe' | 'contact' | 'newsletter';
+  action: 'inscription' | 'inscription_evenement' | 'mot_de_passe' | 'contact' | 'newsletter';
   onJeton: (jeton: string | null) => void;
   className?: string;
   /** Envoi demandé avant la fin de la vérification : on explique quoi faire (useAntiRobot().attente) */

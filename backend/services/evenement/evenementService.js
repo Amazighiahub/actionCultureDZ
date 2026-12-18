@@ -749,23 +749,7 @@ class EvenementService extends BaseService {
         lock: transaction.LOCK.UPDATE
       });
       if (!evenement) throw this._notFoundError(evenementId);
-
-      if (!EVENEMENT_OUVERT.includes(evenement.statut)) {
-        throw this._validationError(evenement.statut === 'annule'
-          ? 'Cet événement a été annulé'
-          : 'Les inscriptions ne sont pas ouvertes pour cet événement');
-      }
-
-      if (evenement.date_limite_inscription && new Date() > new Date(evenement.date_limite_inscription)) {
-        throw this._validationError('La date limite d\'inscription est dépassée');
-      }
-
-      // Événement terminé (même règle que le passage en « terminé » : jour sans heure = toute la journée,
-      // sans date de fin = jusqu'au soir du premier jour). Avant : inscription possible des mois après.
-      const fin = finEffective(evenement.date_debut, evenement.date_fin);
-      if (fin && fin <= new Date()) {
-        throw this._validationError('Cet événement est terminé');
-      }
+      this._verifierInscriptionsOuvertes(evenement);
 
       // Déjà inscrit (ou refusé) : réponse habituelle du dépôt, sans contrôle de capacité
       // (avant : une personne déjà inscrite recevait « complet »)
@@ -777,10 +761,7 @@ class EvenementService extends BaseService {
       // Organisateur suspendu ou banni (choix de la responsable, 2026-12-12) : pas de NOUVELLE inscription ;
       // les inscrits gardent leur place et leur compte, l'administration décide d'annuler ou non l'événement
       const nouvelleDemande = !existante || existante.statut_participation === 'annule';
-      if (nouvelleDemande && evenement.id_user
-        && !(await require('../../utils/servicesVisibles').proprietaireVisible(this.models, evenement.id_user))) {
-        throw this._validationError('Les inscriptions à cet événement sont suspendues pour le moment');
-      }
+      if (nouvelleDemande) await this._verifierOrganisateurActif(evenement);
       if (existante && existante.statut_participation !== 'invitation') {
         nouvelle = existante.statut_participation === 'annule';
         return this.repository.registerParticipant(evenementId, userId, { transaction });
@@ -835,6 +816,37 @@ class EvenementService extends BaseService {
       avertir.catch(err => this.logger?.error?.('Avertissement d’inscription :', err.message));
     }
     return registration;
+  }
+
+  /**
+   * Inscriptions ouvertes : événement publié (ni annulé, ni reporté), date limite non passée, pas terminé
+   * (même règle que le passage en « terminé » : jour sans heure = toute la journée, sans date de fin =
+   * jusqu'au soir du premier jour). Commune à l'inscription d'un compte et à l'inscription directe.
+   */
+  _verifierInscriptionsOuvertes(evenement) {
+    if (!EVENEMENT_OUVERT.includes(evenement.statut)) {
+      throw this._validationError(evenement.statut === 'annule'
+        ? 'Cet événement a été annulé'
+        : 'Les inscriptions ne sont pas ouvertes pour cet événement');
+    }
+    if (evenement.date_limite_inscription && new Date() > new Date(evenement.date_limite_inscription)) {
+      throw this._validationError('La date limite d\'inscription est dépassée');
+    }
+    const fin = finEffective(evenement.date_debut, evenement.date_fin);
+    if (fin && fin <= new Date()) {
+      throw this._validationError('Cet événement est terminé');
+    }
+  }
+
+  /**
+   * Organisateur suspendu ou banni (choix de la responsable, 2026-12-12) : pas de NOUVELLE inscription ;
+   * les inscrits gardent leur place et leur compte, l'administration décide d'annuler ou non l'événement
+   */
+  async _verifierOrganisateurActif(evenement) {
+    if (evenement.id_user
+      && !(await require('../../utils/servicesVisibles').proprietaireVisible(this.models, evenement.id_user))) {
+      throw this._validationError('Les inscriptions à cet événement sont suspendues pour le moment');
+    }
   }
 
   /**

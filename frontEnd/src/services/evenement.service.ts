@@ -16,6 +16,16 @@ export interface InscriptionPayload {
   reponses?: Reponses;
 }
 
+/** Inscription sans compte : coordonnées + mêmes réponses qu'une inscription normale */
+export interface InscriptionDirectePayload extends Omit<InscriptionPayload, 'oeuvres'> {
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone?: string;
+  accepte_conditions: boolean;
+  turnstile_token?: string;
+}
+
 
 interface CreateEvenementData {
   titre: string;
@@ -157,6 +167,14 @@ class EvenementService extends BaseService<Evenement, CreateEvenementData, Updat
   // Participation
   async inscription(eventId: number, data?: InscriptionPayload): Promise<ApiResponse<{ inscription: { id: number; statut: string; date_inscription: string }; oeuvres_soumises: number; reference?: string }>> {
     return httpClient.post<{ inscription: { id: number; statut: string; date_inscription: string }; oeuvres_soumises: number; reference?: string }>(API_ENDPOINTS.evenements.inscription(eventId), data);
+  }
+
+  /**
+   * Inscription sans être connecté (2026-12-16) : compte créé avec l'inscription, confirmée par un e-mail.
+   * La réponse est la même que l'adresse ait déjà un compte ou non.
+   */
+  async inscriptionDirecte(eventId: number, data: InscriptionDirectePayload): Promise<ApiResponse<{ email: string }>> {
+    return httpClient.post<{ email: string }>(`/evenements/${eventId}/inscription-directe`, data);
   }
 
   async desinscription(eventId: number): Promise<ApiResponse<void>> {

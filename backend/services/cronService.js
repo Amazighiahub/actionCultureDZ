@@ -237,6 +237,12 @@ class CronService {
    */
   async cleanExpiredTokens() {
     await require('./newsletterAbonnes').purgerNonConfirmes(this.models);
+    // Inscriptions faites sans compte et jamais confirmées (8 jours), et leurs comptes jamais servis
+    try {
+      await require('./evenement/inscriptionDirecte').purgerNonConfirmees(this.models, { logger });
+    } catch (e) {
+      logger.error('Purge des inscriptions directes non confirmées :', e.message);
+    }
 
     // Connexions expirées de tous les comptes, par lots (avant : à chaque connexion et renouvellement
     // de jeton ; audit V11 BDD-17). Elles sont refusées au renouvellement même avant cette purge.
