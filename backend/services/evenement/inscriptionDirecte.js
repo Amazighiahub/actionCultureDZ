@@ -138,7 +138,7 @@ class InscriptionDirecte {
         const jeton = await this.models.EmailVerification.createVerificationToken(
           user.id_user, 'password_reset', { invitation: true, inscription_evenement: evenement.id_evenement }, null, LIEN_HEURES
         );
-        lien = `${process.env.FRONTEND_URL}/reset-password/${jeton.token}`;
+        lien = `${process.env.FRONTEND_URL}/reset-password/${jeton.token}?premier=inscription`;
       }
       const envoi = await this.emailService.sendInscriptionDirecte(user, evenement, { lien });
       return envoi?.success !== false;

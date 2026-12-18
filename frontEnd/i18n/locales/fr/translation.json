@@ -407,7 +407,13 @@
       "regles": "Le mot de passe doit contenir au moins 12 caractères, une minuscule, une majuscule, un chiffre et un caractère spécial.",
       "inscriptionFaite": "Votre compte Tala DZ est ouvert et votre inscription est enregistrée. Connectez-vous avec votre adresse e-mail et ce mot de passe pour la retrouver.",
       "inscriptionAFinir": "Votre compte Tala DZ est ouvert. Connectez-vous, puis confirmez votre inscription sur la page de l’événement.",
-      "voirInscription": "Me connecter et voir l’événement"
+      "voirInscription": "Me connecter et voir l’événement",
+      "premierTitre": "Choisissez votre mot de passe",
+      "premierInscription": "Dernière étape : choisissez votre mot de passe. Votre compte Tala DZ sera ouvert et votre inscription confirmée.",
+      "premierInvitation": "Dernière étape : choisissez votre mot de passe pour ouvrir votre compte Tala DZ.",
+      "premierBoutonInscription": "Confirmer mon inscription",
+      "premierBouton": "Ouvrir mon compte",
+      "compteOuvert": "Votre compte est ouvert"
     },
     "idleWarning": "Session bientôt expirée",
     "idleWarningDesc": "Vous serez déconnecté dans 2 minutes pour inactivité.",

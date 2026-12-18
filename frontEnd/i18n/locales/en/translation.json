@@ -391,7 +391,13 @@
       "regles": "The password must have at least 12 characters, a lowercase letter, an uppercase letter, a digit and a special character.",
       "inscriptionFaite": "Your Tala DZ account is open and your registration is saved. Log in with your email address and this password to find it.",
       "inscriptionAFinir": "Your Tala DZ account is open. Log in, then confirm your registration on the event page.",
-      "voirInscription": "Log in and see the event"
+      "voirInscription": "Log in and see the event",
+      "premierTitre": "Choose your password",
+      "premierInscription": "Last step: choose your password. Your Tala DZ account will be opened and your registration confirmed.",
+      "premierInvitation": "Last step: choose your password to open your Tala DZ account.",
+      "premierBoutonInscription": "Confirm my registration",
+      "premierBouton": "Open my account",
+      "compteOuvert": "Your account is open"
     },
     "loginToComment": "Log in to comment",
     "inviteTitle": "Log in, it’s free",

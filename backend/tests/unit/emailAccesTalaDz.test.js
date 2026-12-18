@@ -28,7 +28,7 @@ describe('invitation avec choix du mot de passe', () => {
     expect(html).toContain('Ce mot de passe sert aussi à vous connecter à Tala DZ');
     expect(html).toContain('<b>amina@example.com</b>');
     expect(html).toContain('href="https://taladz.example.com/auth"');
-    expect(html).toContain('href="https://taladz.example.com/reset-password/jeton"');
+    expect(html).toContain('href="https://taladz.example.com/reset-password/jeton?premier=invitation"');
     expect(html).toContain('ce n\'est pas celui de votre boîte e-mail');
   });
 });

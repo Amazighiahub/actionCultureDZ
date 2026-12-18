@@ -65,6 +65,23 @@ describe('EmailVerificationService.resetPassword', () => {
     expect(mockDel).toHaveBeenCalledWith(['user:session:42']);
   });
 
+  // 2026-12-18 : un compte ouvert pour la personne (jamais activé) ne reçoit pas l'alerte « Mot de passe modifié »
+  it('première activation : pas d\'e-mail « Mot de passe modifié » ; compte déjà utilisé : e-mail envoyé', async () => {
+    const emailService = require('../../services/emailService');
+    emailService.sendPasswordChangedEmail.mockClear();
+    const nouveau = makeService();
+    Object.assign(nouveau.user, { accepte_conditions: false, derniere_connexion: null });
+    nouveau.models.EmailVerification.verifyToken.mockResolvedValue({ success: true, user: nouveau.user });
+    await nouveau.service.resetPassword('tok', 'Azerty123456!', '127.0.0.1');
+    expect(emailService.sendPasswordChangedEmail).not.toHaveBeenCalled();
+
+    const ancien = makeService();
+    Object.assign(ancien.user, { accepte_conditions: true, derniere_connexion: new Date() });
+    ancien.models.EmailVerification.verifyToken.mockResolvedValue({ success: true, user: ancien.user });
+    await ancien.service.resetPassword('tok', 'Azerty123456!', '127.0.0.1');
+    expect(emailService.sendPasswordChangedEmail).toHaveBeenCalledTimes(1);
+  });
+
   it('token invalide : rien n\'est modifié', async () => {
     const { service, user } = makeService({ success: false, error: 'bad' });
     await expect(service.resetPassword('tok', 'Azerty123456!', '127.0.0.1')).rejects.toMatchObject({ statusCode: 400 });

@@ -58,7 +58,7 @@ describe('demande d’inscription', () => {
     expect(inscription).toMatchObject({ id_evenement: 2, id_user: 500, statut_participation: 'invitation', montant_du: 0 });
     expect(inscription.reponses_inscription).toEqual({ nombre_personnes: 2, commentaire: 'Bonjour', [MARQUE]: true });
     expect(models.EmailVerification.createVerificationToken).toHaveBeenCalledWith(500, 'password_reset', { invitation: true, inscription_evenement: 2 }, null, 192);
-    expect(emailService.sendInscriptionDirecte.mock.calls[0][2]).toEqual({ lien: 'https://taladz.com/reset-password/jeton123' });
+    expect(emailService.sendInscriptionDirecte.mock.calls[0][2]).toEqual({ lien: 'https://taladz.com/reset-password/jeton123?premier=inscription' });
   });
 
   it('compte actif : pas de nouveau compte, e-mail « connectez-vous et confirmez » (sans lien de mot de passe)', async () => {
@@ -75,7 +75,7 @@ describe('demande d’inscription', () => {
     const importe = { id_user: 9, email: 'amel@example.com', statut: 'actif', accepte_conditions: false, derniere_connexion: null };
     const { service, emailService } = monter({ utilisateur: importe });
     await service.demander(2, DEMANDE);
-    expect(emailService.sendInscriptionDirecte.mock.calls[0][2].lien).toMatch(/reset-password\/jeton123$/);
+    expect(emailService.sendInscriptionDirecte.mock.calls[0][2].lien).toMatch(/reset-password\/jeton123\?premier=inscription$/);
   });
 
   it('compte suspendu ou déjà inscrit : même réponse, rien d’écrit ni d’envoyé', async () => {

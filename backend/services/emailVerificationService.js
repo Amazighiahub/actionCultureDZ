@@ -295,6 +295,11 @@ class EmailVerificationService {
       throw err;
     }
 
+    // Compte ouvert pour la personne (liste importée ou inscription sans compte) qu'elle active ici pour la
+    // première fois : pas d'alerte « Mot de passe modifié », elle n'en avait pas (2026-12-18)
+    const { jamaisActive } = require('./evenement/compteImporte');
+    const premiereActivation = jamaisActive(result.user);
+
     const bcrypt = require('bcrypt');
     const rounds = parseInt(process.env.BCRYPT_ROUNDS) || 12;
     const hashedPassword = await bcrypt.hash(newPassword, rounds);
@@ -322,7 +327,7 @@ class EmailVerificationService {
 
     await this.models.EmailVerification.invalidateUserTokens(result.user.id_user);
 
-    await emailService.sendPasswordChangedEmail(result.user);
+    if (!premiereActivation) await emailService.sendPasswordChangedEmail(result.user);
 
     // Lien « Confirmer mon inscription » d'une inscription faite sans compte depuis la page d'un événement
     // (2026-12-16) : ce même clic confirme l'inscription, avec les réponses déjà données

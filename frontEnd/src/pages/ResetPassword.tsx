@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -29,6 +29,11 @@ const ResetPassword = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { token } = useParams<{ token: string }>();
+  // Lien d'un compte ouvert pour la personne (?premier=inscription : inscription sans compte à un événement ;
+  // ?premier=invitation : liste importée par l'organisateur) : elle choisit son PREMIER mot de passe (2026-12-18)
+  const premier = useSearchParams()[0].get('premier');
+  const pourInscription = premier === 'inscription';
+  const premierMotDePasse = pourInscription || premier === 'invitation';
   const navigate = useNavigate();
   const { direction } = useRTL();
 
@@ -151,8 +156,8 @@ const ResetPassword = () => {
           return;
         }
         toast({
-          title: t('auth.resetPassword.successTitle'),
-          description: t('auth.resetPassword.successDescription'),
+          title: premierMotDePasse ? t('auth.resetPassword.compteOuvert', 'Votre compte est ouvert') : t('auth.resetPassword.successTitle'),
+          description: premierMotDePasse ? undefined : t('auth.resetPassword.successDescription'),
         });
 
         redirectTimerRef.current = setTimeout(() => {
@@ -209,10 +214,16 @@ const ResetPassword = () => {
                 <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
                   <CheckCircle className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle>{t('auth.resetPassword.successTitle')}</CardTitle>
+                <CardTitle>
+                  {premierMotDePasse || inscription
+                    ? t('auth.resetPassword.compteOuvert', 'Votre compte est ouvert')
+                    : t('auth.resetPassword.successTitle')}
+                </CardTitle>
+                {!(premierMotDePasse || inscription) && (
                 <CardDescription>
                   {t('auth.resetPassword.successDescription')}
                 </CardDescription>
+                )}
               </CardHeader>
               <CardContent className="space-y-4">
                 {inscription ? (
@@ -259,9 +270,17 @@ const ResetPassword = () => {
               <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
                 <Lock className="h-6 w-6 text-primary" />
               </div>
-              <CardTitle>{t('auth.resetPassword.title')}</CardTitle>
+              <CardTitle>
+                {premierMotDePasse
+                  ? t('auth.resetPassword.premierTitre', 'Choisissez votre mot de passe')
+                  : t('auth.resetPassword.title')}
+              </CardTitle>
               <CardDescription>
-                {t('auth.resetPassword.description')}
+                {pourInscription
+                  ? t('auth.resetPassword.premierInscription', 'Dernière étape : choisissez votre mot de passe. Votre compte Tala DZ sera ouvert et votre inscription confirmée.')
+                  : premierMotDePasse
+                    ? t('auth.resetPassword.premierInvitation', 'Dernière étape : choisissez votre mot de passe pour ouvrir votre compte Tala DZ.')
+                    : t('auth.resetPassword.description')}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -353,11 +372,14 @@ const ResetPassword = () => {
                   )}
                 </div>
 
-                {/* Compte ouvert pour la personne (liste d'inscription importée) : elle accepte ici les conditions */}
+                {/* Compte ouvert pour la personne (liste importée) : elle accepte ici les conditions ; pas pour un simple
+                    « mot de passe oublié », ni après la case déjà cochée de l'inscription sans compte */}
+                {!pourInscription && (
                 <p className="text-xs text-muted-foreground text-center">
                   {t('auth.resetPassword.conditions', 'En choisissant votre mot de passe, vous acceptez les')}{' '}
                   <Link to="/a-propos#conditions" className="underline underline-offset-2">{t('auth.resetPassword.conditionsLien', 'conditions d’utilisation')}</Link>.
                 </p>
+                )}
 
                 <Button type="submit" size="lg" className="w-full" disabled={loading}>
                   {loading ? (
@@ -368,7 +390,11 @@ const ResetPassword = () => {
                   ) : (
                     <>
                       <Lock className="h-4 w-4 me-2" />
-                      {t('auth.resetPassword.submit')}
+                      {pourInscription
+                        ? t('auth.resetPassword.premierBoutonInscription', 'Confirmer mon inscription')
+                        : premierMotDePasse
+                          ? t('auth.resetPassword.premierBouton', 'Ouvrir mon compte')
+                          : t('auth.resetPassword.submit')}
                     </>
                   )}
                 </Button>

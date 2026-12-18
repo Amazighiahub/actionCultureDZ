@@ -21,11 +21,13 @@ const {
   mockToast,
   mockResetPassword,
   mockParams,
+  mockRecherche,
 } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
   mockToast: vi.fn(),
   mockResetPassword: vi.fn(),
   mockParams: { value: { token: 'valid-token-abc123' } as Record<string, string> },
+  mockRecherche: { value: '' },
 }));
 
 // ---------------------------------------------------------------------------
@@ -34,6 +36,7 @@ const {
 
 vi.mock('react-router-dom', () => ({
   useParams: () => mockParams.value,
+  useSearchParams: () => [new URLSearchParams(mockRecherche.value)],
   useNavigate: () => mockNavigate,
   Link: ({ children, to, ...rest }: any) => <a href={to} {...rest}>{children}</a>,
 }));
@@ -108,6 +111,7 @@ describe('ResetPassword — Réinitialisation du mot de passe', () => {
     vi.clearAllMocks();
     user = userEvent.setup();
     mockParams.value = { token: 'valid-token-abc123' };
+    mockRecherche.value = '';
     mockResetPassword.mockResolvedValue({ success: true });
   });
 
@@ -262,13 +266,17 @@ describe('ResetPassword — Réinitialisation du mot de passe', () => {
     [false, 'Connectez-vous, puis confirmez votre inscription'],
   ])('inscription à un événement (inscrit = %s) : message clair et bouton vers l’événement', async (inscrit, texte) => {
     vi.useFakeTimers();
+    mockRecherche.value = 'premier=inscription';
     mockResetPassword.mockResolvedValue({ success: true, data: { email: 'a@b.dz', inscription: { id_evenement: 7, inscrit } } });
 
     renderResetPassword();
+    // Jamais eu de compte : « Choisissez votre mot de passe », pas « nouveau mot de passe » (2026-12-18)
+    expect(screen.getByText('Choisissez votre mot de passe')).toBeInTheDocument();
+    expect(screen.queryByText(/vous acceptez les/)).toBeNull();
     fireEvent.change(getPasswordInput(), { target: { value: 'SecurePass123!' } });
     fireEvent.change(getConfirmInput(), { target: { value: 'SecurePass123!' } });
     await act(async () => {
-      fireEvent.submit(getSubmitButton().closest('form')!);
+      fireEvent.submit(screen.getByRole('button', { name: /Confirmer mon inscription/ }).closest('form')!);
       await vi.advanceTimersByTimeAsync(0);
     });
 
@@ -276,7 +284,16 @@ describe('ResetPassword — Réinitialisation du mot de passe', () => {
     expect(screen.getByRole('link', { name: /Me connecter et voir l’événement/ }))
       .toHaveAttribute('href', '/auth?redirect=%2Fevenements%2F7');
 
+    expect(screen.getByText('Votre compte est ouvert')).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(5000); });
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  test('lien d’invitation (liste importée) : « Ouvrir mon compte », conditions rappelées', () => {
+    mockRecherche.value = 'premier=invitation';
+    renderResetPassword();
+    expect(screen.getByText('Choisissez votre mot de passe')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Ouvrir mon compte/ })).toBeInTheDocument();
+    expect(screen.getByText(/vous acceptez les/)).toBeInTheDocument();
   });
 });

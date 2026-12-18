@@ -267,7 +267,7 @@ class EmailService {
    */
   async sendInvitationInscription(user, token, evenement) {
     try {
-      const lien = `${process.env.FRONTEND_URL}/reset-password/${token}`;
+      const lien = `${process.env.FRONTEND_URL}/reset-password/${token}?premier=invitation`;
       const pageEvenement = `${process.env.FRONTEND_URL}/evenements/${evenement?.id_evenement}`;
       const nomEvenement = this._texte(evenement?.nom_evenement);
       const nom = this._prenom(user);
